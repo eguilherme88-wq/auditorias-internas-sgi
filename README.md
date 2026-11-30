@@ -34,7 +34,7 @@ Também é possível baixar o `index.html` e abrir direto no navegador, sem inst
 
 | Módulo | O que faz |
 |---|---|
-| **Painel** | Próxima auditoria, auditorias do ano, NCs abertas, conformidade da última auditoria, NCs recorrentes |
+| **Painel** | Aprovações pendentes do usuário, próxima auditoria, NCs abertas, desempenho por processo (C/NC/OBS, % de conformidade, tendência, NCs abertas), NCs recorrentes |
 | **Planejamento** | Programa anual; normas, requisitos a auditar, processos, auditor líder, equipe, auditados e roteiro com horários, auditor líder e acompanhantes por item |
 | **Calendário** | Visão mensal com os horários e áreas do roteiro; clique para ver o que será auditado e a equipe |
 | **Executar auditoria** | Por processo do roteiro: o auditor escolhe o processo e registra C / NC / OBS / N/A com evidências; a visão geral consolida os processos (o pior resultado prevalece); histórico do requisito em auditorias anteriores |
@@ -48,9 +48,9 @@ Também é possível baixar o `index.html` e abrir direto no navegador, sem inst
 ## Reunião de abertura e assinatura digital
 
 No planejamento (etapa **Reunião de abertura**), o auditor líder define os participantes (sugeridos a partir do auditor líder, auditores e auditados do roteiro, com possibilidade de incluir outros).
-Cada participante revisa o plano e o aprova com **assinatura digital** (desenhada com o dedo, caneta ou mouse) e declaração de participação.
-A **execução da auditoria só é liberada após todas as assinaturas**. As assinaturas, com data e hora, aparecem no plano de auditoria (visualização, impressão e PDF) como evidência da reunião de abertura.
-Se o plano for alterado depois da assinatura, isso fica indicado. O administrador pode liberar a execução sem todas as assinaturas, com justificativa registrada.
+Cada participante entra com o **próprio usuário**, revisa o plano e confirma a aprovação (aceite eletrônico com usuário, data e hora). O aviso de aprovação pendente aparece no **Painel**.
+A **execução da auditoria só é liberada após todas as aprovações**, que aparecem no plano de auditoria (visualização, impressão e PDF) como evidência da reunião de abertura.
+Se o plano for alterado depois da aprovação, isso fica indicado. O administrador pode liberar a execução sem todas as aprovações, com justificativa registrada.
 
 ## Notificação dos auditores
 

@@ -144,7 +144,7 @@ textarea{min-height:64px;resize:vertical;line-height:1.45}
 .rqc{font-weight:700;font-variant-numeric:tabular-nums}.rqn{color:var(--mut);font-size:12.5px;white-space:nowrap}
 .pv-on{overflow:hidden}
 #pv{position:fixed;inset:0;z-index:90;background:#5b5f66;overflow:auto;padding:0 12px 40px}
-.pvbar{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;max-width:210mm;margin:0 auto 16px;padding:12px 0;color:#fff}
+.pvbar{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;max-width:210mm;margin:0 auto 16px;padding:12px 0;color:#fff;background:#5b5f66;box-shadow:0 0 0 12px #5b5f66}
 .pvbar .sp{flex:1}.pvbar .btn{background:#fff;color:#141517;border-color:#fff}.pvbar .btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
 .sheet{background:#fff;color:#141517;max-width:210mm;margin:0 auto;padding:14mm 13mm 12mm;box-shadow:0 20px 50px -20px #000;font:10pt/1.45 Geist,Helvetica,Arial,sans-serif;color-scheme:light}
 .ph{display:flex;justify-content:space-between;gap:16px;background:#141517;color:#fff;margin:-14mm -13mm 8mm;padding:9mm 13mm 7mm;border-bottom:3px solid #ff4f00}
@@ -294,10 +294,10 @@ body.mini .col{left:62px}.col svg{width:16px;height:16px;fill:none;stroke:curren
 .abb.ok{border-color:color-mix(in srgb,var(--c) 40%,var(--ln));background:color-mix(in srgb,var(--c) 9%,var(--pn))}
 .pcard.lock{opacity:.72}.pcard.lock .pgo{color:var(--mut)}
 .abpl{border:1px solid var(--ln);border-radius:12px;padding:10px 14px;background:var(--pn2)}.abpl summary{cursor:pointer;font-weight:600;padding:4px 0}.abpl .dl{margin:10px 0}.abrt{font-size:14px;margin-top:6px}.abrw{max-height:240px;overflow:auto;border:1px solid var(--ln);border-radius:8px;background:var(--pn)}
-.abl{list-style:none;margin:0;padding:0;display:grid;gap:6px}.abl li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;border:1px solid var(--ln);border-radius:10px;padding:8px 12px}
+.abl{list-style:none;margin:0;padding:0;display:grid;gap:6px}.abl li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;border:1px solid var(--ln);border-radius:10px;padding:8px 12px}
 .abl li b{display:block}.abl li small{display:block;color:var(--mut);font-size:12.5px}.abl img{height:44px;background:#fff;border:1px solid var(--ln);border-radius:6px}
 @media(max-width:600px){.abl li{grid-template-columns:1fr}}
-.abf{margin-top:16px;border:1px solid var(--acc);border-radius:12px;padding:14px}
+.abf{margin-top:16px;border:1px solid var(--acc);border-radius:12px;padding:14px}.abf.ok{border-color:var(--c);color:var(--c)}
 .abw{display:flex;flex-direction:column;gap:5px;font-size:14px;font-weight:500;max-width:420px}
 .abck{display:flex;gap:10px;align-items:flex-start;margin:12px 0;font-size:14.5px;cursor:pointer}.abck input{width:20px;height:20px;accent-color:var(--acc);flex:none;margin-top:1px}
 .sgp{position:relative;border:1.5px dashed var(--mut);border-radius:10px;background:#fff;height:160px;overflow:hidden}
@@ -305,6 +305,17 @@ body.mini .col{left:62px}.col svg{width:16px;height:16px;fill:none;stroke:curren
 .sgh{position:absolute;inset:auto 0 10px;text-align:center;color:#9a9ea6;font-size:13px;pointer-events:none}.sgp.on .sgh{display:none}
 .sgp::before{content:'';position:absolute;left:24px;right:24px;bottom:34px;border-bottom:1px solid #ccd;pointer-events:none}
 .sgt td{vertical-align:middle}.sgc{width:48mm}.sgc img{height:13mm;max-width:46mm;display:block}.pnote{font-size:9pt;color:#5f636a;margin:0 0 2mm}
+.bdg{margin-left:auto;min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:var(--acc);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center}
+body.mini .tabs a{position:relative}body.mini .bdg{position:absolute;top:4px;right:6px;min-width:16px;height:16px;font-size:10px;padding:0 4px}
+.ntf{border:1px solid var(--acc);background:var(--accs);border-radius:14px;padding:14px 18px;margin-bottom:18px}
+.ntfh{display:flex;gap:12px;align-items:flex-start}.ntfi{font-size:22px;line-height:1}.ntfh p{margin:2px 0 0;color:var(--mut);font-size:14.5px}
+.ntfl{display:grid;gap:8px;margin-top:12px}.ntr{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:var(--pn);border:1px solid var(--ln);border-radius:10px;padding:10px 12px}
+.abq{margin-top:16px}
+.pperf{margin-top:16px}.perf td{vertical-align:middle}.perf .num{font-variant-numeric:tabular-nums}
+.pbar3{display:flex;height:12px;width:clamp(110px,16vw,220px);border-radius:4px;overflow:hidden;background:var(--pn2)}.pbar3 i{display:block;height:100%}
+.pct{font-size:18px;font-variant-numeric:tabular-nums}
+.trd{display:inline-flex;vertical-align:middle;margin-right:6px}.spk{display:block}
+.dlt{font-size:13px;font-weight:700;white-space:nowrap}.dlt.up{color:var(--c)}.dlt.dn{color:var(--nc)}
 .hint{font-size:13px;font-weight:400;color:var(--mut)}
 .ctx{margin:0;padding:12px 14px;border-radius:10px;background:var(--pn2);border-left:4px solid var(--acc);font-size:15px;line-height:1.5}
 .alert{margin-top:12px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--nc) 12%,transparent);color:var(--nc);font-size:14px;font-weight:500}
@@ -636,13 +647,22 @@ addEventListener('hashchange',route);
 function go(t){if(location.hash==='#'+t)render();else location.hash=t}
 
 function render(){
-  const ln=([k,l])=>`<a href="#${k}" title="${l}" ${k===ui.tab?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg><span class="tl">${l}</span></a>`;
+  const ln=([k,l])=>`<a href="#${k}" title="${l}" ${k===ui.tab?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg><span class="tl">${l}</span>${k==='painel'&&U&&myPend().length?`<span class="bdg" title="Aprovações pendentes">${myPend().length}</span>`:''}</a>`;
   $('#tabs').innerHTML=TABS.filter(t=>t[0]!=='configuracoes').map(ln).join('');$('#tabs2').innerHTML=ln(TABS.find(t=>t[0]==='configuracoes'));
   $('.side').classList.remove('open');$('#mb').setAttribute('aria-expanded','false');
   ({painel:vPainel,planejamento:vPlan,calendario:vCal,auditoria:vExec,historico:vHist,checklist:vLib,cadastros:vCad,configuracoes:vCfg})[ui.tab]();
 }
 
 /* ---------- painel ---------- */
+function myPend(){const me=myName();if(!me)return [];return S.audits.filter(a=>{if(a.status==='Concluída'||a.status==='Cancelada'||execLiberada(a))return false;const st=abStat(a);return st.P.some(p=>p.n===me&&!st.sg[p.n])}).sort(byDate)}
+function procStats(yr){const M={};S.audits.forEach(a=>{if(yr&&!a.inicio.startsWith(yr))return;
+  const src=a.rp&&Object.keys(a.rp).length?a.rp:(Object.keys(a.res).some(k=>a.res[k].s)?{Geral:Object.fromEntries(Object.entries(a.res).filter(([k,r])=>r.s))}:{});
+  Object.entries(src).forEach(([p,m])=>{const c={C:0,NC:0,OBS:0,NA:0,open:0};Object.entries(m).forEach(([id,r])=>{if(r&&r.s&&c[r.s]!=null)c[r.s]++;if(r&&r.s==='NC'&&!(a.res[id]&&a.res[id].enc))c.open++});
+    if(c.C+c.NC+c.OBS+c.NA===0)return;const x=M[p]=M[p]||{p,C:0,NC:0,OBS:0,NA:0,open:0,hist:[]};['C','NC','OBS','NA','open'].forEach(k=>x[k]+=c[k]);const t=c.C+c.NC+c.OBS;x.hist.push({d:a.inicio,pct:t?c.C/t*100:null,a})})});
+  return Object.values(M).map(x=>{x.hist.sort((u,v)=>u.d.localeCompare(v.d));const t=x.C+x.NC+x.OBS;x.pct=t?x.C/t*100:null;const h=x.hist.filter(z=>z.pct!=null);x.last=h[h.length-1];x.prev=h[h.length-2];return x})
+   .sort((u,v)=>(u.pct==null)-(v.pct==null)||(u.pct??0)-(v.pct??0)||v.NC-u.NC)}
+function spark(h){const v=h.filter(z=>z.pct!=null);if(v.length<2)return '';const W=90,H=26,pts=v.map((z,i)=>`${(i/(v.length-1)*(W-6)+3).toFixed(1)},${(H-3-(z.pct/100)*(H-6)).toFixed(1)}`).join(' ');
+  return `<svg class="spk" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>`}
 function vPainel(){
   const y=now.getFullYear(),A=S.audits;
   const ano=A.filter(a=>a.inicio.startsWith(y)&&a.status!=='Cancelada');
@@ -656,7 +676,12 @@ function vPainel(){
   const rec={};F.filter(f=>f.r.s==='NC').forEach(f=>{(rec[f.k]=rec[f.k]||{it:f.it,n:0,last:f.a}).n++});
   const recL=Object.values(rec).filter(r=>r.n>1);
   const up=A.filter(a=>a.status!=='Concluída'&&a.status!=='Cancelada').sort(byDate).slice(0,6);
+  const MP=myPend(),AP=seesAll()?S.audits.filter(a=>a.status!=='Concluída'&&a.status!=='Cancelada'&&!execLiberada(a)).sort(byDate):[];
+  const yrs=[...new Set(S.audits.map(a=>a.inicio.slice(0,4)))].sort().reverse(),PS=procStats(ui.dy||'');
+  const pfmt=v=>v==null?'—':Math.round(v)+'%',pcol=v=>v==null?'var(--mut)':v>=90?'var(--c)':v>=75?'var(--obs)':'var(--nc)';
   $('#app').innerHTML=`
+  ${MP.length?`<section class="ntf"><div class="ntfh"><span class="ntfi">🔔</span><div><b>Aprovação pendente – reunião de abertura</b><p>Você foi definido como participante. Revise o plano e confirme a aprovação para liberar a execução da auditoria.</p></div></div>
+    <div class="ntfl">${MP.map(a=>{const st=abStat(a);return `<div class="ntr"><span><b>${esc(a.titulo)}</b><br><span class="muted">${per(a)} · Auditor líder: ${esc(a.lider||'—')} · ${st.ok} de ${st.tot} aprovações</span></span><button class="btn sm pri" data-absign="${esc(a.id)}">Revisar e aprovar</button></div>`}).join('')}</div></section>`:''}
   <div class="hd"><div><h2>Painel do programa de auditorias</h2><p>Visão geral de ${y}: o que vem pela frente e o que ainda está aberto.</p></div>
   <button class="btn pri" data-new>Planejar auditoria</button></div>
   <div class="grid kpis">
@@ -665,6 +690,21 @@ function vPainel(){
     <div class="card kpi"><span>NCs abertas</span><b style="color:${open.length?'var(--nc)':'inherit'}">${open.length}</b><span>${F.filter(f=>f.r.s==='NC').length} registradas no total</span></div>
     <div class="card kpi"><span>Conformidade na última auditoria</span><b>${pct}</b><span>${last?esc(last.titulo):'—'}</span></div>
   </div>
+  ${AP.length?`<section class="card abq"><p class="lbl">Auditorias aguardando aprovação da reunião de abertura</p><ul class="list">${AP.map(a=>{const st=abStat(a),pd=st.P.filter(p=>!st.sg[p.n]).map(p=>p.n);return `<li><time>${fd(a.inicio).slice(0,5)}</time><span style="flex:1"><b>${esc(a.titulo)}</b><br><span class="muted">${st.tot?`${st.ok} de ${st.tot} aprovações · pendentes: ${esc(pd.join(', '))}`:'Participantes ainda não definidos'}</span></span><button class="btn sm" data-absign="${esc(a.id)}">Ver</button></li>`}).join('')}</ul></section>`:''}
+  <section class="card pperf"><div class="hd" style="margin:0 0 12px"><div><h3 style="font-size:20px">Desempenho por processo</h3><p>Conformidades, não conformidades e observações registradas em cada processo, com o índice de conformidade (C ÷ (C + NC + OBS)) e a tendência entre auditorias.</p></div>
+    <select id="dy" aria-label="Período" style="width:auto"><option value="">Todas as auditorias</option>${yrs.map(y=>`<option ${ui.dy===y?'selected':''}>${y}</option>`).join('')}</select></div>
+   ${PS.length?`<div class="scroll"><table class="stack perf"><thead><tr><th>Processo</th><th>Resultados</th><th class="ta-r">C</th><th class="ta-r">NC</th><th class="ta-r">OBS</th><th class="ta-r">Conformidade</th><th>Tendência</th><th class="ta-r">NCs abertas</th><th>Última auditoria</th></tr></thead><tbody>
+    ${PS.map(x=>{const t=x.C+x.NC+x.OBS,w=k=>t?x[k]/t*100:0,dl=x.last&&x.prev?x.last.pct-x.prev.pct:null;return `<tr>
+     <td data-l="Processo"><b>${esc(x.p==='Geral'?'Geral (sem processo)':x.p)}</b><br><span class="muted" style="font-size:13px">${x.hist.length} auditoria${x.hist.length>1?'s':''}</span></td>
+     <td data-l="Resultados"><div class="pbar3" title="${x.C} C · ${x.NC} NC · ${x.OBS} OBS"><i class="d-C" style="width:${w('C')}%"></i><i class="d-NC" style="width:${w('NC')}%"></i><i class="d-OBS" style="width:${w('OBS')}%"></i></div></td>
+     <td data-l="C" class="ta-r num">${x.C}</td><td data-l="NC" class="ta-r num" style="${x.NC?'color:var(--nc);font-weight:700':''}">${x.NC}</td><td data-l="OBS" class="ta-r num">${x.OBS}</td>
+     <td data-l="Conformidade" class="ta-r"><b class="pct" style="color:${pcol(x.pct)}">${pfmt(x.pct)}</b></td>
+     <td data-l="Tendência"><span class="trd" style="color:${pcol(x.last&&x.last.pct)}">${spark(x.hist)}</span>${dl==null?'<span class="muted" style="font-size:13px">—</span>':`<span class="dlt ${dl>0?'up':dl<0?'dn':''}">${dl>0?'▲':dl<0?'▼':'='} ${Math.abs(Math.round(dl))} p.p.</span>`}</td>
+     <td data-l="NCs abertas" class="ta-r num" style="${x.open?'color:var(--nc);font-weight:700':''}">${x.open}</td>
+     <td data-l="Última" class="nw">${x.last?fm(x.last.d):'—'}</td></tr>`}).join('')}
+    </tbody></table></div>
+    <div class="legend"><span><i class="dot d-C"></i>Conforme</span><span><i class="dot d-NC"></i>Não conformidade</span><span><i class="dot d-OBS"></i>Observação</span><span>Faixas: <b style="color:var(--c)">≥ 90%</b> · <b style="color:var(--obs)">75–89%</b> · <b style="color:var(--nc)">&lt; 75%</b></span></div>`:'<p class="muted">Ainda não há resultados registrados por processo.</p>'}
+  </section>
   <div class="grid two">
     <div class="card"><p class="lbl">Constatações acumuladas por norma</p>
       ${per9.map(p=>`<div class="bar"><span>${nb(p.n)}</span><span class="tr"><i style="width:${p.nc/mx*100}%;background:var(--nc)"></i><i style="width:${p.ob/mx*100}%;background:var(--obs)"></i></span><em>${p.nc} NC · ${p.ob} OBS</em></div>`).join('')}
@@ -678,7 +718,8 @@ function vPainel(){
       ${open.length?`<ul class="list">${open.slice(0,6).map(f=>`<li><time>${fm(f.a.inicio)}</time><span><b>${esc(f.it.c)} ${esc(f.it.t)}</b><br><span class="muted">${esc(f.r.ev)}</span></span></li>`).join('')}</ul><button class="lnk" data-go="historico">Ver todas e tratar →</button>`:'<p class="muted">Nenhuma NC aberta.</p>'}
     </div>
   </div>
-  ${S.savedAt===0?'<p class="note">Dados de exemplo carregados para demonstração. Edite ou exclua à vontade; use Backup para começar do zero.</p>':''}`;
+  ${''}${S.savedAt===0?'<p class="note">Dados de exemplo carregados para demonstração. Edite ou exclua à vontade; use Backup para começar do zero.</p>':''}`;
+  const dy=$('#dy');if(dy)dy.onchange=()=>{ui.dy=dy.value;vPainel()};
 }
 
 /* ---------- planejamento ---------- */
@@ -980,8 +1021,8 @@ function planView(a){
     ${T(['Normas','Cláusula','Tema','O que verificar'],its.map(it=>[it.n.filter(n=>a.normas.includes(n)).join(', '),it.c,it.t,it.v||'—']),'Nenhum requisito selecionado.')}
     ${(()=>{const st=abStat(a),h=planHash(a);if(!st.tot)return `<section class="sig"><h2>7. Aprovação do plano</h2><div class="sg"><div><i></i><b>${esc(a.lider||'')}</b><span>Elaborado por – Auditor líder</span><span>Data: ____/____/______</span></div>
      <div><i></i><b>&nbsp;</b><span>Aprovado por – Representante da direção</span><span>Data: ____/____/______</span></div></div></section>`;
-     return `<section class="sig"><h2>7. Reunião de abertura – aprovação do plano</h2><p class="pnote">Os participantes abaixo declararam ter participado da reunião de abertura e aprovaram este plano por assinatura digital. ${st.ok} de ${st.tot} assinaturas.</p>
-      <table class="pt sgt"><thead><tr><th>Participante</th><th>Função</th><th>Data e hora</th><th>Assinatura</th></tr></thead><tbody>${st.P.map(p=>{const g=st.sg[p.n];return `<tr><td><b>${esc(p.n)}</b></td><td>${esc(p.f||'—')}</td><td>${g?dth(g.em)+(g.h!==h?'<br><span class="pw" style="font-size:8pt">plano alterado após a assinatura</span>':''):'<span class="pe">Pendente</span>'}</td><td class="sgc">${g&&okImg(g.img)?`<img src="${g.img}" alt="Assinatura de ${esc(p.n)}">`:''}</td></tr>`}).join('')}</tbody></table>
+     return `<section class="sig"><h2>7. Reunião de abertura – aprovação do plano</h2><p class="pnote">Os participantes abaixo declararam ter participado da reunião de abertura e aprovaram este plano por aceite eletrônico (usuário, data e hora). ${st.ok} de ${st.tot} aprovações.</p>
+      <table class="pt sgt"><thead><tr><th>Participante</th><th>Função</th><th>Data e hora</th><th>Aceite</th></tr></thead><tbody>${st.P.map(p=>{const g=st.sg[p.n];return `<tr><td><b>${esc(p.n)}</b></td><td>${esc(p.f||'—')}</td><td>${g?dth(g.em)+(g.h!==h?'<br><span class="pw" style="font-size:8pt">plano alterado após a aprovação</span>':''):'<span class="pe">Pendente</span>'}</td><td>${g?`✓ Aceite eletrônico<br><span style="font-size:8pt;color:#5f636a">usuário ${esc(g.por||'—')}</span>`:''}</td></tr>`}).join('')}</tbody></table>
       ${st.lib?`<p class="pw">Execução liberada manualmente por ${esc(a.ab.lib.nome||a.ab.lib.por)} em ${dth(a.ab.lib.em)}. Justificativa: ${esc(a.ab.lib.motivo)}</p>`:''}</section>`})()}
     <footer class="pf">© 2026 Partner Sistemas Modulares. Todos os direitos reservados. · ${esc(a.titulo)}</footer>
    </article>`;
@@ -1071,11 +1112,10 @@ async function planPDF(a,btn){
     // 7 aprovação / reunião de abertura
     {const st=abStat(a),hh=planHash(a);
     if(st.tot){if(y>H-150){doc.addPage();y=56}sec('7. Reunião de abertura – aprovação do plano');
-      doc.setFont('helvetica','normal');doc.setFontSize(8.6);doc.setTextColor(...MUT);doc.text(doc.splitTextToSize(`Os participantes declararam ter participado da reunião de abertura e aprovaram este plano por assinatura digital. ${st.ok} de ${st.tot} assinaturas.`,W-2*M),M,y);y+=20;
+      doc.setFont('helvetica','normal');doc.setFontSize(8.6);doc.setTextColor(...MUT);doc.text(doc.splitTextToSize(`Os participantes declararam ter participado da reunião de abertura e aprovaram este plano por aceite eletrônico (usuário, data e hora). ${st.ok} de ${st.tot} aprovações.`,W-2*M),M,y);y+=20;
       const rowsS=st.P.map(p=>({p,g:st.sg[p.n]}));
-      tbl({head:[['Participante','Função','Data e hora','Assinatura']],body:rowsS.map(({p,g})=>[p.n,p.f||'—',g?dth(g.em)+(g.h!==hh?'\n(plano alterado após a assinatura)':''):'Pendente','']),
-        columnStyles:{0:{cellWidth:120,fontStyle:'bold'},2:{cellWidth:92},3:{cellWidth:150}},bodyStyles:{minCellHeight:40,valign:'middle'},
-        didDrawCell:d=>{if(d.section==='body'&&d.column.index===3){const g=rowsS[d.row.index].g;if(g&&okImg(g.img)){try{const hh2=d.cell.height-8,ww=Math.min(d.cell.width-8,hh2*3.4);doc.addImage(g.img,'PNG',d.cell.x+4,d.cell.y+4,ww,ww/3.4)}catch(e){}}}}});
+      tbl({head:[['Participante','Função','Data e hora','Aceite']],body:rowsS.map(({p,g})=>[p.n,p.f||'—',g?dth(g.em)+(g.h!==hh?'\n(plano alterado após o aceite)':''):'Pendente',g?`Aceite eletrônico\nusuário ${g.por||'—'}`:'']),
+        columnStyles:{0:{cellWidth:120,fontStyle:'bold'},2:{cellWidth:92},3:{cellWidth:150}},bodyStyles:{valign:'middle'},});
       if(st.lib){doc.setFont('helvetica','bold');doc.setFontSize(8.6);doc.setTextColor(214,47,50);doc.splitTextToSize(`Execução liberada manualmente por ${a.ab.lib.nome||a.ab.lib.por} em ${dth(a.ab.lib.em)}. Justificativa: ${a.ab.lib.motivo}`,W-2*M).forEach(l=>{doc.text(l,M,y-8);y+=11})}
     }else{
     if(y>H-160){doc.addPage();y=56}
@@ -1171,7 +1211,7 @@ function vExec(){
   const P=visProcs(a);
   if(ui.proc&&ui.proc!=='*'&&!P.some(x=>x.p===ui.proc)){if(!seesAll())toast('Este processo não está atribuído a você.');ui.proc=null}
   if(ui.proc==='*'&&!seesAll())ui.proc=null;
-  if(ui.proc&&ui.proc!=='*'&&!execLiberada(a)){toast('A execução será liberada após as assinaturas da reunião de abertura.');ui.proc=null}
+  if(ui.proc&&ui.proc!=='*'&&!execLiberada(a)){toast('A execução será liberada após a aprovação de todos os participantes da reunião de abertura.');ui.proc=null}
   if(ui.proc)return vExecProc(a,ui.proc);
   vExecList(a,P);
 }
@@ -1188,14 +1228,14 @@ function vExecList(a,P){
    <div class="chips">${seesAll()?`<button class="btn sm" data-edit="${esc(a.id)}">Planejamento</button><button class="btn sm" data-notif="${esc(a.id)}">Notificar auditores</button>`:''}<button class="btn sm" data-pdf="${esc(a.id)}">PDF do plano</button>${seesAll()?`<button class="btn sm" id="rep">Relatório</button>${a.status==='Concluída'?'<button class="btn sm" id="reab">Reabrir</button>':'<button class="btn sm pri" id="conc">Concluir</button>'}`:''}</div></div>
    ${seesAll()?`<div id="hc">${headCounts(a)}</div>`:''}</section>
   ${(()=>{const st=abStat(a),lib=execLiberada(a);if(a.status==='Concluída'&&!st.tot)return '';
-     return lib?`<section class="abb ok"><span>✓ <b>Reunião de abertura ${st.done?'assinada':'liberada manualmente'}</b> · ${st.ok} de ${st.tot} assinaturas</span><button class="btn sm" id="abS" type="button">Ver assinaturas</button></section>`
-      :`<section class="abb"><span>🔒 <b>Execução bloqueada</b> até a aprovação do plano na reunião de abertura · ${st.tot?`<b>${st.ok} de ${st.tot}</b> assinaturas`:'participantes ainda não definidos pelo auditor líder'}</span><button class="btn sm pri" id="abS" type="button">${st.tot?'Revisar plano e assinar':'Ver detalhes'}</button></section>`})()}
+     return lib?`<section class="abb ok"><span>✓ <b>Reunião de abertura ${st.done?'aprovada':'liberada manualmente'}</b> · ${st.ok} de ${st.tot} aprovações</span><button class="btn sm" id="abS" type="button">Ver aprovações</button></section>`
+      :`<section class="abb"><span>🔒 <b>Execução bloqueada</b> até a aprovação do plano na reunião de abertura · ${st.tot?`<b>${st.ok} de ${st.tot}</b> aprovações`:'participantes ainda não definidos pelo auditor líder'}</span><button class="btn sm pri" id="abS" type="button">${st.tot?'Revisar plano e aprovar':'Ver detalhes'}</button></section>`})()}
   <div class="hd" style="margin:6px 0 12px"><div><h3 style="font-size:20px">${seesAll()?'Processos da auditoria':'Seus processos nesta auditoria'}</h3><p>Clique no processo para abrir a tela de execução.</p></div></div>
   <div class="pgrid">${seesAll()&&(P.length>1||P[0].p!=='Geral')?`<button class="pcard vg" data-open="*"><div class="pch"><span class="pt">Todos os processos</span></div><b>Visão geral</b><p class="muted" style="margin:6px 0 0;font-size:14px">Resultado consolidado de todos os processos (somente leitura).</p><span class="pgo">Abrir ›</span></button>`:''}${P.map(card_).join('')}</div>`;
   $('#ea').onchange=e=>{ui.exec=e.target.value;ui.proc=null;vExec()};
   {const ab_=$('#abS');if(ab_)ab_.onclick=()=>abSign(a)}
-  if(!execLiberada(a))document.querySelectorAll('.pcard[data-open]:not([data-open="*"])').forEach(c=>{c.classList.add('lock');const g=c.querySelector('.pgo');if(g)g.textContent='🔒 Aguardando assinaturas da abertura'});
-  document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{if(b.dataset.open!=='*'&&!execLiberada(a)){toast('Assine a reunião de abertura para liberar a execução.');abSign(a);return}ui.proc=b.dataset.open;ui.open.clear();ui.q='';ui.fS='';ui.fN='';vExec();scrollTo(0,0)});
+  if(!execLiberada(a))document.querySelectorAll('.pcard[data-open]:not([data-open="*"])').forEach(c=>{c.classList.add('lock');const g=c.querySelector('.pgo');if(g)g.textContent='🔒 Aguardando aprovação da abertura'});
+  document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{if(b.dataset.open!=='*'&&!execLiberada(a)){toast('Aprove o plano na reunião de abertura para liberar a execução.');abSign(a);return}ui.proc=b.dataset.open;ui.open.clear();ui.q='';ui.fS='';ui.fN='';vExec();scrollTo(0,0)});
   const rp=$('#rep');if(rp)rp.onclick=()=>report(a);
   const c=$('#conc');if(c)c.onclick=()=>{const k=counts(a);const doIt=()=>{a.status='Concluída';touch();vExec();toast('Auditoria concluída')};k.P?ask(`Ainda há ${k.P} itens pendentes. Concluir mesmo assim?`,doIt):doIt()};
   const rb=$('#reab');if(rb)rb.onclick=()=>{a.status='Em andamento';touch();vExec()};
@@ -1262,35 +1302,27 @@ const okImg=u=>typeof u==='string'&&/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.t
 function abSign(a){
   const st=abStat(a),h=planHash(a),me=myName(),pend=st.P.filter(p=>!st.sg[p.n]);
   const rt=(a.rot||[]).slice().sort((x,y)=>((x.d||'')+(x.h||'')).localeCompare((y.d||'')+(y.h||'')));
-  openM(`<h2>Reunião de abertura</h2><p class="muted" style="margin:-8px 0 12px">${esc(a.titulo)} · ${per(a)} · <b>${st.ok} de ${st.tot}</b> assinaturas${st.lib?' · <b>liberada manualmente</b>':''}</p>
+  openM(`<h2>Reunião de abertura</h2><p class="muted" style="margin:-8px 0 12px">${esc(a.titulo)} · ${per(a)} · <b>${st.ok} de ${st.tot}</b> aprovações${st.lib?' · <b>liberada manualmente</b>':''}</p>
    ${!st.tot?`<p class="alert">O auditor líder ainda não definiu os participantes. Defina em <b>Planejamento → Editar → Reunião de abertura</b>.</p>`:''}
    <details class="abpl" ${pend.length?'open':''}><summary>Plano de auditoria a ser aprovado</summary>
     <dl class="dl"><dt>Auditoria</dt><dd>${esc(a.titulo)}</dd><dt>Período</dt><dd>${per(a)}</dd><dt>Normas</dt><dd>${a.normas.map(n=>nb(n)).join(' ')}</dd><dt>Auditor líder</dt><dd>${esc(a.lider||'—')}</dd><dt>Escopo e objetivo</dt><dd>${esc(a.escopo||'—')}</dd></dl>
     ${rt.length?`<div class="abrw"><table class="stack abrt"><thead><tr><th>Data</th><th>Horário</th><th>Processo / área</th><th>Auditado</th><th>Auditor líder</th></tr></thead><tbody>${rt.map(r=>`<tr><td data-l="Data">${fd(r.d)}</td><td data-l="Horário">${esc(r.h||'—')}</td><td data-l="Processo"><b>${esc(r.p)}</b></td><td data-l="Auditado">${esc(r.r||'—')}</td><td data-l="Auditor">${esc(r.a||'—')}</td></tr>`).join('')}</tbody></table></div>`:''}
     <button class="btn sm" data-pdf="${esc(a.id)}" type="button" style="margin-top:8px">Ver plano completo</button></details>
-   ${st.tot?`<p class="lbl" style="margin:16px 0 6px">Participantes</p><ul class="abl">${st.P.map(p=>{const g=st.sg[p.n];return `<li><span><b>${esc(p.n)}</b><small>${esc(p.f||'')}</small></span>${g?`<span class="abok">✓ Assinado em ${dth(g.em)}${g.h!==h?'<br><span class="warn">plano alterado após a assinatura</span>':''}</span>${okImg(g.img)?`<img src="${g.img}" alt="Assinatura de ${esc(p.n)}">`:''}`:'<span class="abpd">Pendente</span>'}</li>`}).join('')}</ul>`:''}
+   ${st.tot?`<p class="lbl" style="margin:16px 0 6px">Participantes</p><ul class="abl">${st.P.map(p=>{const g=st.sg[p.n];return `<li><span><b>${esc(p.n)}</b><small>${esc(p.f||'')}</small></span>${g?`<span class="abok">✓ Aprovado em ${dth(g.em)}${g.h!==h?'<br><span class="warn">plano alterado após a aprovação</span>':''}</span>`:'<span class="abpd">Pendente</span>'}</li>`}).join('')}</ul>`:''}
    ${st.lib?`<p class="note">Liberada manualmente por ${esc(a.ab.lib.nome||a.ab.lib.por)} em ${dth(a.ab.lib.em)}. Motivo: ${esc(a.ab.lib.motivo)}</p>`:''}
-   ${pend.length&&a.status!=='Concluída'?`<section class="abf"><p class="lbl" style="margin:0 0 8px">Assinar e aprovar o plano</p>
-     <label class="abw">Participante<select id="abWho">${pend.map(p=>`<option ${p.n===me?'selected':''}>${esc(p.n)}</option>`).join('')}</select></label>
-     <label class="abck"><input type="checkbox" id="abDec"><span>Declaro que participei da reunião de abertura e aprovo o plano de auditoria acima.</span></label>
-     <div class="sgp"><canvas id="abCv" aria-label="Quadro de assinatura"></canvas><span class="sgh">Assine aqui com o dedo, caneta ou mouse</span></div>
-     <div class="acts" style="justify-content:flex-start;margin-top:8px"><button class="btn sm" id="abClr" type="button">Limpar</button><button class="btn pri" id="abOk" type="button">Assinar e aprovar</button></div></section>`:''}
-   <div class="acts">${seesAll()&&st.ok&&a.status!=='Concluída'?'<button class="btn sm del" id="abRs" type="button">Solicitar novas assinaturas</button>':''}${U&&U.nivel==='admin'&&!st.done&&!st.lib&&a.status!=='Concluída'&&st.tot?'<button class="btn sm" id="abLb" type="button">Liberar sem todas as assinaturas</button>':''}<span class="sp"></span><button class="btn" data-close>Fechar</button></div>`);
-  const cv=$('#abCv');
-  if(cv){const R=cv.getBoundingClientRect(),dpr=window.devicePixelRatio||1;cv.width=Math.round(R.width*dpr);cv.height=Math.round(R.height*dpr);const cx=cv.getContext('2d');cx.scale(dpr,dpr);cx.lineWidth=2.4;cx.lineCap='round';cx.lineJoin='round';cx.strokeStyle='#111';
-    let dn=false,drawn=false,last=null;const pt=e=>{const b=cv.getBoundingClientRect();return [e.clientX-b.left,e.clientY-b.top]};
-    cv.onpointerdown=e=>{dn=true;last=pt(e);try{cv.setPointerCapture(e.pointerId)}catch(x){}e.preventDefault()};
-    cv.onpointermove=e=>{if(!dn)return;const q=pt(e);cx.beginPath();cx.moveTo(last[0],last[1]);cx.lineTo(q[0],q[1]);cx.stroke();last=q;if(!drawn){drawn=true;cv.parentNode.classList.add('on')}};
-    cv.onpointerup=cv.onpointercancel=()=>{dn=false};
-    $('#abClr').onclick=()=>{cx.clearRect(0,0,cv.width,cv.height);drawn=false;cv.parentNode.classList.remove('on')};
-    $('#abOk').onclick=()=>{if(!$('#abDec').checked)return toast('Marque a declaração de aprovação do plano.');if(!drawn)return toast('Faça a assinatura no quadro.');
-      const o=document.createElement('canvas');o.width=480;o.height=Math.max(60,Math.round(480*R.height/R.width));const oc=o.getContext('2d');oc.fillStyle='#fff';oc.fillRect(0,0,o.width,o.height);oc.drawImage(cv,0,0,o.width,o.height);
-      const n=$('#abWho').value,p=st.P.find(x=>x.n===n);a.ab=a.ab||{part:[],sig:{}};a.ab.sig=a.ab.sig||{};
-      a.ab.sig[n]={em:new Date().toISOString(),por:U?U.login:'',img:o.toDataURL('image/png'),h,f:p&&p.f||''};touch();
-      const s2=abStat(a);toast(s2.done?'Todas as assinaturas coletadas. Execução da auditoria liberada.':`Assinatura registrada (${s2.ok} de ${s2.tot}).`);
-      if(ui.tab==='auditoria')vExec();abSign(a)}}
+   ${a.status!=='Concluída'&&st.tot?(()=>{const mine=st.P.find(p=>p.n===me);if(!mine)return `<p class="note">A aprovação é feita por cada participante, com o próprio acesso ao sistema. O seu usuário (${esc(me||'—')}) não está entre os participantes definidos pelo auditor líder.</p>`;
+     const g=st.sg[me];if(g)return `<section class="abf ok"><b>✓ Você aprovou o plano em ${dth(g.em)}.</b></section>`;
+     return `<section class="abf"><p class="lbl" style="margin:0 0 6px">Sua aprovação</p><p style="margin:0 0 4px"><b>${esc(me)}</b> · ${esc(mine.f||'')}</p>
+      <label class="abck"><input type="checkbox" id="abDec"><span>Declaro que participei da reunião de abertura e aprovo o plano de auditoria acima.</span></label>
+      <button class="btn pri" id="abOk" type="button">Confirmar e aprovar o plano</button><p class="hint" style="margin:8px 0 0">O aceite é registrado com o seu usuário, data e hora.</p></section>`})():''}
+   <div class="acts">${seesAll()&&st.ok&&a.status!=='Concluída'?'<button class="btn sm del" id="abRs" type="button">Solicitar nova aprovação</button>':''}${U&&U.nivel==='admin'&&!st.done&&!st.lib&&a.status!=='Concluída'&&st.tot?'<button class="btn sm" id="abLb" type="button">Liberar sem todas as aprovações</button>':''}<span class="sp"></span><button class="btn" data-close>Fechar</button></div>`);
+  const ok_=$('#abOk');if(ok_)ok_.onclick=()=>{if(!$('#abDec').checked)return toast('Marque a declaração para aprovar o plano.');
+    a.ab=a.ab||{part:[],sig:{}};a.ab.sig=a.ab.sig||{};const p=st.P.find(x=>x.n===me);
+    a.ab.sig[me]={em:new Date().toISOString(),por:U?U.login:'',usr:U?U.nome:'',h,f:p&&p.f||''};touch();
+    const s2=abStat(a);toast(s2.done?'Plano aprovado por todos. Execução da auditoria liberada.':`Aprovação registrada (${s2.ok} de ${s2.tot}).`);
+    if(ui.tab==='auditoria'||ui.tab==='painel')render();abSign(a)};
   const rs=$('#abRs');if(rs)rs.onclick=()=>ask('Apagar todas as assinaturas e solicitar nova aprovação do plano? A execução fica bloqueada até as novas assinaturas.',()=>{a.ab.sig={};delete a.ab.lib;touch();if(ui.tab==='auditoria')vExec();abSign(a)});
-  const lb=$('#abLb');if(lb)lb.onclick=()=>{openM(`<h2>Liberar sem todas as assinaturas</h2><p class="muted">A liberação manual fica registrada no relatório do planejamento.</p><label style="display:flex;flex-direction:column;gap:6px;font-weight:500">Justificativa<textarea id="lbM" placeholder="Ex.: participante ausente na reunião, ciente por e-mail."></textarea></label><div class="acts"><button class="btn" id="lbC" type="button">Voltar</button><button class="btn pri" id="lbO" type="button">Liberar execução</button></div>`);
+  const lb=$('#abLb');if(lb)lb.onclick=()=>{openM(`<h2>Liberar sem todas as aprovações</h2><p class="muted">A liberação manual fica registrada no relatório do planejamento.</p><label style="display:flex;flex-direction:column;gap:6px;font-weight:500">Justificativa<textarea id="lbM" placeholder="Ex.: participante ausente na reunião, ciente por e-mail."></textarea></label><div class="acts"><button class="btn" id="lbC" type="button">Voltar</button><button class="btn pri" id="lbO" type="button">Liberar execução</button></div>`);
     $('#lbC').onclick=()=>abSign(a);$('#lbO').onclick=()=>{const m=$('#lbM').value.trim();if(!m)return toast('Informe a justificativa.');a.ab.lib={por:U.login,nome:U.nome,em:new Date().toISOString(),motivo:m};touch();toast('Execução liberada manualmente.');if(ui.tab==='auditoria')vExec();abSign(a)}};
 }
 
@@ -1317,7 +1349,7 @@ function notifGroups(a,onlyProc){const G={};(a.rot||[]).forEach((r,i)=>{if(!r.p|
   return Object.values(G).map(g=>{const u=S.auditores.find(x=>x.nome===g.nome);g.email=u&&u.email||'';g.slots.sort((x,y)=>(x.r.d+x.r.h).localeCompare(y.r.d+y.r.h));return g})}
 function notifText(a,g){const L=[`Olá, ${g.nome.split(' ')[0]}.`,'',`Você está escalado(a) na auditoria interna "${a.titulo}" (${per(a)}).`,''];
   g.slots.forEach(s=>{L.push(`• ${fd(s.r.d)} às ${s.r.h||'--:--'} – ${s.r.p}`,`  Auditado: ${s.r.r||'—'} · Sua função: ${s.funcao}${s.r.ac&&s.funcao==='Auditor líder'?' · Equipe: '+s.r.ac:''}`);if(!MEET.includes(s.r.p))L.push(`  Acessar o processo: ${procLink(a,s.r.p)}`);L.push('')});
-  L.push(`Antes de iniciar, aprove o plano na reunião de abertura (assinatura digital): ${portalBase()}#abertura-${a.id}`,'');
+  L.push(`Antes de iniciar, aprove o plano da reunião de abertura: ${portalBase()}#abertura-${a.id}`,'');
   L.push('No dia, abra o link, entre com seu usuário e senha e registre os resultados do processo (C, NC, OBS ou N/A, com as evidências).','',`Auditor líder da auditoria: ${a.lider||'—'}`,'',S.cfg.empresa||'Auditorias Internas SGI');return L.join('\n')}
 function notifModal(a,onlyProc){
   if(!can('plan'))return deny();
@@ -1578,7 +1610,7 @@ function vCfg(){
   <div class="grid" style="gap:16px">
    ${adm?`<section class="card"><div class="hd" style="margin-bottom:10px"><div><h3 style="font-size:20px">Usuários</h3><p>${S.users.filter(x=>x.ativo).length} ativos</p></div><button class="btn pri" id="nUs">Novo usuário</button></div>
     <table class="stack"><thead><tr><th>Nome</th><th>Usuário</th><th>Nível</th><th>Situação</th><th></th></tr></thead><tbody>
-    ${S.users.map(u=>`<tr style="${u.ativo?'':'opacity:.55'}"><td data-l="Nome"><b>${esc(u.nome)}</b>${u.id===U.id?' <span class="tag">você</span>':''}</td><td data-l="Usuário">${esc(u.login)}</td><td data-l="Nível">${NIV[u.nivel]}${u.auditor?`<br><span class="muted" style="font-size:13px">Auditor: ${esc(u.auditor)}</span>`:''}</td><td data-l="Situação">${u.ativo?'Ativo':'Inativo'}</td><td data-l="" class="ta-r"><button class="btn sm" data-us="${esc(u.id)}">Editar</button></td></tr>`).join('')}
+    ${S.users.map(u=>`<tr style="${u.ativo?'':'opacity:.55'}"><td data-l="Nome"><b>${esc(u.nome)}</b>${u.id===U.id?' <span class="tag">você</span>':''}</td><td data-l="Usuário">${esc(u.login)}</td><td data-l="Nível">${NIV[u.nivel]}${u.auditor?`<br><span class="muted" style="font-size:13px">No roteiro: ${esc(u.auditor)}</span>`:''}</td><td data-l="Situação">${u.ativo?'Ativo':'Inativo'}</td><td data-l="" class="ta-r"><button class="btn sm" data-us="${esc(u.id)}">Editar</button></td></tr>`).join('')}
     </tbody></table></section>`:''}
    <section class="card"><h3 style="font-size:20px;margin-bottom:6px">Matriz de acesso</h3>
     <p class="muted" style="margin:0 0 12px">${adm?'Marque o que cada nível pode fazer. O Administrador tem acesso total, incluindo usuários e esta matriz. Todos os níveis podem consultar painel, calendário, auditorias e histórico.':'Somente o Administrador altera a matriz. Seu nível: '+NIV[U.nivel]+'.'}</p>
@@ -1690,7 +1722,7 @@ function userForm(u){
    <label class="w">Nome completo<input type="text" name="nome" value="${esc(u.nome)}"></label>
    <label>Usuário (login)<input type="text" name="login" value="${esc(u.login)}" autocapitalize="none" autocomplete="off"></label>
    <label>Nível de acesso<select name="nivel">${Object.entries(NIV).map(([k,l])=>`<option value="${k}" ${u.nivel===k?'selected':''}>${l}</option>`).join('')}</select></label>
-   <label class="w">Auditor vinculado <span class="hint">(define quais processos do roteiro o usuário audita em Executar auditoria)</span><select name="audv"><option value="">Mesmo nome do usuário</option>${S.auditores.map(x=>`<option ${u.auditor===x.nome?'selected':''}>${esc(x.nome)}</option>`).join('')}</select></label>
+   <label class="w">Nome no roteiro <span class="hint">(nome com que a pessoa aparece no roteiro e na reunião de abertura; define os processos que audita e as aprovações que faz)</span><input type="text" name="audv" list="dlU" value="${esc(u.auditor||'')}" placeholder="Em branco = nome do usuário"><datalist id="dlU">${[...new Set([...S.auditores.map(x=>x.nome),...S.procs.map(x=>x.dono).filter(Boolean)])].map(n=>`<option value="${esc(n)}">`).join('')}</datalist></label>
    <label>${n?'Senha':'Nova senha'}<input type="password" name="senha" autocomplete="new-password" placeholder="${n?'Mínimo 6 caracteres':'Deixe em branco para manter'}"></label>
    <label>Confirmar senha<input type="password" name="conf" autocomplete="new-password"></label>
    <label class="w" style="flex-direction:row;align-items:center;gap:10px"><input type="checkbox" name="ativo" ${u.ativo?'checked':''} style="width:20px;height:20px;accent-color:var(--acc)">Usuário ativo</label></form>
@@ -1713,6 +1745,7 @@ $('#modal').addEventListener('click',e=>{const bg=e.target.id==='modal'&&mDown&&
 
 /* ---------- ações globais ---------- */
 document.addEventListener('click',e=>{
+  const as_=e.target.closest('[data-absign]');if(as_){const a=S.audits.find(x=>x.id===as_.dataset.absign);if(a){closeM();abSign(a)}return}
   const nf=e.target.closest('[data-notif]');if(nf){const a=S.audits.find(x=>x.id===nf.dataset.notif);if(a){closeM();notifModal(a,nf.dataset.np||null)}return}
   const pf=e.target.closest('[data-pdf]');if(pf){const a=S.audits.find(x=>x.id===pf.dataset.pdf);if(a){closeM();planView(a)}return}
   if(e.target.closest('#modal'))return;
