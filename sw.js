@@ -2,7 +2,7 @@
    Atua somente dentro de /auditorias-internas-sgi/ e usa caches com prefixo próprio,
    para não interferir nos outros sistemas publicados no mesmo domínio. */
 const PREFIX = 'partner-audsgi-';
-const VERSION = 'v14';
+const VERSION = 'v15';
 const CACHE = PREFIX + VERSION;
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 const LIBS = ['cdnjs.cloudflare.com/ajax/libs/jspdf', 'cdn.jsdelivr.net/npm/jspdf', 'fonts.googleapis.com', 'fonts.gstatic.com'];

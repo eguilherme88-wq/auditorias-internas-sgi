@@ -316,6 +316,8 @@ body.mini .tabs a{position:relative}body.mini .bdg{position:absolute;top:4px;rig
 .pct{font-size:18px;font-variant-numeric:tabular-nums}
 .trd{display:inline-flex;vertical-align:middle;margin-right:6px}.spk{display:block}
 .dlt{font-size:13px;font-weight:700;white-space:nowrap}.dlt.up{color:var(--c)}.dlt.dn{color:var(--nc)}
+.ev.done{background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--c)}.ev.done b{color:var(--c)}
+.pgo.ok{color:var(--c)}
 .hint{font-size:13px;font-weight:400;color:var(--mut)}
 .ctx{margin:0;padding:12px 14px;border-radius:10px;background:var(--pn2);border-left:4px solid var(--acc);font-size:15px;line-height:1.5}
 .alert{margin-top:12px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--nc) 12%,transparent);color:var(--nc);font-size:14px;font-weight:500}
@@ -957,7 +959,7 @@ function vCal(){
   <div class="cal">${['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'].map(d=>`<div class="wd">${d}</div>`).join('')}
   ${days.slice(0,wk).map(d=>{const s=iso(d),ev=A.filter(a=>a.inicio<=s&&(a.fim||a.inicio)>=s);
    return `<div class="dy ${d.getMonth()!==m?'out':''} ${s===TODAY?'today':''}" data-day="${s}"><span class="n">${d.getDate()}</span>${ev.map(a=>{const R=(a.rot||[]).map((r,i)=>({...r,i})).filter(r=>r.d===s).sort((x,y)=>(x.h||'').localeCompare(y.h||''));
-     return R.length?`<div class="cg ${stCls(a.status)}" title="${esc(a.titulo)}"><span class="ct">${esc(a.titulo)}</span>${R.map(r=>`<button type="button" class="ev" data-cal="${esc(a.id)}" data-ri="${r.i}"><b>${esc(r.h||'--:--')}</b> ${esc(r.p)}</button>`).join('')}</div>`
+     return R.length?`<div class="cg ${stCls(a.status)}" title="${esc(a.titulo)}"><span class="ct">${esc(a.titulo)}</span>${R.map(r=>{const ok=procDone(a,r.p);return `<button type="button" class="ev ${ok?'done':''}" data-cal="${esc(a.id)}" data-ri="${r.i}" title="${esc(r.p)}${ok?' – concluído':''}"><b>${esc(r.h||'--:--')}${ok?' ✓':''}</b> ${esc(r.p)}</button>`}).join('')}</div>`
        :`<button class="pill ${stCls(a.status)}" data-cal="${esc(a.id)}" title="${esc(a.titulo)}">${esc(a.titulo)}</button>`}).join('')}</div>`}).join('')}</div>
   <div class="legend"><span><i class="dot" style="background:var(--q)"></i>Planejada</span><span><i class="dot" style="background:var(--acc)"></i>Em andamento</span><span><i class="dot d-C"></i>Concluída</span><span><i class="dot d-NA"></i>Cancelada</span></div>
   <div class="card"><p class="lbl">Auditorias do mês</p>${inM.length?`<ul class="list">${inM.map(a=>`<li><time>${fd(a.inicio).slice(0,5)}</time><span style="flex:1"><b>${esc(a.titulo)}</b><br><span class="muted">${per(a)} · ${a.normas.map(n=>nb(n)).join(' ')} · ${esc(a.lider)}</span>${a.rot&&a.rot.length?`<br><span class="muted">${a.rot.map(r=>`${fd(r.d).slice(0,5)} ${esc(r.h)} ${esc(r.p)}`).join(' · ')}</span>`:''}</span><span class="st ${stCls(a.status)}">${esc(a.status)}</span></li>`).join('')}</ul>`:'<p class="muted">Nenhuma auditoria neste mês.</p>'}</div>`;
@@ -971,7 +973,7 @@ function calDet(a,ri,day){
   const dd=(k,v)=>v?`<dt>${k}</dt><dd>${esc(v)}</dd>`:'';
   openM(`<p class="muted" style="margin:0 0 4px">${esc(a.titulo)} · <span class="st ${stCls(a.status)}">${esc(a.status)}</span></p>
    <h2 style="margin-bottom:14px">${r?`${esc(r.h||'')} ${esc(r.p)}`:esc(a.titulo)}</h2>
-   ${r?`<p class="lbl">O que será auditado</p><dl class="dl">${dd('Data',fd(r.d)+(r.h?' às '+r.h:''))}${dd('Processo / área',r.p)}${dd('Auditado',r.r||(p&&p.dono))}${p?dd('Normas do processo',p.normas.map(n=>NORMAS[n].nome).join(', ')):''}</dl>
+   ${r?`<p class="lbl">O que será auditado</p><dl class="dl">${dd('Data',fd(r.d)+(r.h?' às '+r.h:''))}${dd('Processo / área',r.p)}${dd('Situação',procDone(a,r.p)?'Concluído ✓'+(a.pfin&&a.pfin[r.p]?' em '+dth(a.pfin[r.p].em):''):'Pendente')}${dd('Auditado',r.r||(p&&p.dono))}${p?dd('Normas do processo',p.normas.map(n=>NORMAS[n].nome).join(', ')):''}</dl>
       <p class="lbl" style="margin-top:20px">Equipe auditora</p><dl class="dl">${dd('Auditor líder',r.a||'—')}${dd('Acompanham o líder',r.ac||'—')}</dl>`
       :`<p class="lbl">O que será auditado</p><dl class="dl">${dd('Período',per(a))}${dd('Normas',a.normas.map(n=>NORMAS[n].nome).join(', '))}${dd('Processos',a.processos)}${dd('Auditados',a.auditados)}${dd('Escopo',a.escopo)}</dl>
       <p class="muted" style="margin:16px 0 0;font-size:14px">Esta auditoria ainda não tem roteiro. Preencha o roteiro em Editar auditoria para definir horários, auditor líder e equipe de cada item.</p>`}
@@ -1197,6 +1199,8 @@ function headCounts(a){
   return `<div class="prog">${['C','NC','OBS','NA'].map(k=>`<i class="d-${k}" style="width:${w(k)}%"></i>`).join('')}</div>
   <div class="cnt"><span><b>${t-c.P}</b> de ${t} verificados (consolidado)</span><span><i class="dot d-C"></i> ${c.C} conformes</span><span><i class="dot d-NC"></i> ${c.NC} NC</span><span><i class="dot d-OBS"></i> ${c.OBS} observações</span><span><i class="dot d-NA"></i> ${c.NA} N/A</span></div>`;
 }
+function procDone(a,p){if(p==='Reunião de abertura')return a.status==='Concluída'||abStat(a).done||abStat(a).lib;if(p==='Reunião de encerramento')return a.status==='Concluída';
+  if(a.status==='Concluída'||(a.pfin&&a.pfin[p]))return true;const [d,t]=procProg(a,p);return t>0&&d===t}
 function procProg(a,proc){const L=procItems(a,proc);return [L.filter(it=>{const r=getR(a,proc,it.id);return r&&r.s}).length,L.length]}
 const myName=()=>U?(U.auditor||U.nome):'';
 const seesAll=()=>!!U&&(U.nivel==='admin'||U.nivel==='master');
@@ -1221,7 +1225,7 @@ function vExecList(a,P){
     return `<button class="pcard ${me?'me':''}" data-open="${esc(x.p)}"><div class="pch"><span class="pt">${x.r?`${fd(x.r.d)} · ${esc(x.r.h||'--:--')}`:'Sem horário'}</span>${me&&seesAll()?'<span class="tag">você</span>':''}<span class="pn2">${d}/${t}</span></div>
      <b>${esc(x.p==='Geral'?'Geral (sem processo)':x.p)}</b>
      <dl><dt>Auditado</dt><dd>${esc((x.r&&x.r.r)||(pc&&pc.dono)||'—')}</dd><dt>Auditor líder</dt><dd>${esc((x.r&&x.r.a)||'—')}</dd>${x.r&&x.r.ac?`<dt>Equipe</dt><dd>${esc(x.r.ac)}</dd>`:''}</dl>
-     <span class="pgp"><i style="width:${t?d/t*100:0}%"></i></span><span class="pgo">${d===t&&t?'Concluído ✓':d?'Continuar auditoria ›':'Iniciar auditoria ›'}</span></button>`};
+     <span class="pgp"><i style="width:${t?d/t*100:0}%"></i></span><span class="pgo ${procDone(a,x.p)?'ok':''}">${procDone(a,x.p)?'Concluído ✓'+(d<t?` (${d}/${t})`:''):d?'Continuar auditoria ›':'Iniciar auditoria ›'}</span></button>`};
   $('#app').innerHTML=`
   <div class="ctrl"><select id="ea" aria-label="Auditoria" style="max-width:560px;flex-basis:320px">${L.map(x=>`<option value="${esc(x.id)}" ${x===a?'selected':''}>${fd(x.inicio)} · ${esc(x.titulo)} (${esc(x.status)})</option>`).join('')}</select></div>
   <section class="ahead"><div class="row"><div><h2 style="font-size:24px">${esc(a.titulo)}</h2><p class="muted" style="margin:4px 0 0">${per(a)} · Auditor líder: ${esc(a.lider||'—')} · <span class="st ${stCls(a.status)}">${esc(a.status)}</span></p></div>
@@ -1261,10 +1265,11 @@ function vExecProc(a,proc){
    <input type="search" id="fq" placeholder="Buscar cláusula ou tema" value="${esc(ui.q)}">
   </div>
   <div id="items">${items.length?items.map(it=>card(a,it,proc)).join(''):'<div class="card empty">Nenhum item com esses filtros.</div>'}</div>
-  <div class="acts" style="justify-content:space-between"><button class="btn" id="bkP2" type="button">‹ Voltar</button>${proc!=='*'?'<button class="btn pri" id="fimP" type="button">Finalizar processo</button>':''}</div>`;
+  <div class="acts" style="justify-content:space-between"><button class="btn" id="bkP2" type="button">‹ Voltar</button>${proc!=='*'?(a.pfin&&a.pfin[proc]?`<span class="muted" style="align-self:center">✓ Finalizado em ${dth(a.pfin[proc].em)}</span><button class="btn" id="reP" type="button">Reabrir processo</button>`:'<button class="btn pri" id="fimP" type="button">Finalizar processo</button>'):''}</div>`;
   const back=()=>{ui.proc=null;ui.open.clear();if(/^exec-/.test(location.hash.slice(1)))history.replaceState(null,'','#auditoria');vExec();scrollTo(0,0)};
   $('#bkP').onclick=back;$('#bkP2').onclick=back;
-  const fp=$('#fimP');if(fp)fp.onclick=()=>{const [dd,tt]=procProg(a,proc);const go=()=>{toast('Processo finalizado. Resultados salvos.');back()};dd<tt?ask(`Ainda há ${tt-dd} requisitos sem resultado neste processo. Voltar à lista mesmo assim? Você pode continuar depois.`,go):go()};
+  const fp=$('#fimP');if(fp)fp.onclick=()=>{const [dd,tt]=procProg(a,proc);const go=()=>{a.pfin=a.pfin||{};a.pfin[proc]={em:new Date().toISOString(),por:U?U.login:''};if(a.status==='Planejada')a.status='Em andamento';touch();toast('Processo finalizado e marcado como concluído.');back()};dd<tt?ask(`Ainda há ${tt-dd} requisitos sem resultado neste processo. Finalizar mesmo assim? Ele aparecerá como concluído.`,go):go()};
+  const rp_=$('#reP');if(rp_)rp_.onclick=()=>{if(!can('exec'))return deny();delete a.pfin[proc];touch();toast('Processo reaberto.');vExec()};
   const cl=$('#cpLink');if(cl)cl.onclick=()=>copy(procLink(a,R0.p));
   $('#fs').onchange=e=>{ui.fS=e.target.value;vExec()};
   $('#fq').oninput=e=>{ui.q=e.target.value;clearTimeout(ui.qt);ui.qt=setTimeout(()=>{vExec();const f=$('#fq');f.focus();f.setSelectionRange(f.value.length,f.value.length)},250)};
