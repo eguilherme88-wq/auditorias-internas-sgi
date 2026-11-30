@@ -45,6 +45,13 @@ Também é possível baixar o `index.html` e abrir direto no navegador, sem inst
 | **Plano de auditoria** | Visualização em A4, impressão e PDF com logomarca da empresa |
 | **Configurações** | Usuários, matriz de acesso, logomarca, backup e restauração |
 
+## Reunião de abertura e assinatura digital
+
+No planejamento (etapa **Reunião de abertura**), o auditor líder define os participantes (sugeridos a partir do auditor líder, auditores e auditados do roteiro, com possibilidade de incluir outros).
+Cada participante revisa o plano e o aprova com **assinatura digital** (desenhada com o dedo, caneta ou mouse) e declaração de participação.
+A **execução da auditoria só é liberada após todas as assinaturas**. As assinaturas, com data e hora, aparecem no plano de auditoria (visualização, impressão e PDF) como evidência da reunião de abertura.
+Se o plano for alterado depois da assinatura, isso fica indicado. O administrador pode liberar a execução sem todas as assinaturas, com justificativa registrada.
+
 ## Notificação dos auditores
 
 Em **Executar auditoria → Notificar auditores**, o sistema prepara para cada auditor (líder e acompanhantes do roteiro):
