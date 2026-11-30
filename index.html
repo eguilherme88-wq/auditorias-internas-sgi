@@ -250,10 +250,13 @@ body.locked>*:not(#lock):not(#toast){visibility:hidden}
 .pgo{margin-top:auto;padding-top:8px;font-weight:600;color:var(--acc);font-size:14px}
 .pgp.big{height:8px;margin-top:8px}
 .back{margin-bottom:14px}
-.phd{display:flex;flex-wrap:wrap;gap:16px 28px;justify-content:space-between;align-items:flex-start;background:var(--pn);border:1px solid var(--ln);border-left:5px solid var(--acc);border-radius:14px;padding:18px 20px;margin-bottom:16px}
-.phm{flex:1 1 460px}.phm h2{font-size:clamp(22px,2.6vw,30px);margin:4px 0 12px}.phm .dl{grid-template-columns:9em minmax(0,1fr);gap:4px 12px}.phm .dl dd{font-weight:600}
-.pprog{flex:0 1 300px;min-width:220px}.pprog b{font-size:32px;font-variant-numeric:tabular-nums;display:block;line-height:1.1}.pprog span{color:var(--mut);font-size:14px}
-@media(max-width:600px){.phm .dl{grid-template-columns:minmax(0,1fr);gap:0}.phm .dl dd{margin-bottom:6px}}
+.phd{position:sticky;top:6px;z-index:8;display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-between;align-items:center;background:var(--pn);border:1px solid var(--ln);border-left:5px solid var(--acc);border-radius:14px;padding:10px 16px 12px;margin-bottom:14px;box-shadow:0 10px 24px -18px #0007}
+.phm{flex:1 1 520px}.phtop{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.phtop .back{margin:0;min-height:32px;padding:0 10px;font-size:13px}.phtop .afk{font-size:12px}
+.phm h2{font-size:clamp(18px,1.9vw,22px);margin:4px 0 6px}
+.pmeta{display:flex;flex-wrap:wrap;gap:4px 22px}.pmeta span{display:flex;flex-direction:column;min-width:0}.pmeta small{font-size:11.5px;color:var(--mut);font-weight:600}.pmeta b{font-size:14px;font-weight:600;display:flex;flex-wrap:wrap;gap:4px}.pmeta .nb{font-size:12px;padding:1px 6px}
+.phc{flex:1 1 320px}.phc .cnt{font-size:13px}
+.pprog{flex:0 1 280px;min-width:210px;display:grid;gap:6px}.ppl{display:flex;align-items:baseline;gap:8px}.pprog b{font-size:22px;font-variant-numeric:tabular-nums;line-height:1.1}.pprog span{color:var(--mut);font-size:13px}.pprog .pgp.big{margin:0;height:6px}.pprog .btn.sm{min-height:32px;font-size:13px}
+@media(max-width:860px){.phd{top:58px}}@media(max-width:600px){.pmeta{gap:4px 14px}.pprog{flex:1 1 100%}.phd{position:static}}
 .cxl{display:block;font-size:12px;font-weight:700;color:var(--mut);margin:0 0 3px;letter-spacing:.01em}
 .it h3{font-size:17px}
 .ibox{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px}
@@ -270,6 +273,17 @@ body.locked>*:not(#lock):not(#toast){visibility:hidden}
 .rpt{border:1px solid var(--ln);background:var(--pn);border-radius:10px;padding:8px 12px;text-align:left;cursor:pointer;color:var(--ink);display:grid;gap:1px;max-width:260px}
 .rpt b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rpt small{font-size:12.5px;color:var(--mut)}
 .rpt.on{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc);background:var(--accs)}.rpt.cus small{color:var(--acc)}
+.col{margin-left:auto;flex:none;width:32px;height:32px;border-radius:8px;border:1px solid #ffffff2a;background:none;color:inherit;cursor:pointer;display:grid;place-items:center}
+.col:hover{background:#ffffff14}.col svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+@media(min-width:861px){
+ body.mini{grid-template-columns:76px minmax(0,1fr)}
+ body.mini .side{padding:18px 10px}
+ body.mini .brand{flex-direction:column;gap:12px;padding:0 0 16px}body.mini .brand .bt{display:none}
+ body.mini .col svg{transform:rotate(180deg)}
+ body.mini .tabs a{justify-content:center;padding:11px 0}body.mini .tabs a .tl{display:none}
+ body.mini .svst,body.mini .copy{display:none}
+}
+@media(max-width:860px){.col{display:none}}
 .hint{font-size:13px;font-weight:400;color:var(--mut)}
 .ctx{margin:0;padding:12px 14px;border-radius:10px;background:var(--pn2);border-left:4px solid var(--acc);font-size:15px;line-height:1.5}
 .alert{margin-top:12px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--nc) 12%,transparent);color:var(--nc);font-size:14px;font-weight:500}
@@ -352,7 +366,7 @@ pre{white-space:pre-wrap;background:var(--pn2);padding:14px;border-radius:10px;f
 </head>
 <body>
 <aside class="side" data-keep>
-  <div class="brand"><i></i><div>Auditorias internas<small>SGI · ISO 9001 · 14001 · 45001 · 37001</small></div><button class="mb" id="mb" type="button" aria-expanded="false" aria-controls="sn">Menu</button></div>
+  <div class="brand"><i></i><div class="bt">Auditorias internas<small>SGI · ISO 9001 · 14001 · 45001 · 37001</small></div><button class="col" id="bCol" type="button" title="Recolher menu" aria-label="Recolher menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><button class="mb" id="mb" type="button" aria-expanded="false" aria-controls="sn">Menu</button></div>
   <div class="sn" id="sn">
     <nav class="tabs" id="tabs" aria-label="Seções"></nav>
     <div class="tools">
@@ -555,6 +569,9 @@ const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
 function updFull(){const b=$('#bFull'),on=!!fsEl();b.setAttribute('aria-pressed',on);b.title=on?'Sair da tela cheia':'Tela cheia';b.setAttribute('aria-label',b.title);b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${on?'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5':'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'}"/></svg>`}
 $('#bFull').onclick=()=>{try{const p=fsEl()?(document.exitFullscreen||document.webkitExitFullscreen).call(document):(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen).call(document.documentElement);if(p&&p.catch)p.catch(()=>toast('O navegador não permitiu a tela cheia aqui. Abra a página em uma aba própria ou use F11.'))}catch(e){toast('O navegador não permitiu a tela cheia aqui. Use F11.')}};
 document.addEventListener('fullscreenchange',updFull);document.addEventListener('webkitfullscreenchange',updFull);
+function setMini(on,keep){document.body.classList.toggle('mini',on);const b=$('#bCol');b.title=on?'Expandir menu':'Recolher menu';b.setAttribute('aria-label',b.title);if(!keep)try{localStorage.setItem(NS+'menu',on?'mini':'')}catch(e){}}
+{let m='';try{m=localStorage.getItem(NS+'menu')||''}catch(e){}setMini(m==='mini',true)}
+$('#bCol').onclick=()=>setMini(!document.body.classList.contains('mini'));
 $('#mb').onclick=()=>{const s=$('.side'),o=!s.classList.contains('open');s.classList.toggle('open',o);$('#mb').setAttribute('aria-expanded',o)};
 addEventListener('beforeunload',e=>{if(dirty){lsSet({data:S,ts:Date.now(),dirty:true});if(art){e.preventDefault();e.returnValue=''}}});
 addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='s'){e.preventDefault();if(dirty)save()}if(e.key==='Escape')closeM()});
@@ -597,7 +614,7 @@ addEventListener('hashchange',route);
 function go(t){if(location.hash==='#'+t)render();else location.hash=t}
 
 function render(){
-  const ln=([k,l])=>`<a href="#${k}" ${k===ui.tab?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg>${l}</a>`;
+  const ln=([k,l])=>`<a href="#${k}" title="${l}" ${k===ui.tab?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg><span class="tl">${l}</span></a>`;
   $('#tabs').innerHTML=TABS.filter(t=>t[0]!=='configuracoes').map(ln).join('');$('#tabs2').innerHTML=ln(TABS.find(t=>t[0]==='configuracoes'));
   $('.side').classList.remove('open');$('#mb').setAttribute('aria-expanded','false');
   ({painel:vPainel,planejamento:vPlan,calendario:vCal,auditoria:vExec,historico:vHist,checklist:vLib,cadastros:vCad,configuracoes:vCfg})[ui.tab]();
@@ -1131,11 +1148,11 @@ function vExecProc(a,proc){
   const [d,t]=proc==='*'?[0,0]:procProg(a,proc);
   const nrm=pc?pc.normas.filter(n=>a.normas.includes(n)):a.normas;
   $('#app').innerHTML=`
-  <button class="btn sm back" id="bkP" type="button">‹ ${seesAll()?'Processos da auditoria':'Meus processos'}</button>
-  <section class="phd"><div class="phm"><span class="afk">${esc(a.titulo)} · ${per(a)}</span><h2>${proc==='*'?'Visão geral (consolidado)':esc(proc==='Geral'?'Geral (sem processo)':proc)}</h2>
-    ${R0?`<dl class="dl"><dt>Data e horário</dt><dd>${fd(R0.d)} às ${esc(R0.h||'--:--')}</dd><dt>Auditado</dt><dd>${esc(R0.r||(pc&&pc.dono)||'—')}</dd><dt>Auditor líder</dt><dd>${esc(R0.a||'—')}</dd>${R0.ac?`<dt>Equipe</dt><dd>${esc(R0.ac)}</dd>`:''}<dt>Normas</dt><dd>${nrm.map(n=>nb(n)).join(' ')}</dd></dl>`:''}</div>
-   ${proc==='*'?`<div id="hc" style="flex:1 1 320px">${headCounts(a)}</div>`:`<div class="pprog"><b id="ppN">${d}/${t}</b><span>requisitos verificados</span><div class="pgp big"><i id="ppB" style="width:${t?d/t*100:0}%"></i></div>
-    <div class="chips" style="margin-top:12px">${R0&&seesAll()?`<button class="btn sm" data-notif="${esc(a.id)}" data-np="${esc(R0.p)}">Notificar auditores</button>`:''}${R0?'<button class="btn sm" id="cpLink">Copiar link</button>':''}</div></div>`}</section>
+  <section class="phd"><div class="phm"><div class="phtop"><button class="btn sm back" id="bkP" type="button">‹ ${seesAll()?'Processos':'Meus processos'}</button><span class="afk">${esc(a.titulo)} · ${per(a)}</span></div>
+    <h2>${proc==='*'?'Visão geral (consolidado)':esc(proc==='Geral'?'Geral (sem processo)':proc)}</h2>
+    ${R0?`<div class="pmeta"><span><small>Data e horário</small><b>${fd(R0.d)} às ${esc(R0.h||'--:--')}</b></span><span><small>Auditado</small><b>${esc(R0.r||(pc&&pc.dono)||'—')}</b></span><span><small>Auditor líder</small><b>${esc(R0.a||'—')}</b></span>${R0.ac?`<span><small>Equipe</small><b>${esc(R0.ac)}</b></span>`:''}<span><small>Normas</small><b>${nrm.map(n=>nb(n)).join(' ')}</b></span></div>`:''}</div>
+   ${proc==='*'?`<div id="hc" class="phc">${headCounts(a)}</div>`:`<div class="pprog"><div class="ppl"><b id="ppN">${d}/${t}</b><span>requisitos verificados</span></div><div class="pgp big"><i id="ppB" style="width:${t?d/t*100:0}%"></i></div>
+    <div class="chips">${R0&&seesAll()?`<button class="btn sm" data-notif="${esc(a.id)}" data-np="${esc(R0.p)}">Notificar auditores</button>`:''}${R0?'<button class="btn sm" id="cpLink">Copiar link</button>':''}</div></div>`}</section>
   ${proc==='*'?'<p class="alert" style="margin:0 0 12px;color:var(--ink);background:var(--pn2)">🔒 <b>Somente leitura.</b> A visão geral junta os resultados dos processos (o pior resultado prevalece). Para alterar um resultado, clique em “alterar ›” no item, que abre o processo onde ele foi registrado.</p>':''}
   <div class="ctrl">
    <span class="chips"><button class="chip" data-fn="" aria-pressed="${!ui.fN}">Todas</button>${nrm.map(n=>`<button class="chip" data-fn="${n}" aria-pressed="${ui.fN===n}">${NORMAS[n].nome}</button>`).join('')}</span>
