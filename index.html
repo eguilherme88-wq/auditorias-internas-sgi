@@ -233,7 +233,8 @@ body.locked>*:not(#lock):not(#toast){visibility:hidden}
 .pinfo{background:var(--pn);border:1px solid var(--ln);border-left:4px solid var(--acc);border-radius:12px;padding:14px 18px;margin-bottom:14px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between}
 .pinfo .dl{grid-template-columns:9.5em minmax(0,1fr);gap:4px 12px;flex:1 1 420px}
 @media(max-width:600px){.pinfo .dl{grid-template-columns:minmax(0,1fr);gap:0}.pinfo .dl dd{margin-bottom:6px}.pc{width:72vw}.tb{flex-wrap:wrap}.thm button{padding:0 8px;font-size:13px}}.pinfo .dl dd{font-weight:600}
-.rin{font-size:13px!important;color:var(--acc)!important;margin-top:6px!important}
+.rin{font-size:13px!important;color:var(--mut)!important;margin-top:6px!important}.gop{font-size:13px;padding:2px 4px}
+.seg.ro{opacity:.75}.seg.ro button{cursor:not-allowed}.seg.ro button[aria-pressed=true]{opacity:1}
 .ntl{display:grid;gap:10px}.ntc{border:1px solid var(--ln);border-radius:12px;padding:12px 14px}
 .ntt{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
 .ntt a.btn{text-decoration:none;color:inherit}.ntt a.btn.pri{color:#fff}
@@ -1005,9 +1006,9 @@ function card(a,it,proc){
   const r=getR(a,proc,it.id)||{},past=pastOf(a,it.id),pNC=past.filter(x=>x.res[it.id].s==='NC');
   const open=ui.open.has(it.id),ro=proc==='*'||!can('exec');
   return `<article class="it s-${r.s||'P'}" data-it="${esc(it.id)}">
-   <div><div class="cls">${it.n.filter(n=>a.normas.includes(n)).map(n=>nb(n,it.c)).join('')}</div><h3>${esc(it.t)}</h3><p>${esc(it.v)}</p>${proc==='*'&&r.procs&&r.procs.length?`<p class="rin">Registrado em: ${r.procs.map(esc).join(', ')}</p>`:''}</div>
-   <div class="seg" role="group" aria-label="Resultado">${['C','NC','OBS','NA'].map(v=>`<button type="button" data-v="${v}" aria-pressed="${r.s===v}" title="${STS[v]}" ${ro?'disabled':''}>${v==='NA'?'N/A':v}</button>`).join('')}</div>
-   <div class="full"><textarea data-ev placeholder="${proc==='*'?'Selecione um processo acima para registrar evidências.':r.s==='NC'?'Descreva a não conformidade: requisito, evidência objetiva e local.':'Evidências: documentos, registros, entrevistados, locais.'}" aria-label="Evidências" ${ro?'readonly':''}>${esc(r.ev)}</textarea></div>
+   <div><div class="cls">${it.n.filter(n=>a.normas.includes(n)).map(n=>nb(n,it.c)).join('')}</div><h3>${esc(it.t)}</h3><p>${esc(it.v)}</p>${proc==='*'&&r.procs&&r.procs.length?`<p class="rin">🔒 Somente leitura · Registrado em: ${r.procs.map(n=>`<button type="button" class="lnk gop" data-gop="${esc(n)}">${esc(n==='Geral'?'Geral (sem processo)':n)} — alterar ›</button>`).join(' ')}</p>`:''}</div>
+   <div class="seg ${proc==='*'?'ro':''}" role="group" aria-label="Resultado">${['C','NC','OBS','NA'].map(v=>`<button type="button" data-v="${v}" aria-pressed="${r.s===v}" title="${STS[v]}" ${ro?'disabled':''}>${v==='NA'?'N/A':v}</button>`).join('')}</div>
+   <div class="full"><textarea data-ev placeholder="${proc==='*'?'Somente leitura — as evidências são registradas dentro de cada processo.':r.s==='NC'?'Descreva a não conformidade: requisito, evidência objetiva e local.':'Evidências: documentos, registros, entrevistados, locais.'}" aria-label="Evidências" ${ro?'readonly':''}>${esc(r.ev)}</textarea></div>
    <div class="full hist">${past.length?`<span>Histórico:</span>${past.map(x=>`<span class="hc" title="${esc(x.titulo)}"><i class="d-${x.res[it.id].s}"></i>${x.res[it.id].s==='NA'?'N/A':x.res[it.id].s} ${fm(x.inicio)}</span>`).join('')}${pNC.length?`<span class="warn">· NC anterior — verifique a eficácia da ação corretiva</span>`:''}<button type="button" class="lnk" data-tg>${open?'Ocultar':'Ver detalhes'}</button>`:'<span>Sem registros em auditorias anteriores.</span>'}
    ${open&&past.length?`<div class="hdet" style="flex-basis:100%">${past.slice().reverse().map(x=>{const q=x.res[it.id];return `<div><b>${fd(x.inicio)}</b> · ${esc(x.titulo)} · <b style="color:var(--${q.s==='NA'?'na':q.s.toLowerCase()})">${STS[q.s]}</b>${q.ev?`<br>${esc(q.ev)}`:''}${q.acao?`<br><span class="muted">Ação: ${esc(q.acao)} ${q.s==='NC'?(q.enc?'(encerrada)':'(aberta)'):''}</span>`:''}</div>`}).join('')}</div>`:''}</div>
   </article>`;
@@ -1068,7 +1069,7 @@ function vExecProc(a,proc){
     ${R0?`<dl class="dl"><dt>Data e horário</dt><dd>${fd(R0.d)} às ${esc(R0.h||'--:--')}</dd><dt>Auditado</dt><dd>${esc(R0.r||(pc&&pc.dono)||'—')}</dd><dt>Auditor líder</dt><dd>${esc(R0.a||'—')}</dd>${R0.ac?`<dt>Equipe</dt><dd>${esc(R0.ac)}</dd>`:''}<dt>Normas</dt><dd>${nrm.map(n=>nb(n)).join(' ')}</dd></dl>`:''}</div>
    ${proc==='*'?`<div id="hc" style="flex:1 1 320px">${headCounts(a)}</div>`:`<div class="pprog"><b id="ppN">${d}/${t}</b><span>requisitos verificados</span><div class="pgp big"><i id="ppB" style="width:${t?d/t*100:0}%"></i></div>
     <div class="chips" style="margin-top:12px">${R0&&seesAll()?`<button class="btn sm" data-notif="${esc(a.id)}" data-np="${esc(R0.p)}">Notificar auditores</button>`:''}${R0?'<button class="btn sm" id="cpLink">Copiar link</button>':''}</div></div>`}</section>
-  ${proc==='*'?'<p class="note" style="margin:0 0 12px">Visão geral: o pior resultado entre os processos prevalece. Para registrar, volte e abra um processo.</p>':''}
+  ${proc==='*'?'<p class="alert" style="margin:0 0 12px;color:var(--ink);background:var(--pn2)">🔒 <b>Somente leitura.</b> A visão geral junta os resultados dos processos (o pior resultado prevalece). Para alterar um resultado, clique em “alterar ›” no item, que abre o processo onde ele foi registrado.</p>':''}
   <div class="ctrl">
    <span class="chips"><button class="chip" data-fn="" aria-pressed="${!ui.fN}">Todas</button>${nrm.map(n=>`<button class="chip" data-fn="${n}" aria-pressed="${ui.fN===n}">${NORMAS[n].nome}</button>`).join('')}</span>
    <select id="fs" aria-label="Filtrar por resultado"><option value="">Todos os resultados</option>${[['P','Pendentes'],['NC','Não conformes'],['OBS','Observações'],['C','Conformes'],['NA','N/A'],['H','Com NC em auditoria anterior']].map(([v,l])=>`<option value="${v}" ${ui.fS===v?'selected':''}>${l}</option>`).join('')}</select>
@@ -1088,7 +1089,8 @@ function vExecProc(a,proc){
   box.onclick=e=>{
     const art_=e.target.closest('[data-it]');if(!art_)return;const id=art_.dataset.it,it=S.items.find(i=>i.id===id);
     const b=e.target.closest('[data-v]');
-    if(b&&proc==='*')return toast('Volte e abra um processo para registrar o resultado.');
+    const gp=e.target.closest('[data-gop]');if(gp){const n=gp.dataset.gop;if(!seesAll()&&!visProcs(a).some(x=>x.p===n))return toast('Este processo não está atribuído a você.');ui.proc=n;ui.open.clear();vExec();scrollTo(0,0);return}
+    if(b&&proc==='*')return toast('A visão geral é somente leitura. Use o link “alterar” para abrir o processo.');
     if(b&&!can('exec'))return deny();
     if(b){const r=W(id);r.s=r.s===b.dataset.v?'':b.dataset.v;r.ev=art_.querySelector('textarea').value;if(!r.s&&!r.ev)delete a.rp[proc][id];consol(a,id);
       if(a.status==='Planejada'){a.status='Em andamento'}
