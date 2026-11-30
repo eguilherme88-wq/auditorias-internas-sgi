@@ -266,6 +266,10 @@ body.locked>*:not(#lock):not(#toast){visibility:hidden}
 .thx{position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:50%;border:0;background:#000a;color:#fff;cursor:pointer;font-size:15px;line-height:1}
 .phb{gap:6px}.phb svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
 .imv{display:grid;place-items:center;background:#000;border-radius:10px;overflow:hidden}.imv img{max-width:100%;max-height:68vh;display:block}
+.rpsel{display:flex;flex-wrap:wrap;gap:8px}
+.rpt{border:1px solid var(--ln);background:var(--pn);border-radius:10px;padding:8px 12px;text-align:left;cursor:pointer;color:var(--ink);display:grid;gap:1px;max-width:260px}
+.rpt b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rpt small{font-size:12.5px;color:var(--mut)}
+.rpt.on{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc);background:var(--accs)}.rpt.cus small{color:var(--acc)}
 .hint{font-size:13px;font-weight:400;color:var(--mut)}
 .ctx{margin:0;padding:12px 14px;border-radius:10px;background:var(--pn2);border-left:4px solid var(--acc);font-size:15px;line-height:1.5}
 .alert{margin-top:12px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--nc) 12%,transparent);color:var(--nc);font-size:14px;font-weight:500}
@@ -681,36 +685,41 @@ function audForm(a,preDate){
     <button type="button" class="btn sm del rx" data-rm="${i}" aria-label="Remover linha">Remover</button></div>`).join(''):'<p class="muted" style="margin:0 0 8px">Nenhuma linha no roteiro.</p>';
   openM(`<h2 class="afT">${n?'Nova auditoria':'Editar auditoria'}</h2>
   <form id="af" class="afw">
-    <nav class="afn" aria-label="Etapas do planejamento"><button type="button" class="afi" data-sec="id"><i>1</i><span><b>Identificação</b><small id="afs-id">Título, datas e status</small></span></button><button type="button" class="afi" data-sec="nr"><i>2</i><span><b>Normas e requisitos</b><small id="afs-nr">Normas e cláusulas auditadas</small></span></button><button type="button" class="afi" data-sec="pr"><i>3</i><span><b>Processos e auditados</b><small id="afs-pr">Áreas e responsáveis</small></span></button><button type="button" class="afi" data-sec="eq"><i>4</i><span><b>Equipe auditora</b><small id="afs-eq">Auditor líder e equipe</small></span></button><button type="button" class="afi" data-sec="ro"><i>5</i><span><b>Roteiro</b><small id="afs-ro">Agenda por horário</small></span></button><button type="button" class="afi" data-sec="es"><i>6</i><span><b>Escopo e observações</b><small id="afs-es">Objetivo e notas</small></span></button></nav>
+    <nav class="afn" aria-label="Etapas do planejamento"><button type="button" class="afi" data-sec="id"><i>1</i><span><b>Identificação</b><small id="afs-id">Título, datas e status</small></span></button><button type="button" class="afi" data-sec="nr"><i>2</i><span><b>Normas e requisitos</b><small id="afs-nr">Normas e cláusulas auditadas</small></span></button><button type="button" class="afi" data-sec="pr"><i>3</i><span><b>Processos e auditados</b><small id="afs-pr">Áreas e responsáveis</small></span></button><button type="button" class="afi" data-sec="rq"><i>4</i><span><b>Requisitos por processo</b><small id="afs-rq">O que auditar em cada processo</small></span></button><button type="button" class="afi" data-sec="eq"><i>5</i><span><b>Equipe auditora</b><small id="afs-eq">Auditor líder e equipe</small></span></button><button type="button" class="afi" data-sec="ro"><i>6</i><span><b>Roteiro</b><small id="afs-ro">Agenda por horário</small></span></button><button type="button" class="afi" data-sec="es"><i>7</i><span><b>Escopo e observações</b><small id="afs-es">Objetivo e notas</small></span></button></nav>
     <div class="afb">
-    <section class="afs fg" data-s="id"><div class="w afh"><span class="afk">Etapa 1 de 6</span><h3>Identificação</h3></div>
+    <section class="afs fg" data-s="id"><div class="w afh"><span class="afk">Etapa 1 de 7</span><h3>Identificação</h3></div>
     <label class="w">Título<input type="text" name="titulo" required value="${esc(a.titulo)}" placeholder="Ex.: Auditoria interna SGI – 1º semestre"></label>
     <label>Início<input type="date" name="inicio" required value="${esc(a.inicio)}"></label>
     <label>Fim<input type="date" name="fim" required value="${esc(a.fim)}"></label>
     <label>Status<select name="status">${ASTAT.map(s=>`<option ${s===a.status?'selected':''}>${s}</option>`).join('')}</select></label>
     </section>
-    <section class="afs fg" data-s="nr" hidden><div class="w afh"><span class="afk">Etapa 2 de 6</span><h3>Normas e requisitos</h3></div>
+    <section class="afs fg" data-s="nr" hidden><div class="w afh"><span class="afk">Etapa 2 de 7</span><h3>Normas e requisitos</h3></div>
     <div class="w"><span class="lbl" style="display:block;margin:0 0 6px">Normas auditadas</span><div class="cbx">${ALL.map(k=>`<label><input type="checkbox" name="normas" value="${k}" ${a.normas.includes(k)?'checked':''}>${NORMAS[k].nome} <span class="muted">${NORMAS[k].tema}</span></label>`).join('')}</div></div>
     <div class="w rqsw"><div class="lh"><span class="lbl" style="margin:0">Requisitos a auditar <span class="hint" id="rqN"></span></span><label class="all"><input type="checkbox" id="allR">Selecionar todos</label></div>
       <div class="ctrl" style="margin:0 0 8px"><select id="rqF" aria-label="Filtrar requisitos por norma"><option value="">Todas as normas</option>${ALL.map(k=>`<option value="${k}">${NORMAS[k].nome}</option>`).join('')}</select><input type="search" id="rqQ" placeholder="Buscar cláusula ou tema"></div>
       <div class="rqs" id="rqBox"></div></div>
     </section>
-    <section class="afs fg" data-s="pr" hidden><div class="w afh"><span class="afk">Etapa 3 de 6</span><h3>Processos e auditados</h3></div>
+    <section class="afs fg" data-s="pr" hidden><div class="w afh"><span class="afk">Etapa 3 de 7</span><h3>Processos e auditados</h3></div>
     <div class="w"><div class="lh"><span class="lbl" style="margin:0">Processos auditados</span><label class="all"><input type="checkbox" id="allP" data-all="pr">Selecionar todos</label></div>
       ${PR.length?`<div class="cbx">${PR.map(p=>`<label><input type="checkbox" name="pr" value="${esc(p.nome)}" ${curP.includes(p.nome)||curP.includes('Todos os processos')?'checked':''}>${esc(p.nome)}</label>`).join('')}</div>`:'<p class="muted" style="margin:0">Nenhum processo cadastrado — cadastre em Cadastros.</p>'}
       <input type="text" name="prx" value="${esc(extraP)}" placeholder="Outros processos / áreas (texto livre)" style="margin-top:8px"></div>
     <label class="w">Auditados / responsáveis<textarea name="auditados" id="audd" rows="2" placeholder="Preenchido automaticamente com os responsáveis dos processos marcados">${esc(a.auditados)}</textarea><span class="hint" id="auddH" hidden>Editado manualmente · <button type="button" class="lnk" id="auddR" style="padding:0">usar do cadastro</button></span></label>
     </section>
-    <section class="afs fg" data-s="eq" hidden><div class="w afh"><span class="afk">Etapa 4 de 6</span><h3>Equipe auditora</h3></div>
+    <section class="afs fg" data-s="rq" hidden><div class="w afh"><span class="afk">Etapa 4 de 7</span><h3>Requisitos por processo</h3></div>
+    <div class="w"><p class="hint" style="margin:0 0 10px">Escolha o processo e marque os requisitos que serão auditados nele. Sem ajuste, o processo recebe os requisitos das normas dele (conforme o cadastro de processos).</p>
+      <div class="rpsel" id="rpTabs"></div>
+      <div id="rpPanel"></div></div>
+    </section>
+    <section class="afs fg" data-s="eq" hidden><div class="w afh"><span class="afk">Etapa 5 de 7</span><h3>Equipe auditora</h3></div>
     <label class="w">Auditor líder<select name="lider"><option value="">— selecione —</option>${AU.map(x=>`<option ${x.nome===a.lider?'selected':''}>${esc(x.nome)}</option>`).join('')}${a.lider&&!AU.some(x=>x.nome===a.lider)?`<option selected>${esc(a.lider)}</option>`:''}</select></label>
     <div class="w"><div class="lh"><span class="lbl" style="margin:0">Equipe auditora</span><label class="all"><input type="checkbox" id="allE" data-all="eq">Selecionar todos</label></div>
       ${AU.length?`<div class="cbx">${AU.map(x=>`<label><input type="checkbox" name="eq" value="${esc(x.nome)}" ${curE.includes(x.nome)?'checked':''}>${esc(x.nome)} <span class="muted">${x.normas.join(' · ')}</span></label>`).join('')}</div>`:'<p class="muted" style="margin:0">Nenhum auditor cadastrado — cadastre em Cadastros.</p>'}
       ${extraE?`<input type="text" name="eqx" value="${esc(extraE)}" placeholder="Outros auditores" style="margin-top:8px">`:''}</div>
     </section>
-    <section class="afs fg" data-s="ro" hidden><div class="w afh"><span class="afk">Etapa 5 de 6</span><h3>Roteiro</h3></div>
+    <section class="afs fg" data-s="ro" hidden><div class="w afh"><span class="afk">Etapa 6 de 7</span><h3>Roteiro</h3></div>
     <div class="w"><div id="rot">${rotH()}</div><div class="chips" style="margin-top:4px"><button type="button" class="btn sm" id="addRot">+ Linha no roteiro</button><button type="button" class="btn sm" id="syncRot" title="Inclui os processos marcados que ainda não estão no roteiro">↻ Atualizar pelos processos</button><button type="button" class="btn sm" id="regRot" title="Refaz o roteiro inteiro com horários sugeridos">Refazer roteiro</button></div><p class="hint" style="margin:8px 0 0">O roteiro é montado com os processos marcados: abre com a reunião de abertura e termina com a de encerramento. Os horários são sugeridos (blocos de 1 h, almoço das 12h às 13h, até 17h) e podem ser alterados.</p></div>
     </section>
-    <section class="afs fg" data-s="es" hidden><div class="w afh"><span class="afk">Etapa 6 de 6</span><h3>Escopo e observações</h3></div>
+    <section class="afs fg" data-s="es" hidden><div class="w afh"><span class="afk">Etapa 7 de 7</span><h3>Escopo e observações</h3></div>
     <label class="w">Escopo e objetivo<textarea name="escopo">${esc(a.escopo)}</textarea></label>
     <label class="w">Observações<textarea name="obs">${esc(a.obs)}</textarea></label>
     </section>
@@ -722,7 +731,7 @@ function audForm(a,preDate){
   <div class="acts afa">${n?'':'<button class="btn del" id="dA">Excluir</button>'}<span class="sp"></span><button class="btn" id="afP" type="button">‹ Anterior</button><button class="btn" id="afN" type="button">Próximo ›</button><button class="btn" data-close>Cancelar</button><button class="btn pri" id="sA">Salvar</button></div>`);
   $('#modal .dlg').classList.add('wide');
   const SK=[...document.querySelectorAll('#af .afi')].map(b=>b.dataset.sec);let cur='id';
-  const show=k=>{cur=k;if(k==='ro')syncRot();document.querySelectorAll('#af .afs').forEach(x=>x.hidden=x.dataset.s!==k);document.querySelectorAll('#af .afi').forEach(b=>{b.setAttribute('aria-current',b.dataset.sec===k?'step':'false');if(b.dataset.sec===k)try{b.scrollIntoView({block:'nearest',inline:'nearest'})}catch(e){}});
+  const show=k=>{cur=k;if(k==='ro')syncRot();if(k==='rq')drawRP();document.querySelectorAll('#af .afs').forEach(x=>x.hidden=x.dataset.s!==k);document.querySelectorAll('#af .afi').forEach(b=>{b.setAttribute('aria-current',b.dataset.sec===k?'step':'false');if(b.dataset.sec===k)try{b.scrollIntoView({block:'nearest',inline:'nearest'})}catch(e){}});
     const i=SK.indexOf(k);$('#afP').disabled=i===0;$('#afN').hidden=i===SK.length-1;$('#af .afb').scrollTop=0;updNav()};
   const F0=$('#af'),cnt=(sel)=>F0.querySelectorAll(sel).length;
   function updNav(){const set=(k,t,ok)=>{const e=$('#afs-'+k);if(e){e.textContent=t;e.closest('.afi').classList.toggle('ok',!!ok)}};
@@ -730,6 +739,7 @@ function audForm(a,preDate){
     const nn=cnt('[name=normas]:checked'),nq=cnt('#rqBox [name=rq]:checked');set('nr',nn?`${nn} norma${nn>1?'s':''} · ${($('#rqN').textContent.match(/(\d+) de/)||[])[1]||nq} requisitos`:'Nenhuma norma',nn);
     const np=cnt('[name=pr]:checked')+((F0.prx&&F0.prx.value.trim())?F0.prx.value.split(',').filter(x=>x.trim()).length:0);set('pr',np?`${np} processo${np>1?'s':''}`:'Nenhum processo',np);
     const ld=F0.lider.value,ne=cnt('[name=eq]:checked');set('eq',ld?`${ld}${ne?' + '+ne:''}`:'Sem auditor líder',ld);
+    {const cu=Object.keys(preq).filter(n=>selProcs().includes(n)).length;set('rq',cu?`${cu} processo${cu>1?'s':''} ajustado${cu>1?'s':''}`:'Padrão das normas',true)}
     set('ro',rot.length?`${rot.length} ${rot.length>1?'linhas':'linha'}`:'Sem linhas',rot.length);
     set('es',F0.escopo.value.trim()?'Preenchido':'Objetivo e notas',F0.escopo.value.trim())}
   $('#af .afn').onclick=e=>{const b=e.target.closest('[data-sec]');if(b)show(b.dataset.sec)};
@@ -788,6 +798,27 @@ function audForm(a,preDate){
   $('#rqF').onchange=drawR;$('#rqQ').oninput=drawR;
   $('#af').addEventListener('change',e=>{if(e.target.name!=='normas')return;const now=appF().map(i=>i.id);now.forEach(id=>{if(!lastAll.has(id))sel.add(id)});lastAll=new Set(now);drawR()});
   drawR();
+  /* requisitos por processo */
+  const preq=JSON.parse(JSON.stringify(a.preq||{}));let rpCur=null,rpQ='';
+  const baseFor=pn=>{const pc=S.procs.find(x=>x.nome===pn),ns=[...document.querySelectorAll('#af [name=normas]:checked')].map(c=>c.value);
+    return appF().filter(it=>sel.has(it.id)&&(!pc||!pc.normas.length||it.n.some(n=>pc.normas.includes(n)&&ns.includes(n))))};
+  const chosenFor=pn=>{const B=baseFor(pn).map(i=>i.id);return preq[pn]?preq[pn].filter(id=>B.includes(id)):B};
+  function drawRP(){const P=selProcs().filter(n=>!MEET.includes(n));
+    if(!P.length){$('#rpTabs').innerHTML='';$('#rpPanel').innerHTML='<p class="muted">Marque os processos na etapa 3 para escolher os requisitos de cada um.</p>';return}
+    if(!rpCur||!P.includes(rpCur))rpCur=P[0];
+    $('#rpTabs').innerHTML=P.map(n=>{const c=chosenFor(n).length,t=baseFor(n).length;return `<button type="button" class="rpt ${n===rpCur?'on':''} ${preq[n]?'cus':''}" data-rp="${esc(n)}"><b>${esc(n)}</b><small>${c} de ${t}${preq[n]?' · ajustado':''}</small></button>`}).join('');
+    const B=baseFor(rpCur),C=new Set(chosenFor(rpCur)),q=rpQ.toLowerCase(),V=B.filter(it=>!q||(it.c+' '+it.t+' '+it.v).toLowerCase().includes(q));
+    const others=P.filter(n=>n!==rpCur);
+    $('#rpPanel').innerHTML=`<div class="lh" style="margin-top:12px"><span class="lbl" style="margin:0">${esc(rpCur)} · ${C.size} de ${B.length} selecionados</span><label class="all"><input type="checkbox" id="rpAll" ${V.length&&V.every(i=>C.has(i.id))?'checked':''}>Selecionar todos</label></div>
+      <div class="ctrl" style="margin:0 0 8px"><input type="search" id="rpQ" placeholder="Buscar cláusula ou tema" value="${esc(rpQ)}">${preq[rpCur]?'<button type="button" class="btn sm" id="rpReset">Voltar ao padrão do processo</button>':''}${others.length?`<select id="rpCopy" aria-label="Copiar seleção para outros processos"><option value="">Aplicar esta seleção em…</option><option value="*">Todos os outros processos</option>${others.map(n=>`<option>${esc(n)}</option>`).join('')}</select>`:''}</div>
+      <div class="rqs">${V.length?V.map(it=>`<label class="rqi"><input type="checkbox" data-rpi="${esc(it.id)}" ${C.has(it.id)?'checked':''}><span class="rqc">${esc(it.c)}</span><span><b>${esc(it.t)}</b> <span class="rqn">${it.n.filter(n=>a.normas.includes(n)||true).join(' · ')}</span></span></label>`).join(''):'<p class="muted" style="margin:8px">Nenhum requisito disponível. Verifique as normas e requisitos da etapa 2 e as normas do processo no cadastro.</p>'}</div>`;
+    const ia=$('#rpQ');ia.oninput=()=>{rpQ=ia.value;drawRP();const f=$('#rpQ');f.focus();f.setSelectionRange(f.value.length,f.value.length)};
+    const rs=$('#rpReset');if(rs)rs.onclick=()=>{delete preq[rpCur];drawRP();updNav()};
+    const cp=$('#rpCopy');if(cp)cp.onchange=()=>{const v=cp.value;if(!v)return;const src=chosenFor(rpCur);(v==='*'?others:[v]).forEach(n=>{const B2=baseFor(n).map(i=>i.id);preq[n]=src.filter(id=>B2.includes(id))});drawRP();updNav();toast('Seleção aplicada')};
+    $('#rpAll').onchange=e=>{const cur=new Set(chosenFor(rpCur));V.forEach(i=>e.target.checked?cur.add(i.id):cur.delete(i.id));preq[rpCur]=[...cur];drawRP();updNav()};
+  }
+  $('#rpTabs').onclick=e=>{const b=e.target.closest('[data-rp]');if(b){rpCur=b.dataset.rp;rpQ='';drawRP()}};
+  $('#rpPanel').addEventListener('change',e=>{const c=e.target.closest('[data-rpi]');if(!c)return;const cur=new Set(chosenFor(rpCur));c.checked?cur.add(c.dataset.rpi):cur.delete(c.dataset.rpi);preq[rpCur]=[...cur];drawRP();updNav()});
   show('id');
   $('#sA').onclick=()=>{
     const f=$('#af'),fd_=new FormData(f);
@@ -801,6 +832,7 @@ function audForm(a,preDate){
     const AL=appF().map(i=>i.id),chosen=AL.filter(id=>sel.has(id));
     if(!chosen.length){show('nr');return toast('Selecione ao menos um requisito a auditar.')}
     a.reqs=chosen.length===AL.length?null:chosen;
+    {const P=selProcs(),np={};P.forEach(n=>{if(preq[n]){const B=baseFor(n).map(i=>i.id),c=chosenFor(n);if(c.length!==B.length)np[n]=c}});a.preq=Object.keys(np).length?np:undefined;if(!a.preq)delete a.preq}
     Object.assign(a,{titulo:t,normas:ns,inicio:fd_.get('inicio'),fim:fd_.get('fim'),processos:procs.join(', '),lider:fd_.get('lider')||'',equipe:eq.join(', '),auditados:fd_.get('auditados'),status:fd_.get('status'),escopo:fd_.get('escopo'),obs:fd_.get('obs'),rot:rr});
     if(n)S.audits.push(a);
     touch();closeM();render();
@@ -1006,7 +1038,9 @@ function procsOf(a){const P=[];(a.rot||[]).forEach((r,i)=>{if(r.p&&!MEET.include
   Object.keys(a.rp||{}).forEach(p=>{if(!P.some(x=>x.p===p))P.push({p,i:-1,r:null})});
   if(!a.rp&&Object.keys(a.res).some(k=>a.res[k].s)&&!P.some(x=>x.p==='Geral'))P.push({p:'Geral',i:-1,r:null});
   if(!P.length)P.push({p:'Geral',i:-1,r:null});return P}
-function procItems(a,proc){const L=appl(a);if(proc==='*'||proc==='Geral')return L;const p=S.procs.find(x=>x.nome===proc);return p&&p.normas.length?L.filter(it=>it.n.some(n=>p.normas.includes(n)&&a.normas.includes(n))):L}
+function procItems(a,proc){const L=appl(a);if(proc==='*'||proc==='Geral')return L;const has=id=>a.rp&&a.rp[proc]&&a.rp[proc][id];
+  if(a.preq&&a.preq[proc])return L.filter(it=>a.preq[proc].includes(it.id)||has(it.id));
+  const p=S.procs.find(x=>x.nome===proc);return p&&p.normas.length?L.filter(it=>it.n.some(n=>p.normas.includes(n)&&a.normas.includes(n))||has(it.id)):L}
 function getR(a,proc,id){if(proc==='*')return a.res[id];if(a.rp)return a.rp[proc]&&a.rp[proc][id];return proc==='Geral'?a.res[id]:undefined}
 function migrateRP(a){if(a.rp)return;a.rp={};const ks=Object.keys(a.res).filter(k=>a.res[k].s||a.res[k].ev);if(ks.length){a.rp.Geral={};ks.forEach(k=>a.rp.Geral[k]={s:a.res[k].s,ev:a.res[k].ev})}}
 function consol(a,id){const L=Object.entries(a.rp||{}).map(([p,m])=>[p,m[id]]).filter(([p,r])=>r&&(r.s||r.ev||(r.img&&r.img.length))),old=a.res[id]||{};
