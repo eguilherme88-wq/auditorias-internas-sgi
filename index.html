@@ -118,7 +118,7 @@ textarea{min-height:64px;resize:vertical;line-height:1.45}
 .chip{min-height:36px;padding:0 12px;border-radius:99px;border:1px solid var(--ln);background:var(--pn);cursor:pointer;font-size:14px;font-weight:500}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 /* executar */
-.ahead{position:sticky;top:10px;z-index:5;background:var(--pn);border:1px solid var(--ln);border-radius:14px;padding:16px 18px;margin-bottom:16px;box-shadow:0 8px 20px -16px #0006}
+.ahead{position:static;top:10px;z-index:5;background:var(--pn);border:1px solid var(--ln);border-radius:14px;padding:16px 18px;margin-bottom:16px;box-shadow:0 8px 20px -16px #0006}
 .ahead .row{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between}
 .prog{height:8px;background:var(--pn2);border-radius:4px;margin:12px 0 8px;display:flex;overflow:hidden}
 .prog i{height:100%}
@@ -186,7 +186,7 @@ textarea{min-height:64px;resize:vertical;line-height:1.45}
 .qty:hover{border-color:var(--acc);color:var(--acc)}
 .pg{height:6px;width:72px;background:var(--pn2);border-radius:3px;overflow:hidden;margin:7px 0 6px}.pg i{display:block;height:100%;background:var(--c)}
 @media(max-width:600px){.ta-r{text-align:left}.ba{flex-wrap:nowrap;display:flex}}
-body.no-plan [data-new],body.no-plan [data-edit],body.no-plan #cdE,body.no-rel [data-pdf],body.no-rel #rep,body.no-chk #ni,body.no-chk [data-ei],body.no-cad #nP,body.no-cad #nU,body.no-cad [data-ep],body.no-cad [data-eu],body.no-exec #conc,body.no-exec #reab{display:none!important}
+body.no-plan [data-notif],body.no-plan [data-new],body.no-plan [data-edit],body.no-plan #cdE,body.no-rel [data-pdf],body.no-rel #rep,body.no-chk #ni,body.no-chk [data-ei],body.no-cad #nP,body.no-cad #nU,body.no-cad [data-ep],body.no-cad [data-eu],body.no-exec #conc,body.no-exec #reab{display:none!important}
 body.locked>*:not(#lock):not(#toast){visibility:hidden}
 #lock{overflow:auto}.lk h2{font-size:28px}.lform{display:flex;flex-direction:column;gap:12px}
 .lform label{display:flex;flex-direction:column;gap:5px;font-size:14px;font-weight:500;opacity:.9}
@@ -223,6 +223,22 @@ body.locked>*:not(#lock):not(#toast){visibility:hidden}
  .afn{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--ln);padding:8px}.afi{flex:none;grid-template-columns:28px auto;min-height:44px;padding:6px 10px}.afi small{display:none}
  .afb{padding:16px}.afa{padding:10px 12px;gap:6px;flex-wrap:nowrap}.afa .sp{display:none}.afa .btn{flex:1;padding:0 6px;font-size:14px;min-width:0;justify-content:center}.afa #dA{flex:none}}
 .rot.rfix{background:var(--accs);border-color:color-mix(in srgb,var(--acc) 35%,var(--ln))}
+.pbar{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 10px;margin-bottom:12px;scroll-snap-type:x proximity}
+.pc{flex:none;width:210px;scroll-snap-align:start;text-align:left;border:1px solid var(--ln);background:var(--pn);border-radius:12px;padding:10px 12px;cursor:pointer;color:var(--ink);display:grid;gap:2px;position:relative}
+.pc:hover{border-color:var(--mut)}.pc[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc);background:var(--accs)}
+.pc .pt{font-size:12.5px;color:var(--acc);font-weight:700;font-variant-numeric:tabular-nums}.pc b{font-size:14.5px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc small{font-size:12.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:1.2em}
+.pgp{height:5px;background:var(--pn2);border-radius:3px;overflow:hidden;margin-top:6px}.pgp i{display:block;height:100%;background:var(--c)}
+.pn{position:absolute;right:12px;top:10px;font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums}
+.pinfo{background:var(--pn);border:1px solid var(--ln);border-left:4px solid var(--acc);border-radius:12px;padding:14px 18px;margin-bottom:14px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between}
+.pinfo .dl{grid-template-columns:9.5em minmax(0,1fr);gap:4px 12px;flex:1 1 420px}
+@media(max-width:600px){.pinfo .dl{grid-template-columns:minmax(0,1fr);gap:0}.pinfo .dl dd{margin-bottom:6px}.pc{width:72vw}.tb{flex-wrap:wrap}.thm button{padding:0 8px;font-size:13px}}.pinfo .dl dd{font-weight:600}
+.rin{font-size:13px!important;color:var(--acc)!important;margin-top:6px!important}
+.ntl{display:grid;gap:10px}.ntc{border:1px solid var(--ln);border-radius:12px;padding:12px 14px}
+.ntt{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
+.ntt a.btn{text-decoration:none;color:inherit}.ntt a.btn.pri{color:#fff}
+.nts{list-style:none;margin:10px 0 0;padding:0;font-size:14px}.nts li{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:10px;padding:6px 0;border-top:1px dashed var(--ln)}
+.nts time{font-weight:700;font-variant-numeric:tabular-nums}
 .hint{font-size:13px;font-weight:400;color:var(--mut)}
 .ctx{margin:0;padding:12px 14px;border-radius:10px;background:var(--pn2);border-left:4px solid var(--acc);font-size:15px;line-height:1.5}
 .alert{margin-top:12px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--nc) 12%,transparent);color:var(--nc);font-size:14px;font-weight:500}
@@ -480,7 +496,7 @@ function busy(){const ae=document.activeElement;return $('#modal').classList.con
 function schedule(ms){clearTimeout(pT);pT=setTimeout(()=>{if(!dirty)return;if(art&&busy())return schedule(2000);save()},ms||(art?5000:500))}
 document.addEventListener('focusout',()=>{if(dirty)schedule(art?2500:300)});
 let saving=false;
-function snapUI(){try{sessionStorage.setItem(NS+'ui',JSON.stringify({tab:ui.tab,exec:ui.exec,fN:ui.fN,fS:ui.fS,q:ui.q,open:[...ui.open],cy:ui.cy,cm:ui.cm,y:scrollY}))}catch(e){}}
+function snapUI(){try{sessionStorage.setItem(NS+'ui',JSON.stringify({tab:ui.tab,exec:ui.exec,proc:ui.proc,fN:ui.fN,fS:ui.fS,q:ui.q,open:[...ui.open],cy:ui.cy,cm:ui.cm,y:scrollY}))}catch(e){}}
 async function save(){
   if(saving)return schedule(1500);saving=true;updSave();
   S.savedAt=Date.now();
@@ -543,7 +559,9 @@ configuracoes:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3
 cadastros:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/>'};
 const now=new Date();
 const ui={tab:'painel',cy:now.getFullYear(),cm:now.getMonth(),exec:null,fN:'',fS:'',q:'',open:new Set(),hN:'',hT:'',hE:'',mN:'',lN:'',lQ:'',py:''};
-function route(){const h=location.hash.slice(1);ui.tab=TABS.some(t=>t[0]===h)?h:'painel';render()}
+function route(){const h=location.hash.slice(1),m=h.match(/^exec-([a-z0-9]+)-([a-z0-9]+)$/i);
+  if(m){const a=S.audits.find(x=>x.id===m[1]);if(a){ui.exec=a.id;let pn=null;if(/^r\d+$/.test(m[2])){const r=(a.rot||[])[+m[2].slice(1)];pn=r&&r.p}else{const p=S.procs.find(x=>x.id===m[2]);pn=p&&p.nome}ui.proc=pn||null;ui.open.clear()}ui.tab='auditoria';render();return}
+  ui.tab=TABS.some(t=>t[0]===h)?h:'painel';render()}
 addEventListener('hashchange',route);
 function go(t){if(location.hash==='#'+t)render();else location.hash=t}
 
@@ -955,13 +973,27 @@ function pickExec(){
   ui.exec=(L.find(a=>a.status==='Em andamento')||L.find(a=>a.status==='Planejada')||L[L.length-1]||{}).id||null;
 }
 function pastOf(a,id){return S.audits.filter(x=>x!==a&&x.res[id]&&x.res[id].s&&x.inicio<a.inicio).sort(byDate)}
-function card(a,it){
-  const r=a.res[it.id]||{},past=pastOf(a,it.id),pNC=past.filter(x=>x.res[it.id].s==='NC');
-  const open=ui.open.has(it.id);
+/* ---------- execução por processo ---------- */
+const MEET=['Reunião de abertura','Reunião de encerramento'];
+function procsOf(a){const P=[];(a.rot||[]).forEach((r,i)=>{if(r.p&&!MEET.includes(r.p)&&!P.some(x=>x.p===r.p))P.push({p:r.p,i,r})});
+  Object.keys(a.rp||{}).forEach(p=>{if(!P.some(x=>x.p===p))P.push({p,i:-1,r:null})});
+  if(!a.rp&&Object.keys(a.res).some(k=>a.res[k].s)&&!P.some(x=>x.p==='Geral'))P.push({p:'Geral',i:-1,r:null});
+  if(!P.length)P.push({p:'Geral',i:-1,r:null});return P}
+function procItems(a,proc){const L=appl(a);if(proc==='*'||proc==='Geral')return L;const p=S.procs.find(x=>x.nome===proc);return p&&p.normas.length?L.filter(it=>it.n.some(n=>p.normas.includes(n)&&a.normas.includes(n))):L}
+function getR(a,proc,id){if(proc==='*')return a.res[id];if(a.rp)return a.rp[proc]&&a.rp[proc][id];return proc==='Geral'?a.res[id]:undefined}
+function migrateRP(a){if(a.rp)return;a.rp={};const ks=Object.keys(a.res).filter(k=>a.res[k].s||a.res[k].ev);if(ks.length){a.rp.Geral={};ks.forEach(k=>a.rp.Geral[k]={s:a.res[k].s,ev:a.res[k].ev})}}
+function consol(a,id){const L=Object.entries(a.rp||{}).map(([p,m])=>[p,m[id]]).filter(([p,r])=>r&&(r.s||r.ev)),old=a.res[id]||{};
+  if(!L.length){if(old.acao)a.res[id]={...old,s:'',ev:'',procs:[]};else delete a.res[id];return}
+  const rank={NC:4,OBS:3,C:2,NA:1,'':0},top=L.reduce((m,[p,r])=>rank[r.s||'']>rank[m]?(r.s||''):m,'');
+  const one=L.length===1&&L[0][0]==='Geral';
+  a.res[id]={...old,s:top,ev:one?L[0][1].ev:L.map(([p,r])=>`[${p}${r.s?' – '+(r.s==='NA'?'N/A':r.s):''}] ${r.ev||''}`.trim()).join('\n'),procs:L.map(([p])=>p)}}
+function card(a,it,proc){
+  const r=getR(a,proc,it.id)||{},past=pastOf(a,it.id),pNC=past.filter(x=>x.res[it.id].s==='NC');
+  const open=ui.open.has(it.id),ro=proc==='*'||!can('exec');
   return `<article class="it s-${r.s||'P'}" data-it="${esc(it.id)}">
-   <div><div class="cls">${it.n.filter(n=>a.normas.includes(n)).map(n=>nb(n,it.c)).join('')}</div><h3>${esc(it.t)}</h3><p>${esc(it.v)}</p></div>
-   <div class="seg" role="group" aria-label="Resultado">${['C','NC','OBS','NA'].map(v=>`<button type="button" data-v="${v}" aria-pressed="${r.s===v}" title="${STS[v]}" ${can('exec')?'':'disabled'}>${v==='NA'?'N/A':v}</button>`).join('')}</div>
-   <div class="full"><textarea data-ev placeholder="${r.s==='NC'?'Descreva a não conformidade: requisito, evidência objetiva e local.':'Evidências: documentos, registros, entrevistados, locais.'}" aria-label="Evidências" ${can('exec')?'':'readonly'}>${esc(r.ev)}</textarea></div>
+   <div><div class="cls">${it.n.filter(n=>a.normas.includes(n)).map(n=>nb(n,it.c)).join('')}</div><h3>${esc(it.t)}</h3><p>${esc(it.v)}</p>${proc==='*'&&r.procs&&r.procs.length?`<p class="rin">Registrado em: ${r.procs.map(esc).join(', ')}</p>`:''}</div>
+   <div class="seg" role="group" aria-label="Resultado">${['C','NC','OBS','NA'].map(v=>`<button type="button" data-v="${v}" aria-pressed="${r.s===v}" title="${STS[v]}" ${ro?'disabled':''}>${v==='NA'?'N/A':v}</button>`).join('')}</div>
+   <div class="full"><textarea data-ev placeholder="${proc==='*'?'Selecione um processo acima para registrar evidências.':r.s==='NC'?'Descreva a não conformidade: requisito, evidência objetiva e local.':'Evidências: documentos, registros, entrevistados, locais.'}" aria-label="Evidências" ${ro?'readonly':''}>${esc(r.ev)}</textarea></div>
    <div class="full hist">${past.length?`<span>Histórico:</span>${past.map(x=>`<span class="hc" title="${esc(x.titulo)}"><i class="d-${x.res[it.id].s}"></i>${x.res[it.id].s==='NA'?'N/A':x.res[it.id].s} ${fm(x.inicio)}</span>`).join('')}${pNC.length?`<span class="warn">· NC anterior — verifique a eficácia da ação corretiva</span>`:''}<button type="button" class="lnk" data-tg>${open?'Ocultar':'Ver detalhes'}</button>`:'<span>Sem registros em auditorias anteriores.</span>'}
    ${open&&past.length?`<div class="hdet" style="flex-basis:100%">${past.slice().reverse().map(x=>{const q=x.res[it.id];return `<div><b>${fd(x.inicio)}</b> · ${esc(x.titulo)} · <b style="color:var(--${q.s==='NA'?'na':q.s.toLowerCase()})">${STS[q.s]}</b>${q.ev?`<br>${esc(q.ev)}`:''}${q.acao?`<br><span class="muted">Ação: ${esc(q.acao)} ${q.s==='NC'?(q.enc?'(encerrada)':'(aberta)'):''}</span>`:''}</div>`}).join('')}</div>`:''}</div>
   </article>`;
@@ -969,47 +1001,109 @@ function card(a,it){
 function headCounts(a){
   const c=counts(a),t=c.C+c.NC+c.OBS+c.NA+c.P,w=k=>c[k]/Math.max(t,1)*100;
   return `<div class="prog">${['C','NC','OBS','NA'].map(k=>`<i class="d-${k}" style="width:${w(k)}%"></i>`).join('')}</div>
-  <div class="cnt"><span><b>${t-c.P}</b> de ${t} verificados</span><span><i class="dot d-C"></i> ${c.C} conformes</span><span><i class="dot d-NC"></i> ${c.NC} NC</span><span><i class="dot d-OBS"></i> ${c.OBS} observações</span><span><i class="dot d-NA"></i> ${c.NA} N/A</span></div>`;
+  <div class="cnt"><span><b>${t-c.P}</b> de ${t} verificados (consolidado)</span><span><i class="dot d-C"></i> ${c.C} conformes</span><span><i class="dot d-NC"></i> ${c.NC} NC</span><span><i class="dot d-OBS"></i> ${c.OBS} observações</span><span><i class="dot d-NA"></i> ${c.NA} N/A</span></div>`;
 }
+function procProg(a,proc){const L=procItems(a,proc);return [L.filter(it=>{const r=getR(a,proc,it.id);return r&&r.s}).length,L.length]}
+function pickProc(a){const P=procsOf(a);if(ui.proc&&(ui.proc==='*'||P.some(x=>x.p===ui.proc)))return;
+  if(P.length===1){ui.proc=P[0].p;return}
+  const mine=U&&P.find(x=>x.r&&(x.r.a===U.nome||(x.r.ac||'').split(',').map(s=>s.trim()).includes(U.nome)));ui.proc=mine?mine.p:'*'}
 function vExec(){
   pickExec();
   const a=S.audits.find(x=>x.id===ui.exec);
   if(!a){$('#app').innerHTML=`<div class="card empty"><p>Nenhuma auditoria cadastrada.</p><button class="btn pri" data-new>Planejar auditoria</button></div>`;return}
+  pickProc(a);const proc=ui.proc,P=procsOf(a),PX=P.find(x=>x.p===proc);
   const L=S.audits.slice().sort((x,y)=>y.inicio.localeCompare(x.inicio));
   if(ui.fN&&!a.normas.includes(ui.fN))ui.fN='';
   const q=ui.q.toLowerCase();
-  const items=appl(a).filter(it=>(!ui.fN||it.n.includes(ui.fN))&&(!q||(it.c+' '+it.t+' '+it.v).toLowerCase().includes(q))&&(()=>{const s=(a.res[it.id]||{}).s;return !ui.fS||(ui.fS==='P'?!s:ui.fS==='H'?pastOf(a,it.id).some(x=>x.res[it.id].s==='NC'):s===ui.fS)})());
+  const items=procItems(a,proc).filter(it=>(!ui.fN||it.n.includes(ui.fN))&&(!q||(it.c+' '+it.t+' '+it.v).toLowerCase().includes(q))&&(()=>{const s=(getR(a,proc,it.id)||{}).s;return !ui.fS||(ui.fS==='P'?!s:ui.fS==='H'?pastOf(a,it.id).some(x=>x.res[it.id].s==='NC'):s===ui.fS)})());
   items.sort((x,y)=>x.c.localeCompare(y.c,undefined,{numeric:true}));
+  const pc=PX&&S.procs.find(x=>x.nome===PX.p),R0=PX&&PX.r;
   $('#app').innerHTML=`
   <div class="ctrl"><select id="ea" aria-label="Auditoria" style="max-width:520px;flex-basis:320px">${L.map(x=>`<option value="${esc(x.id)}" ${x===a?'selected':''}>${fd(x.inicio)} · ${esc(x.titulo)} (${esc(x.status)})</option>`).join('')}</select></div>
   <section class="ahead"><div class="row"><div><h2 style="font-size:24px">${esc(a.titulo)}</h2><p class="muted" style="margin:4px 0 0">${per(a)} · ${esc(a.lider||'sem auditor líder')} · <span class="st ${stCls(a.status)}">${esc(a.status)}</span></p></div>
-   <div class="chips"><button class="btn sm" data-edit="${esc(a.id)}">Planejamento</button><button class="btn sm" data-pdf="${esc(a.id)}">PDF do plano</button><button class="btn sm" id="rep">Relatório</button>${a.status==='Concluída'?'<button class="btn sm" id="reab">Reabrir</button>':'<button class="btn sm pri" id="conc">Concluir</button>'}</div></div>
+   <div class="chips"><button class="btn sm" data-edit="${esc(a.id)}">Planejamento</button><button class="btn sm p-plan" data-notif="${esc(a.id)}">Notificar auditores</button><button class="btn sm" data-pdf="${esc(a.id)}">PDF do plano</button><button class="btn sm" id="rep">Relatório</button>${a.status==='Concluída'?'<button class="btn sm" id="reab">Reabrir</button>':'<button class="btn sm pri" id="conc">Concluir</button>'}</div></div>
    <div id="hc">${headCounts(a)}</div></section>
+  <p class="lbl" style="margin:0 0 8px">Processos auditados — escolha o processo para registrar os resultados</p>
+  <div class="pbar" role="tablist">${P.length>1||P[0].p!=='Geral'?`<button class="pc" data-proc="*" aria-pressed="${proc==='*'}"><span class="pt">Todos</span><b>Visão geral</b><small>Resultado consolidado</small></button>`:''}
+   ${P.map(x=>{const [d,t]=procProg(a,x.p);return `<button class="pc" data-proc="${esc(x.p)}" aria-pressed="${proc===x.p}"><span class="pt">${x.r?`${fd(x.r.d).slice(0,5)} · ${esc(x.r.h||'--:--')}`:'Sem horário'}</span><b>${esc(x.p==='Geral'?'Geral (sem processo)':x.p)}</b><small>${x.r?'Auditor: '+esc(x.r.a||'—'):''}</small><span class="pgp"><i style="width:${t?d/t*100:0}%"></i></span><span class="pn">${d}/${t}</span></button>`}).join('')}</div>
+  ${proc!=='*'&&R0?`<section class="pinfo"><dl class="dl"><dt>Processo</dt><dd>${esc(R0.p)}</dd><dt>Data e horário</dt><dd>${fd(R0.d)} às ${esc(R0.h||'--:--')}</dd><dt>Auditado</dt><dd>${esc(R0.r||(pc&&pc.dono)||'—')}</dd><dt>Auditor líder</dt><dd>${esc(R0.a||'—')}</dd>${R0.ac?`<dt>Equipe</dt><dd>${esc(R0.ac)}</dd>`:''}${pc?`<dt>Normas do processo</dt><dd>${pc.normas.filter(n=>a.normas.includes(n)).map(n=>nb(n)).join(' ')}</dd>`:''}</dl>
+   <div class="chips"><button class="btn sm p-plan" data-notif="${esc(a.id)}" data-np="${esc(R0.p)}">Notificar auditores deste processo</button><button class="btn sm" id="cpLink">Copiar link do processo</button></div></section>`:''}
+  ${proc==='*'?'<p class="note" style="margin:0 0 12px">Visão geral: mostra o resultado consolidado de todos os processos (o pior resultado prevalece). Para registrar, escolha um processo acima.</p>':''}
   <div class="ctrl">
    <span class="chips"><button class="chip" data-fn="" aria-pressed="${!ui.fN}">Todas</button>${a.normas.map(n=>`<button class="chip" data-fn="${n}" aria-pressed="${ui.fN===n}">${NORMAS[n].nome}</button>`).join('')}</span>
    <select id="fs" aria-label="Filtrar por resultado"><option value="">Todos os resultados</option>${[['P','Pendentes'],['NC','Não conformes'],['OBS','Observações'],['C','Conformes'],['NA','N/A'],['H','Com NC em auditoria anterior']].map(([v,l])=>`<option value="${v}" ${ui.fS===v?'selected':''}>${l}</option>`).join('')}</select>
    <input type="search" id="fq" placeholder="Buscar cláusula ou tema" value="${esc(ui.q)}">
   </div>
-  <div id="items">${items.length?items.map(it=>card(a,it)).join(''):'<div class="card empty">Nenhum item com esses filtros.</div>'}</div>`;
-  $('#ea').onchange=e=>{ui.exec=e.target.value;ui.open.clear();vExec()};
+  <div id="items">${items.length?items.map(it=>card(a,it,proc)).join(''):'<div class="card empty">Nenhum item com esses filtros.</div>'}</div>`;
+  $('#ea').onchange=e=>{ui.exec=e.target.value;ui.proc=null;ui.open.clear();vExec()};
+  {const pb=document.querySelector('.pbar'),ac=pb&&pb.querySelector('.pc[aria-pressed=true]');if(ac)pb.scrollLeft=Math.max(0,ac.offsetLeft-pb.offsetLeft-(pb.clientWidth-ac.offsetWidth)/2)}
+  document.querySelectorAll('[data-proc]').forEach(b=>b.onclick=()=>{ui.proc=b.dataset.proc;ui.open.clear();vExec();const t=document.querySelector('.pinfo')||$('#items');if(t)t.scrollIntoView({behavior:'smooth',block:'start'})});
+  const cl=$('#cpLink');if(cl)cl.onclick=()=>copy(procLink(a,R0.p));
   $('#fs').onchange=e=>{ui.fS=e.target.value;vExec()};
   $('#fq').oninput=e=>{ui.q=e.target.value;clearTimeout(ui.qt);ui.qt=setTimeout(()=>{vExec();const f=$('#fq');f.focus();f.setSelectionRange(f.value.length,f.value.length)},250)};
   $('#rep').onclick=()=>report(a);
   const c=$('#conc');if(c)c.onclick=()=>{const k=counts(a);const doIt=()=>{a.status='Concluída';touch();vExec();toast('Auditoria concluída')};k.P?ask(`Ainda há ${k.P} itens pendentes. Concluir mesmo assim?`,doIt):doIt()};
   const rb=$('#reab');if(rb)rb.onclick=()=>{a.status='Em andamento';touch();vExec()};
   const box=$('#items');
+  const W=id=>{migrateRP(a);const m=a.rp[proc]=a.rp[proc]||{};return m[id]=m[id]||{s:'',ev:''}};
   box.onclick=e=>{
     const art_=e.target.closest('[data-it]');if(!art_)return;const id=art_.dataset.it,it=S.items.find(i=>i.id===id);
     const b=e.target.closest('[data-v]');
+    if(b&&proc==='*')return toast('Escolha um processo para registrar o resultado.');
     if(b&&!can('exec'))return deny();
-    if(b){const r=a.res[id]=a.res[id]||{s:'',ev:''};r.s=r.s===b.dataset.v?'':b.dataset.v;if(!r.s&&!r.ev)delete a.res[id];
+    if(b){const r=W(id);r.s=r.s===b.dataset.v?'':b.dataset.v;r.ev=art_.querySelector('textarea').value;if(!r.s&&!r.ev)delete a.rp[proc][id];consol(a,id);
       if(a.status==='Planejada'){a.status='Em andamento'}
-      const ta=art_.querySelector('textarea').value;if(a.res[id])a.res[id].ev=ta;
-      art_.outerHTML=card(a,it);$('#hc').innerHTML=headCounts(a);touch();return}
-    if(e.target.closest('[data-tg]')){ui.open.has(id)?ui.open.delete(id):ui.open.add(id);art_.outerHTML=card(a,it)}
+      art_.outerHTML=card(a,it,proc);$('#hc').innerHTML=headCounts(a);
+      const pb=document.querySelector(`.pc[data-proc="${CSS.escape(proc)}"]`);if(pb){const [d,t]=procProg(a,proc);pb.querySelector('.pn').textContent=`${d}/${t}`;pb.querySelector('.pgp i').style.width=(t?d/t*100:0)+'%'}
+      touch();return}
+    if(e.target.closest('[data-tg]')){ui.open.has(id)?ui.open.delete(id):ui.open.add(id);art_.outerHTML=card(a,it,proc)}
   };
-  box.oninput=e=>{if(!e.target.matches('[data-ev]')||!can('exec'))return;const id=e.target.closest('[data-it]').dataset.it;const r=a.res[id]=a.res[id]||{s:'',ev:''};r.ev=e.target.value;touch()};
+  box.oninput=e=>{if(!e.target.matches('[data-ev]')||!can('exec')||proc==='*')return;const id=e.target.closest('[data-it]').dataset.it;const r=W(id);r.ev=e.target.value;consol(a,id);touch()};
 }
+
+/* ---------- notificação dos auditores ---------- */
+function portalBase(){return String(S.cfg.portal||APP_URL).trim().replace(/#.*$/,'')}
+function procLink(a,pn){const p=S.procs.find(x=>x.nome===pn);let key;if(p)key=p.id;else{const i=(a.rot||[]).findIndex(r=>r.p===pn);key='r'+Math.max(0,i)}return `${portalBase()}#exec-${a.id}-${key}`}
+function icsEsc(t){return String(t||'').replace(/\\/g,'\\\\').replace(/;/g,'\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n')}
+function icsFold(l){const out=[];let s=l;while(s.length>73){out.push(s.slice(0,73));s=' '+s.slice(73)}out.push(s);return out.join('\r\n')}
+function buildICS(a,slots){const dt=(d,h,add)=>{const x=new Date(`${d}T${h||'08:00'}:00`);x.setMinutes(x.getMinutes()+(add||0));return `${x.getFullYear()}${pad(x.getMonth()+1)}${pad(x.getDate())}T${pad(x.getHours())}${pad(x.getMinutes())}00`};
+  const st=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
+  const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Partner Sistemas Modulares//Auditorias SGI//PT-BR','CALSCALE:GREGORIAN','METHOD:PUBLISH'];
+  slots.forEach(s=>{const link=procLink(a,s.r.p),dur=MEET.includes(s.r.p)?30:60;
+    L.push('BEGIN:VEVENT',`UID:${a.id}-${s.i}-${(s.nome||'').replace(/\W+/g,'')}@auditorias-sgi`,`DTSTAMP:${st}`,`DTSTART:${dt(s.r.d,s.r.h)}`,`DTEND:${dt(s.r.d,s.r.h,dur)}`,
+      icsFold(`SUMMARY:${icsEsc('Auditoria interna – '+s.r.p)}`),icsFold(`LOCATION:${icsEsc(s.r.p)}`),
+      icsFold(`DESCRIPTION:${icsEsc(`${a.titulo}\nProcesso: ${s.r.p}\nAuditado: ${s.r.r||'—'}\nSua função: ${s.funcao}\nAuditor líder: ${s.r.a||'—'}${s.r.ac?'\nEquipe: '+s.r.ac:''}\n\nAcesse o processo no portal: ${link}`)}`),icsFold(`URL:${link}`),
+      'BEGIN:VALARM','ACTION:DISPLAY',icsFold(`DESCRIPTION:${icsEsc('Auditoria de '+s.r.p+' – acesse: '+link)}`),'TRIGGER:-PT1H','END:VALARM','END:VEVENT')});
+  L.push('END:VCALENDAR');return L.join('\r\n')}
+async function saveBlob(fn,blob){let dl=null;try{if(window.claude&&typeof claude.use==='function')dl=await Promise.race([claude.use('downloads'),new Promise(r=>setTimeout(()=>r(null),4000))])}catch(e){}
+  if(dl){try{await dl.save({filename:fn,data:blob});toast('Arquivo salvo')}catch(e){toast('O download foi cancelado ou não permitido.')}return}
+  const u=URL.createObjectURL(blob),l=document.createElement('a');l.href=u;l.download=fn;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);toast('Arquivo salvo: '+fn)}
+function notifGroups(a,onlyProc){const G={};(a.rot||[]).forEach((r,i)=>{if(!r.p||(onlyProc&&r.p!==onlyProc))return;
+  const add=(nome,funcao)=>{if(!nome||nome==='Equipe')return;(G[nome]=G[nome]||{nome,slots:[]}).slots.push({r,i,funcao,nome})};
+  add(r.a,'Auditor líder');(r.ac||'').split(',').map(x=>x.trim()).filter(Boolean).forEach(n=>add(n,'Acompanhante'))});
+  return Object.values(G).map(g=>{const u=S.auditores.find(x=>x.nome===g.nome);g.email=u&&u.email||'';g.slots.sort((x,y)=>(x.r.d+x.r.h).localeCompare(y.r.d+y.r.h));return g})}
+function notifText(a,g){const L=[`Olá, ${g.nome.split(' ')[0]}.`,'',`Você está escalado(a) na auditoria interna "${a.titulo}" (${per(a)}).`,''];
+  g.slots.forEach(s=>{L.push(`• ${fd(s.r.d)} às ${s.r.h||'--:--'} – ${s.r.p}`,`  Auditado: ${s.r.r||'—'} · Sua função: ${s.funcao}${s.r.ac&&s.funcao==='Auditor líder'?' · Equipe: '+s.r.ac:''}`);if(!MEET.includes(s.r.p))L.push(`  Acessar o processo: ${procLink(a,s.r.p)}`);L.push('')});
+  L.push('No dia, abra o link, entre com seu usuário e senha e registre os resultados do processo (C, NC, OBS ou N/A, com as evidências).','',`Auditor líder da auditoria: ${a.lider||'—'}`,'',S.cfg.empresa||'Auditorias Internas SGI');return L.join('\n')}
+function notifModal(a,onlyProc){
+  if(!can('plan'))return deny();
+  const G=notifGroups(a,onlyProc);
+  if(!G.length)return toast('Preencha no roteiro o auditor líder e a equipe de cada processo para notificar.');
+  const subj=g=>`Auditoria interna – ${a.titulo} – ${g.slots.map(s=>fd(s.r.d).slice(0,5)).filter((v,i,x)=>x.indexOf(v)===i).join(', ')}`;
+  openM(`<h2>Notificar auditores</h2><p class="muted" style="margin:-8px 0 12px">${esc(a.titulo)}${onlyProc?' · '+esc(onlyProc):''}. Envie a cada auditor o e-mail com os processos e o link de acesso, e o convite de agenda, que avisa no dia 1 hora antes.</p>
+   <div class="ntl">${G.map((g,gi)=>`<section class="ntc"><div class="ntt"><div><b>${esc(g.nome)}</b><br><span class="muted">${g.email?esc(g.email):'<span style="color:var(--nc)">Sem e-mail no cadastro de auditores</span>'}</span></div>
+     <div class="chips"><a class="btn sm pri" target="_blank" rel="noopener" data-gm="${gi}" href="#">Gmail</a><a class="btn sm" data-ml="${gi}" href="#">E-mail</a><button class="btn sm" data-ics="${gi}" type="button">Convite (.ics)</button><button class="btn sm" data-cp="${gi}" type="button">Copiar texto</button></div></div>
+     <ul class="nts">${g.slots.map(s=>`<li><time>${fd(s.r.d).slice(0,5)} ${esc(s.r.h||'--:--')}</time><span><b>${esc(s.r.p)}</b> · ${esc(s.funcao)}<br><span class="muted">Auditado: ${esc(s.r.r||'—')}</span></span></li>`).join('')}</ul></section>`).join('')}</div>
+   <p class="note">Os links levam ao portal ${esc(portalBase())} (altere em Configurações). O auditor precisa ter usuário no portal onde a auditoria está cadastrada. O sistema prepara a mensagem; o envio é feito pelo seu e-mail.</p>
+   <div class="acts"><button class="btn" data-close>Fechar</button></div>`);
+  const M=$('#modal');
+  G.forEach((g,gi)=>{const body=notifText(a,g),su=subj(g),to=g.email;
+    const gm=M.querySelector(`[data-gm="${gi}"]`);gm.href=`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(to)}&su=${encodeURIComponent(su)}&body=${encodeURIComponent(body)}`;
+    const ml=M.querySelector(`[data-ml="${gi}"]`);ml.href=`mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(su)}&body=${encodeURIComponent(body)}`;
+    M.querySelector(`[data-ics="${gi}"]`).onclick=()=>saveBlob(`Auditoria_${(g.nome).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\W+/g,'_')}.ics`,new Blob([buildICS(a,g.slots)],{type:'text/calendar;charset=utf-8'}));
+    M.querySelector(`[data-cp="${gi}"]`).onclick=()=>copy(`Para: ${to}\nAssunto: ${su}\n\n${body}`)});
+}
+
 function report(a){
   if(!can('rel'))return deny();
   const m=IT(),c=counts(a),L=[];
@@ -1259,7 +1353,11 @@ function vCfg(){
     <p class="muted" style="margin:0 0 12px">Aparece no plano de auditoria (visualização, impressão e PDF) e na tela de acesso. Use PNG ou JPG; a imagem é reduzida automaticamente.</p>
     <div class="logo-row"><div class="logo-prev">${S.cfg.logo?`<img src="${S.cfg.logo}" alt="Logomarca atual">`:'<span class="muted">Sem logomarca</span>'}</div>
      <div class="chips"><label class="btn">Escolher imagem<input type="file" id="lgF" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden></label>${S.cfg.logo?'<button class="btn del" id="lgR">Remover</button>':''}</div></div>
-    <label style="display:flex;flex-direction:column;gap:5px;margin-top:14px;font-size:14px;font-weight:500;max-width:520px">Nome da empresa nos relatórios<input type="text" id="lgN" value="${esc(S.cfg.empresa||'')}" placeholder="Ex.: Empresa Exemplo Ltda."></label></section>`:''}
+    <label style="display:flex;flex-direction:column;gap:5px;margin-top:14px;font-size:14px;font-weight:500;max-width:520px">Nome da empresa nos relatórios<input type="text" id="lgN" value="${esc(S.cfg.empresa||'')}" placeholder="Ex.: Empresa Exemplo Ltda."></label></section>
+   <section class="card"><h3 style="font-size:20px;margin-bottom:6px">Portal dos auditores</h3>
+    <p class="muted" style="margin:0 0 12px">Endereço usado nos links enviados aos auditores (e-mail e convite de agenda). Use o endereço onde a equipe acessa as mesmas auditorias.</p>
+    <label style="display:flex;flex-direction:column;gap:5px;font-size:14px;font-weight:500;max-width:720px">Endereço do portal<input type="text" id="ptU" value="${esc(S.cfg.portal||APP_URL)}" inputmode="url"></label>
+    <p class="hint" style="margin:8px 0 0">Exemplos: ${esc(APP_URL)} (app instalado / GitHub) ou o link da página no Claude, se a equipe usa os dados compartilhados de lá.</p></section>`:''}
    ${can('bkp')?`<section class="card"><h3 style="font-size:20px;margin-bottom:6px">Backup</h3>
     <p class="muted" style="margin:0 0 12px">Cópia completa: ${n} auditorias, ${f} constatações, ${S.items.length} itens de checklist, ${S.procs.length} processos, ${S.auditores.length} auditores e ${S.users.length} usuários. Copie e guarde em um arquivo .json.</p>
     <textarea id="bj" readonly style="min-height:150px;font:13px ui-monospace,Menlo,monospace">${esc(JSON.stringify(S))}</textarea>
@@ -1283,6 +1381,7 @@ function vCfg(){
       const cx=cv.getContext('2d');cx.drawImage(im,0,0,cv.width,cv.height);S.cfg.logo=cv.toDataURL('image/png');touch();vCfg();toast('Logomarca salva')};im.onerror=()=>toast('Não foi possível ler a imagem.');im.src=rd.result};rd.readAsDataURL(file)};
   const lr=$('#lgR');if(lr)lr.onclick=()=>{delete S.cfg.logo;touch();vCfg();toast('Logomarca removida')};
   const ln=$('#lgN');if(ln)ln.oninput=()=>{S.cfg.empresa=ln.value;touch()};
+  const pu=$('#ptU');if(pu)pu.onchange=()=>{const v=pu.value.trim();if(v&&!/^https:\/\//.test(v)){toast('Informe um endereço começando com https://');return}S.cfg.portal=v;touch();toast('Endereço do portal salvo')};
   if(!can('bkp'))return;
   $('#bC').onclick=()=>copy(JSON.stringify(S));
   const imp=t=>{try{const d=JSON.parse(t);if(!d||!Array.isArray(d.audits)||!Array.isArray(d.items))throw 0;
@@ -1378,6 +1477,7 @@ $('#modal').addEventListener('click',e=>{const bg=e.target.id==='modal'&&mDown&&
 
 /* ---------- ações globais ---------- */
 document.addEventListener('click',e=>{
+  const nf=e.target.closest('[data-notif]');if(nf){const a=S.audits.find(x=>x.id===nf.dataset.notif);if(a){closeM();notifModal(a,nf.dataset.np||null)}return}
   const pf=e.target.closest('[data-pdf]');if(pf){const a=S.audits.find(x=>x.id===pf.dataset.pdf);if(a){closeM();planView(a)}return}
   if(e.target.closest('#modal'))return;
   const t=e.target;
@@ -1417,7 +1517,7 @@ $('#bInst').onclick=async()=>{
    <div class="osg" ${!ios&&!and?'style="border-color:var(--acc)"':''}><h3>Windows e Linux (Chrome ou Edge)</h3><ol class="ist"><li><span>Abra o endereço no <b>Chrome</b> ou no <b>Edge</b>.</span></li><li><span>Clique no ícone de instalar na barra de endereço (monitor com seta) ou no menu <b>⋮ → Transmitir, salvar e compartilhar → Instalar página como app</b>.</span></li><li><span>Confirme em <b>Instalar</b>. O app fica no menu Iniciar ou no menu de aplicativos.</span></li></ol>${ff?'<p class="muted" style="margin:6px 0 0;font-size:14px">O Firefox no computador não instala aplicativos web. Use Chrome ou Edge.</p>':''}</div>
    <div class="acts"><button class="btn pri" data-close>Entendi</button></div>`)};
 updInst();
-try{const u=JSON.parse(sessionStorage.getItem(NS+'ui')||'null');if(u){sessionStorage.removeItem(NS+'ui');Object.assign(ui,{exec:u.exec,fN:u.fN||'',fS:u.fS||'',q:u.q||'',open:new Set(u.open||[]),cy:u.cy??ui.cy,cm:u.cm??ui.cm});if(u.tab&&location.hash.slice(1)!==u.tab)history.replaceState(null,'','#'+u.tab);ui._y=u.y}}catch(e){}
+try{const u=JSON.parse(sessionStorage.getItem(NS+'ui')||'null');if(u){sessionStorage.removeItem(NS+'ui');Object.assign(ui,{proc:u.proc||null,exec:u.exec,fN:u.fN||'',fS:u.fS||'',q:u.q||'',open:new Set(u.open||[]),cy:u.cy??ui.cy,cm:u.cm??ui.cm});if(u.tab&&location.hash.slice(1)!==u.tab)history.replaceState(null,'','#'+u.tab);ui._y=u.y}}catch(e){}
 {let id=null;try{id=sessionStorage.getItem(NS+'user')}catch(e){}const u=S.users.find(x=>x.id===id&&x.ativo);if(u){U=u;$('#lock').hidden=true}applyPerms();if(!u)showLogin()}
 updSave();updFull();route();if(ui._y)requestAnimationFrame(()=>scrollTo(0,ui._y));
 }

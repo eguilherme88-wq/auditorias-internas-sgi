@@ -37,12 +37,22 @@ Também é possível baixar o `index.html` e abrir direto no navegador, sem inst
 | **Painel** | Próxima auditoria, auditorias do ano, NCs abertas, conformidade da última auditoria, NCs recorrentes |
 | **Planejamento** | Programa anual; normas, requisitos a auditar, processos, auditor líder, equipe, auditados e roteiro com horários, auditor líder e acompanhantes por item |
 | **Calendário** | Visão mensal com os horários e áreas do roteiro; clique para ver o que será auditado e a equipe |
-| **Executar auditoria** | Checklist por requisito com C / NC / OBS / N/A, evidências e histórico do mesmo requisito em auditorias anteriores |
+| **Executar auditoria** | Por processo do roteiro: o auditor escolhe o processo e registra C / NC / OBS / N/A com evidências; a visão geral consolida os processos (o pior resultado prevalece); histórico do requisito em auditorias anteriores |
+| **Notificar auditores** | E-mail pronto (Gmail ou programa de e-mail) com os processos, horários, auditado e link direto para o processo, e convite de agenda (.ics) com aviso 1 hora antes |
 | **Histórico e NCs** | Constatações de todas as auditorias, ação corretiva, situação aberta/encerrada e matriz por requisito |
 | **Checklist** | Catálogo de cláusulas das quatro normas (normas, tema e contexto preenchidos ao escolher a cláusula) |
 | **Cadastros** | Processos (responsável, área, normas) e auditores (cargo, processo de origem, qualificação, formação) |
 | **Plano de auditoria** | Visualização em A4, impressão e PDF com logomarca da empresa |
 | **Configurações** | Usuários, matriz de acesso, logomarca, backup e restauração |
+
+## Notificação dos auditores
+
+Em **Executar auditoria → Notificar auditores**, o sistema prepara para cada auditor (líder e acompanhantes do roteiro):
+
+- **E-mail** com data, horário, processo, auditado, função e o link `…#exec-<auditoria>-<processo>`, que abre o portal direto no processo;
+- **Convite de agenda (.ics)** com alarme 1 hora antes, para o auditor ser avisado no dia.
+
+O envio é feito pelo e-mail de quem planeja (o sistema não tem servidor de e-mail). O endereço do portal usado nos links é definido em **Configurações → Portal dos auditores**.
 
 ## Níveis de acesso
 
