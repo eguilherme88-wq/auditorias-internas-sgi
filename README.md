@@ -11,11 +11,24 @@ Sistema web, em um único arquivo HTML, para planejar, executar e acompanhar aud
 
 ## Como usar
 
-1. Baixe o arquivo `index.html`.
-2. Abra no navegador (Chrome, Edge ou Firefox).
-3. No primeiro acesso, cadastre o usuário **administrador**.
+**Endereço do aplicativo:** https://eguilherme88-wq.github.io/auditorias-internas-sgi/
 
-Não precisa de servidor nem de instalação. Os dados ficam salvos no navegador do computador onde o sistema foi aberto. Use **Configurações → Backup** para guardar uma cópia ou levar os dados para outro computador.
+No primeiro acesso, cadastre o usuário **administrador**.
+
+### Instalar como aplicativo
+
+Clique em **Instalar app** no canto superior direito do sistema.
+
+| Dispositivo | Como instalar |
+|---|---|
+| Windows e Linux | Chrome ou Edge: botão **Instalar app** (ou ícone de instalar na barra de endereço) |
+| Android | Chrome: botão **Instalar app** (ou menu ⋮ → Instalar app) |
+| iPhone e iPad | Safari: Compartilhar → **Adicionar à Tela de Início** |
+
+O app instalado se chama **Auditorias SGI**, abre em janela própria e funciona sem internet (exceto o botão *Baixar PDF*).
+Ele tem identidade, escopo (`/auditorias-internas-sgi/`), cache (`partner-audsgi-*`) e dados (`partner-audsgi:*`) próprios, então não conflita com outros sistemas publicados no mesmo domínio.
+
+Também é possível baixar o `index.html` e abrir direto no navegador, sem instalação. Os dados ficam salvos no navegador do computador onde o sistema foi aberto. Use **Configurações → Backup** para guardar uma cópia ou levar os dados para outro computador.
 
 ## Funcionalidades
 
@@ -57,7 +70,10 @@ O administrador ajusta as permissões de Master e Usuário em **Configurações 
 ## Estrutura
 
 ```
-index.html   Sistema completo (HTML, CSS e JavaScript em um único arquivo)
-README.md    Este documento
-LICENSE      Termos de uso
+index.html             Sistema completo (HTML, CSS e JavaScript em um único arquivo)
+manifest.webmanifest   Dados do aplicativo instalável (nome, ícones, escopo)
+sw.js                  Service worker: funcionamento offline, restrito ao escopo do app
+icons/                 Ícones do aplicativo
+README.md              Este documento
+LICENSE                Termos de uso
 ```
