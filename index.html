@@ -239,6 +239,20 @@ body.locked>*:not(#lock):not(#toast){visibility:hidden}
 .ntt a.btn{text-decoration:none;color:inherit}.ntt a.btn.pri{color:#fff}
 .nts{list-style:none;margin:10px 0 0;padding:0;font-size:14px}.nts li{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:10px;padding:6px 0;border-top:1px dashed var(--ln)}
 .nts time{font-weight:700;font-variant-numeric:tabular-nums}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:14px;margin-bottom:20px}
+.pcard{text-align:left;border:1px solid var(--ln);background:var(--pn);border-radius:14px;padding:16px 18px;cursor:pointer;color:var(--ink);display:flex;flex-direction:column;gap:6px;transition:border-color .15s,box-shadow .15s}
+.pcard:hover{border-color:var(--acc);box-shadow:0 8px 20px -14px #0006}
+.pcard.me{border-left:4px solid var(--acc)}.pcard.vg{background:var(--pn2)}
+.pch{display:flex;align-items:center;gap:8px}.pch .pt{font-size:13px;color:var(--acc);font-weight:700;font-variant-numeric:tabular-nums}.pn2{margin-left:auto;font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}
+.pcard>b{font-size:17px;line-height:1.25}
+.pcard dl{display:grid;grid-template-columns:7.2em minmax(0,1fr);gap:2px 8px;margin:4px 0 0;font-size:14px}.pcard dt{color:var(--mut)}.pcard dd{margin:0}
+.pgo{margin-top:auto;padding-top:8px;font-weight:600;color:var(--acc);font-size:14px}
+.pgp.big{height:8px;margin-top:8px}
+.back{margin-bottom:14px}
+.phd{display:flex;flex-wrap:wrap;gap:16px 28px;justify-content:space-between;align-items:flex-start;background:var(--pn);border:1px solid var(--ln);border-left:5px solid var(--acc);border-radius:14px;padding:18px 20px;margin-bottom:16px}
+.phm{flex:1 1 460px}.phm h2{font-size:clamp(22px,2.6vw,30px);margin:4px 0 12px}.phm .dl{grid-template-columns:9em minmax(0,1fr);gap:4px 12px}.phm .dl dd{font-weight:600}
+.pprog{flex:0 1 300px;min-width:220px}.pprog b{font-size:32px;font-variant-numeric:tabular-nums;display:block;line-height:1.1}.pprog span{color:var(--mut);font-size:14px}
+@media(max-width:600px){.phm .dl{grid-template-columns:minmax(0,1fr);gap:0}.phm .dl dd{margin-bottom:6px}}
 .hint{font-size:13px;font-weight:400;color:var(--mut)}
 .ctx{margin:0;padding:12px 14px;border-radius:10px;background:var(--pn2);border-left:4px solid var(--acc);font-size:15px;line-height:1.5}
 .alert{margin-top:12px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--nc) 12%,transparent);color:var(--nc);font-size:14px;font-weight:500}
@@ -818,7 +832,7 @@ function calDet(a,ri,day){
       <p class="muted" style="margin:16px 0 0;font-size:14px">Esta auditoria ainda não tem roteiro. Preencha o roteiro em Editar auditoria para definir horários, auditor líder e equipe de cada item.</p>`}
    <div class="acts"><button class="btn" data-close>Fechar</button><button class="btn" data-pdf="${esc(a.id)}">Gerar PDF do plano</button><button class="btn" id="cdE">Editar auditoria</button><button class="btn pri" id="cdX">Abrir checklist</button></div>`);
   $('#cdE').onclick=()=>audForm(a);
-  $('#cdX').onclick=()=>{closeM();ui.exec=a.id;go('auditoria')};
+  $('#cdX').onclick=()=>{closeM();ui.exec=a.id;ui.proc=r&&!MEET.includes(r.p)?r.p:null;go('auditoria')};
 }
 
 function procsList(a){
@@ -1004,58 +1018,81 @@ function headCounts(a){
   <div class="cnt"><span><b>${t-c.P}</b> de ${t} verificados (consolidado)</span><span><i class="dot d-C"></i> ${c.C} conformes</span><span><i class="dot d-NC"></i> ${c.NC} NC</span><span><i class="dot d-OBS"></i> ${c.OBS} observações</span><span><i class="dot d-NA"></i> ${c.NA} N/A</span></div>`;
 }
 function procProg(a,proc){const L=procItems(a,proc);return [L.filter(it=>{const r=getR(a,proc,it.id);return r&&r.s}).length,L.length]}
-function pickProc(a){const P=procsOf(a);if(ui.proc&&(ui.proc==='*'||P.some(x=>x.p===ui.proc)))return;
-  if(P.length===1){ui.proc=P[0].p;return}
-  const mine=U&&P.find(x=>x.r&&(x.r.a===U.nome||(x.r.ac||'').split(',').map(s=>s.trim()).includes(U.nome)));ui.proc=mine?mine.p:'*'}
+const myName=()=>U?(U.auditor||U.nome):'';
+const seesAll=()=>!!U&&(U.nivel==='admin'||U.nivel==='master');
+const isMine=(x)=>{const n=myName();return !!(x.r&&n&&(x.r.a===n||(x.r.ac||'').split(',').map(s=>s.trim()).includes(n)))};
+function visProcs(a){const P=procsOf(a);return seesAll()?P:P.filter(isMine)}
+function visAudits(){return S.audits.filter(a=>seesAll()||visProcs(a).length)}
 function vExec(){
-  pickExec();
+  if(!seesAll()&&ui.exec){const a0=S.audits.find(x=>x.id===ui.exec);if(a0&&!visProcs(a0).length)ui.exec=null}
+  if(!ui.exec||!visAudits().some(a=>a.id===ui.exec)){const L=visAudits().sort(byDate);ui.exec=(L.find(a=>a.status==='Em andamento')||L.find(a=>a.status==='Planejada'&&(a.fim||a.inicio)>=TODAY)||L[L.length-1]||{}).id||null}
   const a=S.audits.find(x=>x.id===ui.exec);
-  if(!a){$('#app').innerHTML=`<div class="card empty"><p>Nenhuma auditoria cadastrada.</p><button class="btn pri" data-new>Planejar auditoria</button></div>`;return}
-  pickProc(a);const proc=ui.proc,P=procsOf(a),PX=P.find(x=>x.p===proc);
-  const L=S.audits.slice().sort((x,y)=>y.inicio.localeCompare(x.inicio));
+  if(!a){$('#app').innerHTML=seesAll()?`<div class="card empty"><p>Nenhuma auditoria cadastrada.</p><button class="btn pri" data-new>Planejar auditoria</button></div>`:`<div class="hd"><div><h2>Executar auditoria</h2></div></div><div class="card empty"><p><b>Você não está escalado em nenhum processo de auditoria.</b></p><p>Os processos aparecem aqui quando o seu nome (${esc(myName())}) estiver no roteiro como auditor líder ou acompanhante.</p></div>`;return}
+  const P=visProcs(a);
+  if(ui.proc&&ui.proc!=='*'&&!P.some(x=>x.p===ui.proc)){if(!seesAll())toast('Este processo não está atribuído a você.');ui.proc=null}
+  if(ui.proc==='*'&&!seesAll())ui.proc=null;
+  if(ui.proc)return vExecProc(a,ui.proc);
+  vExecList(a,P);
+}
+function vExecList(a,P){
+  const L=visAudits().sort((x,y)=>y.inicio.localeCompare(x.inicio));
+  const card_=x=>{const [d,t]=procProg(a,x.p),pc=S.procs.find(z=>z.nome===x.p),me=isMine(x);
+    return `<button class="pcard ${me?'me':''}" data-open="${esc(x.p)}"><div class="pch"><span class="pt">${x.r?`${fd(x.r.d)} · ${esc(x.r.h||'--:--')}`:'Sem horário'}</span>${me&&seesAll()?'<span class="tag">você</span>':''}<span class="pn2">${d}/${t}</span></div>
+     <b>${esc(x.p==='Geral'?'Geral (sem processo)':x.p)}</b>
+     <dl><dt>Auditado</dt><dd>${esc((x.r&&x.r.r)||(pc&&pc.dono)||'—')}</dd><dt>Auditor líder</dt><dd>${esc((x.r&&x.r.a)||'—')}</dd>${x.r&&x.r.ac?`<dt>Equipe</dt><dd>${esc(x.r.ac)}</dd>`:''}</dl>
+     <span class="pgp"><i style="width:${t?d/t*100:0}%"></i></span><span class="pgo">${d===t&&t?'Concluído ✓':d?'Continuar auditoria ›':'Iniciar auditoria ›'}</span></button>`};
+  $('#app').innerHTML=`
+  <div class="ctrl"><select id="ea" aria-label="Auditoria" style="max-width:560px;flex-basis:320px">${L.map(x=>`<option value="${esc(x.id)}" ${x===a?'selected':''}>${fd(x.inicio)} · ${esc(x.titulo)} (${esc(x.status)})</option>`).join('')}</select></div>
+  <section class="ahead"><div class="row"><div><h2 style="font-size:24px">${esc(a.titulo)}</h2><p class="muted" style="margin:4px 0 0">${per(a)} · Auditor líder: ${esc(a.lider||'—')} · <span class="st ${stCls(a.status)}">${esc(a.status)}</span></p></div>
+   <div class="chips">${seesAll()?`<button class="btn sm" data-edit="${esc(a.id)}">Planejamento</button><button class="btn sm" data-notif="${esc(a.id)}">Notificar auditores</button>`:''}<button class="btn sm" data-pdf="${esc(a.id)}">PDF do plano</button>${seesAll()?`<button class="btn sm" id="rep">Relatório</button>${a.status==='Concluída'?'<button class="btn sm" id="reab">Reabrir</button>':'<button class="btn sm pri" id="conc">Concluir</button>'}`:''}</div></div>
+   ${seesAll()?`<div id="hc">${headCounts(a)}</div>`:''}</section>
+  <div class="hd" style="margin:6px 0 12px"><div><h3 style="font-size:20px">${seesAll()?'Processos da auditoria':'Seus processos nesta auditoria'}</h3><p>Clique no processo para abrir a tela de execução.</p></div></div>
+  <div class="pgrid">${seesAll()&&(P.length>1||P[0].p!=='Geral')?`<button class="pcard vg" data-open="*"><div class="pch"><span class="pt">Todos os processos</span></div><b>Visão geral</b><p class="muted" style="margin:6px 0 0;font-size:14px">Resultado consolidado de todos os processos (somente leitura).</p><span class="pgo">Abrir ›</span></button>`:''}${P.map(card_).join('')}</div>`;
+  $('#ea').onchange=e=>{ui.exec=e.target.value;ui.proc=null;vExec()};
+  document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{ui.proc=b.dataset.open;ui.open.clear();ui.q='';ui.fS='';ui.fN='';vExec();scrollTo(0,0)});
+  const rp=$('#rep');if(rp)rp.onclick=()=>report(a);
+  const c=$('#conc');if(c)c.onclick=()=>{const k=counts(a);const doIt=()=>{a.status='Concluída';touch();vExec();toast('Auditoria concluída')};k.P?ask(`Ainda há ${k.P} itens pendentes. Concluir mesmo assim?`,doIt):doIt()};
+  const rb=$('#reab');if(rb)rb.onclick=()=>{a.status='Em andamento';touch();vExec()};
+}
+function vExecProc(a,proc){
+  const PX=procsOf(a).find(x=>x.p===proc),R0=PX&&PX.r,pc=S.procs.find(x=>x.nome===proc);
   if(ui.fN&&!a.normas.includes(ui.fN))ui.fN='';
   const q=ui.q.toLowerCase();
   const items=procItems(a,proc).filter(it=>(!ui.fN||it.n.includes(ui.fN))&&(!q||(it.c+' '+it.t+' '+it.v).toLowerCase().includes(q))&&(()=>{const s=(getR(a,proc,it.id)||{}).s;return !ui.fS||(ui.fS==='P'?!s:ui.fS==='H'?pastOf(a,it.id).some(x=>x.res[it.id].s==='NC'):s===ui.fS)})());
   items.sort((x,y)=>x.c.localeCompare(y.c,undefined,{numeric:true}));
-  const pc=PX&&S.procs.find(x=>x.nome===PX.p),R0=PX&&PX.r;
+  const [d,t]=proc==='*'?[0,0]:procProg(a,proc);
+  const nrm=pc?pc.normas.filter(n=>a.normas.includes(n)):a.normas;
   $('#app').innerHTML=`
-  <div class="ctrl"><select id="ea" aria-label="Auditoria" style="max-width:520px;flex-basis:320px">${L.map(x=>`<option value="${esc(x.id)}" ${x===a?'selected':''}>${fd(x.inicio)} · ${esc(x.titulo)} (${esc(x.status)})</option>`).join('')}</select></div>
-  <section class="ahead"><div class="row"><div><h2 style="font-size:24px">${esc(a.titulo)}</h2><p class="muted" style="margin:4px 0 0">${per(a)} · ${esc(a.lider||'sem auditor líder')} · <span class="st ${stCls(a.status)}">${esc(a.status)}</span></p></div>
-   <div class="chips"><button class="btn sm" data-edit="${esc(a.id)}">Planejamento</button><button class="btn sm p-plan" data-notif="${esc(a.id)}">Notificar auditores</button><button class="btn sm" data-pdf="${esc(a.id)}">PDF do plano</button><button class="btn sm" id="rep">Relatório</button>${a.status==='Concluída'?'<button class="btn sm" id="reab">Reabrir</button>':'<button class="btn sm pri" id="conc">Concluir</button>'}</div></div>
-   <div id="hc">${headCounts(a)}</div></section>
-  <p class="lbl" style="margin:0 0 8px">Processos auditados — escolha o processo para registrar os resultados</p>
-  <div class="pbar" role="tablist">${P.length>1||P[0].p!=='Geral'?`<button class="pc" data-proc="*" aria-pressed="${proc==='*'}"><span class="pt">Todos</span><b>Visão geral</b><small>Resultado consolidado</small></button>`:''}
-   ${P.map(x=>{const [d,t]=procProg(a,x.p);return `<button class="pc" data-proc="${esc(x.p)}" aria-pressed="${proc===x.p}"><span class="pt">${x.r?`${fd(x.r.d).slice(0,5)} · ${esc(x.r.h||'--:--')}`:'Sem horário'}</span><b>${esc(x.p==='Geral'?'Geral (sem processo)':x.p)}</b><small>${x.r?'Auditor: '+esc(x.r.a||'—'):''}</small><span class="pgp"><i style="width:${t?d/t*100:0}%"></i></span><span class="pn">${d}/${t}</span></button>`}).join('')}</div>
-  ${proc!=='*'&&R0?`<section class="pinfo"><dl class="dl"><dt>Processo</dt><dd>${esc(R0.p)}</dd><dt>Data e horário</dt><dd>${fd(R0.d)} às ${esc(R0.h||'--:--')}</dd><dt>Auditado</dt><dd>${esc(R0.r||(pc&&pc.dono)||'—')}</dd><dt>Auditor líder</dt><dd>${esc(R0.a||'—')}</dd>${R0.ac?`<dt>Equipe</dt><dd>${esc(R0.ac)}</dd>`:''}${pc?`<dt>Normas do processo</dt><dd>${pc.normas.filter(n=>a.normas.includes(n)).map(n=>nb(n)).join(' ')}</dd>`:''}</dl>
-   <div class="chips"><button class="btn sm p-plan" data-notif="${esc(a.id)}" data-np="${esc(R0.p)}">Notificar auditores deste processo</button><button class="btn sm" id="cpLink">Copiar link do processo</button></div></section>`:''}
-  ${proc==='*'?'<p class="note" style="margin:0 0 12px">Visão geral: mostra o resultado consolidado de todos os processos (o pior resultado prevalece). Para registrar, escolha um processo acima.</p>':''}
+  <button class="btn sm back" id="bkP" type="button">‹ ${seesAll()?'Processos da auditoria':'Meus processos'}</button>
+  <section class="phd"><div class="phm"><span class="afk">${esc(a.titulo)} · ${per(a)}</span><h2>${proc==='*'?'Visão geral (consolidado)':esc(proc==='Geral'?'Geral (sem processo)':proc)}</h2>
+    ${R0?`<dl class="dl"><dt>Data e horário</dt><dd>${fd(R0.d)} às ${esc(R0.h||'--:--')}</dd><dt>Auditado</dt><dd>${esc(R0.r||(pc&&pc.dono)||'—')}</dd><dt>Auditor líder</dt><dd>${esc(R0.a||'—')}</dd>${R0.ac?`<dt>Equipe</dt><dd>${esc(R0.ac)}</dd>`:''}<dt>Normas</dt><dd>${nrm.map(n=>nb(n)).join(' ')}</dd></dl>`:''}</div>
+   ${proc==='*'?`<div id="hc" style="flex:1 1 320px">${headCounts(a)}</div>`:`<div class="pprog"><b id="ppN">${d}/${t}</b><span>requisitos verificados</span><div class="pgp big"><i id="ppB" style="width:${t?d/t*100:0}%"></i></div>
+    <div class="chips" style="margin-top:12px">${R0&&seesAll()?`<button class="btn sm" data-notif="${esc(a.id)}" data-np="${esc(R0.p)}">Notificar auditores</button>`:''}${R0?'<button class="btn sm" id="cpLink">Copiar link</button>':''}</div></div>`}</section>
+  ${proc==='*'?'<p class="note" style="margin:0 0 12px">Visão geral: o pior resultado entre os processos prevalece. Para registrar, volte e abra um processo.</p>':''}
   <div class="ctrl">
-   <span class="chips"><button class="chip" data-fn="" aria-pressed="${!ui.fN}">Todas</button>${a.normas.map(n=>`<button class="chip" data-fn="${n}" aria-pressed="${ui.fN===n}">${NORMAS[n].nome}</button>`).join('')}</span>
+   <span class="chips"><button class="chip" data-fn="" aria-pressed="${!ui.fN}">Todas</button>${nrm.map(n=>`<button class="chip" data-fn="${n}" aria-pressed="${ui.fN===n}">${NORMAS[n].nome}</button>`).join('')}</span>
    <select id="fs" aria-label="Filtrar por resultado"><option value="">Todos os resultados</option>${[['P','Pendentes'],['NC','Não conformes'],['OBS','Observações'],['C','Conformes'],['NA','N/A'],['H','Com NC em auditoria anterior']].map(([v,l])=>`<option value="${v}" ${ui.fS===v?'selected':''}>${l}</option>`).join('')}</select>
    <input type="search" id="fq" placeholder="Buscar cláusula ou tema" value="${esc(ui.q)}">
   </div>
-  <div id="items">${items.length?items.map(it=>card(a,it,proc)).join(''):'<div class="card empty">Nenhum item com esses filtros.</div>'}</div>`;
-  $('#ea').onchange=e=>{ui.exec=e.target.value;ui.proc=null;ui.open.clear();vExec()};
-  {const pb=document.querySelector('.pbar'),ac=pb&&pb.querySelector('.pc[aria-pressed=true]');if(ac)pb.scrollLeft=Math.max(0,ac.offsetLeft-pb.offsetLeft-(pb.clientWidth-ac.offsetWidth)/2)}
-  document.querySelectorAll('[data-proc]').forEach(b=>b.onclick=()=>{ui.proc=b.dataset.proc;ui.open.clear();vExec();const t=document.querySelector('.pinfo')||$('#items');if(t)t.scrollIntoView({behavior:'smooth',block:'start'})});
+  <div id="items">${items.length?items.map(it=>card(a,it,proc)).join(''):'<div class="card empty">Nenhum item com esses filtros.</div>'}</div>
+  <div class="acts" style="justify-content:space-between"><button class="btn" id="bkP2" type="button">‹ Voltar</button>${proc!=='*'?'<button class="btn pri" id="fimP" type="button">Finalizar processo</button>':''}</div>`;
+  const back=()=>{ui.proc=null;ui.open.clear();if(/^exec-/.test(location.hash.slice(1)))history.replaceState(null,'','#auditoria');vExec();scrollTo(0,0)};
+  $('#bkP').onclick=back;$('#bkP2').onclick=back;
+  const fp=$('#fimP');if(fp)fp.onclick=()=>{const [dd,tt]=procProg(a,proc);const go=()=>{toast('Processo finalizado. Resultados salvos.');back()};dd<tt?ask(`Ainda há ${tt-dd} requisitos sem resultado neste processo. Voltar à lista mesmo assim? Você pode continuar depois.`,go):go()};
   const cl=$('#cpLink');if(cl)cl.onclick=()=>copy(procLink(a,R0.p));
   $('#fs').onchange=e=>{ui.fS=e.target.value;vExec()};
   $('#fq').oninput=e=>{ui.q=e.target.value;clearTimeout(ui.qt);ui.qt=setTimeout(()=>{vExec();const f=$('#fq');f.focus();f.setSelectionRange(f.value.length,f.value.length)},250)};
-  $('#rep').onclick=()=>report(a);
-  const c=$('#conc');if(c)c.onclick=()=>{const k=counts(a);const doIt=()=>{a.status='Concluída';touch();vExec();toast('Auditoria concluída')};k.P?ask(`Ainda há ${k.P} itens pendentes. Concluir mesmo assim?`,doIt):doIt()};
-  const rb=$('#reab');if(rb)rb.onclick=()=>{a.status='Em andamento';touch();vExec()};
   const box=$('#items');
   const W=id=>{migrateRP(a);const m=a.rp[proc]=a.rp[proc]||{};return m[id]=m[id]||{s:'',ev:''}};
+  const upd=()=>{const [dd,tt]=procProg(a,proc),n=$('#ppN'),bb=$('#ppB');if(n)n.textContent=`${dd}/${tt}`;if(bb)bb.style.width=(tt?dd/tt*100:0)+'%';const hc=$('#hc');if(hc)hc.innerHTML=headCounts(a)};
   box.onclick=e=>{
     const art_=e.target.closest('[data-it]');if(!art_)return;const id=art_.dataset.it,it=S.items.find(i=>i.id===id);
     const b=e.target.closest('[data-v]');
-    if(b&&proc==='*')return toast('Escolha um processo para registrar o resultado.');
+    if(b&&proc==='*')return toast('Volte e abra um processo para registrar o resultado.');
     if(b&&!can('exec'))return deny();
     if(b){const r=W(id);r.s=r.s===b.dataset.v?'':b.dataset.v;r.ev=art_.querySelector('textarea').value;if(!r.s&&!r.ev)delete a.rp[proc][id];consol(a,id);
       if(a.status==='Planejada'){a.status='Em andamento'}
-      art_.outerHTML=card(a,it,proc);$('#hc').innerHTML=headCounts(a);
-      const pb=document.querySelector(`.pc[data-proc="${CSS.escape(proc)}"]`);if(pb){const [d,t]=procProg(a,proc);pb.querySelector('.pn').textContent=`${d}/${t}`;pb.querySelector('.pgp i').style.width=(t?d/t*100:0)+'%'}
-      touch();return}
+      art_.outerHTML=card(a,it,proc);upd();touch();return}
     if(e.target.closest('[data-tg]')){ui.open.has(id)?ui.open.delete(id):ui.open.add(id);art_.outerHTML=card(a,it,proc)}
   };
   box.oninput=e=>{if(!e.target.matches('[data-ev]')||!can('exec')||proc==='*')return;const id=e.target.closest('[data-it]').dataset.it;const r=W(id);r.ev=e.target.value;consol(a,id);touch()};
@@ -1343,7 +1380,7 @@ function vCfg(){
   <div class="grid" style="gap:16px">
    ${adm?`<section class="card"><div class="hd" style="margin-bottom:10px"><div><h3 style="font-size:20px">Usuários</h3><p>${S.users.filter(x=>x.ativo).length} ativos</p></div><button class="btn pri" id="nUs">Novo usuário</button></div>
     <table class="stack"><thead><tr><th>Nome</th><th>Usuário</th><th>Nível</th><th>Situação</th><th></th></tr></thead><tbody>
-    ${S.users.map(u=>`<tr style="${u.ativo?'':'opacity:.55'}"><td data-l="Nome"><b>${esc(u.nome)}</b>${u.id===U.id?' <span class="tag">você</span>':''}</td><td data-l="Usuário">${esc(u.login)}</td><td data-l="Nível">${NIV[u.nivel]}</td><td data-l="Situação">${u.ativo?'Ativo':'Inativo'}</td><td data-l="" class="ta-r"><button class="btn sm" data-us="${esc(u.id)}">Editar</button></td></tr>`).join('')}
+    ${S.users.map(u=>`<tr style="${u.ativo?'':'opacity:.55'}"><td data-l="Nome"><b>${esc(u.nome)}</b>${u.id===U.id?' <span class="tag">você</span>':''}</td><td data-l="Usuário">${esc(u.login)}</td><td data-l="Nível">${NIV[u.nivel]}${u.auditor?`<br><span class="muted" style="font-size:13px">Auditor: ${esc(u.auditor)}</span>`:''}</td><td data-l="Situação">${u.ativo?'Ativo':'Inativo'}</td><td data-l="" class="ta-r"><button class="btn sm" data-us="${esc(u.id)}">Editar</button></td></tr>`).join('')}
     </tbody></table></section>`:''}
    <section class="card"><h3 style="font-size:20px;margin-bottom:6px">Matriz de acesso</h3>
     <p class="muted" style="margin:0 0 12px">${adm?'Marque o que cada nível pode fazer. O Administrador tem acesso total, incluindo usuários e esta matriz. Todos os níveis podem consultar painel, calendário, auditorias e histórico.':'Somente o Administrador altera a matriz. Seu nível: '+NIV[U.nivel]+'.'}</p>
@@ -1455,6 +1492,7 @@ function userForm(u){
    <label class="w">Nome completo<input type="text" name="nome" value="${esc(u.nome)}"></label>
    <label>Usuário (login)<input type="text" name="login" value="${esc(u.login)}" autocapitalize="none" autocomplete="off"></label>
    <label>Nível de acesso<select name="nivel">${Object.entries(NIV).map(([k,l])=>`<option value="${k}" ${u.nivel===k?'selected':''}>${l}</option>`).join('')}</select></label>
+   <label class="w">Auditor vinculado <span class="hint">(define quais processos do roteiro o usuário audita em Executar auditoria)</span><select name="audv"><option value="">Mesmo nome do usuário</option>${S.auditores.map(x=>`<option ${u.auditor===x.nome?'selected':''}>${esc(x.nome)}</option>`).join('')}</select></label>
    <label>${n?'Senha':'Nova senha'}<input type="password" name="senha" autocomplete="new-password" placeholder="${n?'Mínimo 6 caracteres':'Deixe em branco para manter'}"></label>
    <label>Confirmar senha<input type="password" name="conf" autocomplete="new-password"></label>
    <label class="w" style="flex-direction:row;align-items:center;gap:10px"><input type="checkbox" name="ativo" ${u.ativo?'checked':''} style="width:20px;height:20px;accent-color:var(--acc)">Usuário ativo</label></form>
@@ -1463,7 +1501,7 @@ function userForm(u){
     if(!nome||!lg)return toast('Preencha nome e usuário.');if(S.users.some(x=>x!==u&&x.login===lg))return toast('Já existe um usuário com esse login.');
     if(n&&pw.length<6)return toast('A senha deve ter ao menos 6 caracteres.');if(pw&&pw.length<6)return toast('A senha deve ter ao menos 6 caracteres.');if(pw!==d.get('conf'))return toast('As senhas não conferem.');
     const admins=S.users.filter(x=>x!==u&&x.nivel==='admin'&&x.ativo).length;if((nv!=='admin'||!at)&&u.nivel==='admin'&&!admins)return toast('É preciso manter ao menos um administrador ativo.');
-    Object.assign(u,{nome,login:lg,nivel:nv,ativo:at});if(pw){u.salt=uid()+uid();u.hash=hashPw(u.salt,pw)}if(n)S.users.push(u);
+    Object.assign(u,{nome,login:lg,nivel:nv,ativo:at,auditor:String(d.get('audv')||'')});if(pw){u.salt=uid()+uid();u.hash=hashPw(u.salt,pw)}if(n)S.users.push(u);
     touch();closeM();if(u.id===U.id){U=u;applyPerms()}render();toast('Usuário salvo')};
   const d=$('#dUs');if(d)d.onclick=()=>{if(u.nivel==='admin'&&!S.users.some(x=>x!==u&&x.nivel==='admin'&&x.ativo))return toast('É preciso manter ao menos um administrador ativo.');ask(`Excluir o usuário “${u.nome}”?`,()=>{S.users=S.users.filter(x=>x!==u);touch();render()})};
 }
@@ -1483,7 +1521,7 @@ document.addEventListener('click',e=>{
   const t=e.target;
   const ed=t.closest('[data-edit]');if(ed){e.stopPropagation();const a=S.audits.find(x=>x.id===ed.dataset.edit);if(a)audForm(a);return}
   const pq=t.closest('[data-procs]');if(pq){const a=S.audits.find(x=>x.id===pq.dataset.procs);if(a)procsList(a);return}
-  const ex=t.closest('[data-exec]');if(ex){ui.exec=ex.dataset.exec;go('auditoria');return}
+  const ex=t.closest('[data-exec]');if(ex){ui.exec=ex.dataset.exec;ui.proc=null;go('auditoria');return}
   if(t.closest('[data-new]')){audForm();return}
   const g=t.closest('[data-go]');if(g){go(g.dataset.go);return}
   const fn=t.closest('[data-fn]');if(fn){ui.fN=fn.dataset.fn;vExec();return}
