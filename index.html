@@ -206,6 +206,22 @@ body.locked>*:not(#lock):not(#toast){visibility:hidden}
 .ist{counter-reset:s;list-style:none;padding:0;margin:0}.ist li{counter-increment:s;display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;padding:8px 0}
 .ist li::before{content:counter(s);width:26px;height:26px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px}
 .osg{border:1px solid var(--ln);border-radius:12px;padding:14px 16px;margin-top:12px}.osg h3{margin-bottom:4px}
+.dlg.wide{width:min(1200px,100%);padding:0;display:flex;flex-direction:column;height:min(860px,92vh);overflow:hidden}
+.dlg.wide .afT{margin:0;padding:18px 24px 14px;border-bottom:1px solid var(--ln)}
+.afw{display:grid;grid-template-columns:250px minmax(0,1fr);flex:1;min-height:0}
+.afn{background:var(--pn2);border-right:1px solid var(--ln);padding:12px;overflow-y:auto;display:flex;flex-direction:column;gap:4px}
+.afi{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:center;text-align:left;border:0;background:none;border-radius:10px;padding:10px;cursor:pointer;color:var(--ink);min-height:56px}
+.afi:hover{background:var(--pn)}.afi[aria-current=step]{background:var(--pn);box-shadow:inset 3px 0 0 var(--acc)}
+.afi i{font-style:normal;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;border:1.5px solid var(--ln);color:var(--mut)}
+.afi[aria-current=step] i{border-color:var(--acc);color:var(--acc)}.afi.ok i{background:var(--c);border-color:var(--c);color:#fff}
+.afi b{display:block;font-size:14.5px;font-weight:600}.afi small{display:block;font-size:12.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.afb{overflow-y:auto;padding:20px 26px 26px}
+.afs{align-content:start}.afh{margin-bottom:4px}.afk{font-size:12.5px;color:var(--acc);font-weight:600}.afh h3{font-size:22px;margin-top:2px}
+.afa{margin:0;padding:12px 24px;border-top:1px solid var(--ln);align-items:center}
+.afa .sp{flex:1}
+@media(max-width:760px){.dlg.wide{height:94vh}.afw{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+ .afn{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--ln);padding:8px}.afi{flex:none;grid-template-columns:28px auto;min-height:44px;padding:6px 10px}.afi small{display:none}
+ .afb{padding:16px}.afa{padding:10px 12px;gap:6px;flex-wrap:nowrap}.afa .sp{display:none}.afa .btn{flex:1;padding:0 6px;font-size:14px;min-width:0;justify-content:center}.afa #dA{flex:none}}
 .hint{font-size:13px;font-weight:400;color:var(--mut)}
 .ctx{margin:0;padding:12px 14px;border-radius:10px;background:var(--pn2);border-left:4px solid var(--acc);font-size:15px;line-height:1.5}
 .alert{margin-top:12px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--nc) 12%,transparent);color:var(--nc);font-size:14px;font-weight:500}
@@ -616,32 +632,62 @@ function audForm(a,preDate){
     <label class="rf"><span>Auditor líder</span><input type="text" list="dlA" value="${esc(r.a)}" data-f="a" placeholder="Auditor líder do item"></label>
     <div class="rf rq"><span>Equipe que acompanha o auditor líder</span><div class="acr"><input type="text" value="${esc(r.ac||'')}" data-f="ac" placeholder="Acompanhantes (separe por vírgula)" aria-label="Equipe acompanhante"><select data-add="${i}" aria-label="Adicionar auditor à equipe"><option value="">+ Adicionar</option>${AUN.map(n=>`<option>${esc(n)}</option>`).join('')}</select></div></div>
     <button type="button" class="btn sm del rx" data-rm="${i}" aria-label="Remover linha">Remover</button></div>`).join(''):'<p class="muted" style="margin:0 0 8px">Nenhuma linha no roteiro.</p>';
-  openM(`<h2>${n?'Nova auditoria':'Editar auditoria'}</h2>
-  <form id="af" class="fg">
+  openM(`<h2 class="afT">${n?'Nova auditoria':'Editar auditoria'}</h2>
+  <form id="af" class="afw">
+    <nav class="afn" aria-label="Etapas do planejamento"><button type="button" class="afi" data-sec="id"><i>1</i><span><b>Identificação</b><small id="afs-id">Título, datas e status</small></span></button><button type="button" class="afi" data-sec="nr"><i>2</i><span><b>Normas e requisitos</b><small id="afs-nr">Normas e cláusulas auditadas</small></span></button><button type="button" class="afi" data-sec="pr"><i>3</i><span><b>Processos e auditados</b><small id="afs-pr">Áreas e responsáveis</small></span></button><button type="button" class="afi" data-sec="eq"><i>4</i><span><b>Equipe auditora</b><small id="afs-eq">Auditor líder e equipe</small></span></button><button type="button" class="afi" data-sec="ro"><i>5</i><span><b>Roteiro</b><small id="afs-ro">Agenda por horário</small></span></button><button type="button" class="afi" data-sec="es"><i>6</i><span><b>Escopo e observações</b><small id="afs-es">Objetivo e notas</small></span></button></nav>
+    <div class="afb">
+    <section class="afs fg" data-s="id"><div class="w afh"><span class="afk">Etapa 1 de 6</span><h3>Identificação</h3></div>
     <label class="w">Título<input type="text" name="titulo" required value="${esc(a.titulo)}" placeholder="Ex.: Auditoria interna SGI – 1º semestre"></label>
     <label>Início<input type="date" name="inicio" required value="${esc(a.inicio)}"></label>
     <label>Fim<input type="date" name="fim" required value="${esc(a.fim)}"></label>
+    <label>Status<select name="status">${ASTAT.map(s=>`<option ${s===a.status?'selected':''}>${s}</option>`).join('')}</select></label>
+    </section>
+    <section class="afs fg" data-s="nr" hidden><div class="w afh"><span class="afk">Etapa 2 de 6</span><h3>Normas e requisitos</h3></div>
     <div class="w"><span class="lbl" style="display:block;margin:0 0 6px">Normas auditadas</span><div class="cbx">${ALL.map(k=>`<label><input type="checkbox" name="normas" value="${k}" ${a.normas.includes(k)?'checked':''}>${NORMAS[k].nome} <span class="muted">${NORMAS[k].tema}</span></label>`).join('')}</div></div>
     <div class="w rqsw"><div class="lh"><span class="lbl" style="margin:0">Requisitos a auditar <span class="hint" id="rqN"></span></span><label class="all"><input type="checkbox" id="allR">Selecionar todos</label></div>
       <div class="ctrl" style="margin:0 0 8px"><select id="rqF" aria-label="Filtrar requisitos por norma"><option value="">Todas as normas</option>${ALL.map(k=>`<option value="${k}">${NORMAS[k].nome}</option>`).join('')}</select><input type="search" id="rqQ" placeholder="Buscar cláusula ou tema"></div>
       <div class="rqs" id="rqBox"></div></div>
+    </section>
+    <section class="afs fg" data-s="pr" hidden><div class="w afh"><span class="afk">Etapa 3 de 6</span><h3>Processos e auditados</h3></div>
     <div class="w"><div class="lh"><span class="lbl" style="margin:0">Processos auditados</span><label class="all"><input type="checkbox" id="allP" data-all="pr">Selecionar todos</label></div>
       ${PR.length?`<div class="cbx">${PR.map(p=>`<label><input type="checkbox" name="pr" value="${esc(p.nome)}" ${curP.includes(p.nome)||curP.includes('Todos os processos')?'checked':''}>${esc(p.nome)}</label>`).join('')}</div>`:'<p class="muted" style="margin:0">Nenhum processo cadastrado — cadastre em Cadastros.</p>'}
       <input type="text" name="prx" value="${esc(extraP)}" placeholder="Outros processos / áreas (texto livre)" style="margin-top:8px"></div>
-    <label class="w">Auditor líder<select name="lider"><option value="">— selecione —</option>${AU.map(x=>`<option ${x.nome===a.lider?'selected':''}>${esc(x.nome)}</option>`).join('')}${a.lider&&!AU.some(x=>x.nome===a.lider)?`<option selected>${esc(a.lider)}</option>`:''}</select></label>
     <label class="w">Auditados / responsáveis<textarea name="auditados" id="audd" rows="2" placeholder="Preenchido automaticamente com os responsáveis dos processos marcados">${esc(a.auditados)}</textarea><span class="hint" id="auddH" hidden>Editado manualmente · <button type="button" class="lnk" id="auddR" style="padding:0">usar do cadastro</button></span></label>
+    </section>
+    <section class="afs fg" data-s="eq" hidden><div class="w afh"><span class="afk">Etapa 4 de 6</span><h3>Equipe auditora</h3></div>
+    <label class="w">Auditor líder<select name="lider"><option value="">— selecione —</option>${AU.map(x=>`<option ${x.nome===a.lider?'selected':''}>${esc(x.nome)}</option>`).join('')}${a.lider&&!AU.some(x=>x.nome===a.lider)?`<option selected>${esc(a.lider)}</option>`:''}</select></label>
     <div class="w"><div class="lh"><span class="lbl" style="margin:0">Equipe auditora</span><label class="all"><input type="checkbox" id="allE" data-all="eq">Selecionar todos</label></div>
       ${AU.length?`<div class="cbx">${AU.map(x=>`<label><input type="checkbox" name="eq" value="${esc(x.nome)}" ${curE.includes(x.nome)?'checked':''}>${esc(x.nome)} <span class="muted">${x.normas.join(' · ')}</span></label>`).join('')}</div>`:'<p class="muted" style="margin:0">Nenhum auditor cadastrado — cadastre em Cadastros.</p>'}
       ${extraE?`<input type="text" name="eqx" value="${esc(extraE)}" placeholder="Outros auditores" style="margin-top:8px">`:''}</div>
+    </section>
+    <section class="afs fg" data-s="ro" hidden><div class="w afh"><span class="afk">Etapa 5 de 6</span><h3>Roteiro</h3></div>
+    <div class="w"><div id="rot">${rotH()}</div><button type="button" class="btn sm" id="addRot">+ Linha no roteiro</button></div>
+    </section>
+    <section class="afs fg" data-s="es" hidden><div class="w afh"><span class="afk">Etapa 6 de 6</span><h3>Escopo e observações</h3></div>
+    <label class="w">Escopo e objetivo<textarea name="escopo">${esc(a.escopo)}</textarea></label>
+    <label class="w">Observações<textarea name="obs">${esc(a.obs)}</textarea></label>
+    </section>
+    </div>
     <datalist id="dlP">${S.procs.map(p=>`<option value="${esc(p.nome)}">`).join('')}<option value="Reunião de abertura"><option value="Reunião de encerramento"></datalist>
     <datalist id="dlA">${S.auditores.map(x=>`<option value="${esc(x.nome)}">`).join('')}<option value="Equipe"></datalist>
     <datalist id="dlR">${S.procs.filter(p=>p.dono).map(p=>`<option value="${esc(p.dono)}">`).join('')}</datalist>
-    <label>Status<select name="status">${ASTAT.map(s=>`<option ${s===a.status?'selected':''}>${s}</option>`).join('')}</select></label>
-    <label class="w">Escopo e objetivo<textarea name="escopo">${esc(a.escopo)}</textarea></label>
-    <div class="w"><span class="lbl" style="display:block;margin:6px 0">Roteiro (plano de auditoria)</span><div id="rot">${rotH()}</div><button type="button" class="btn sm" id="addRot">+ Linha no roteiro</button></div>
-    <label class="w">Observações<textarea name="obs">${esc(a.obs)}</textarea></label>
   </form>
-  <div class="acts">${n?'':'<button class="btn del sp" id="dA">Excluir</button>'}<button class="btn" data-close>Cancelar</button><button class="btn pri" id="sA">Salvar</button></div>`);
+  <div class="acts afa">${n?'':'<button class="btn del" id="dA">Excluir</button>'}<span class="sp"></span><button class="btn" id="afP" type="button">‹ Anterior</button><button class="btn" id="afN" type="button">Próximo ›</button><button class="btn" data-close>Cancelar</button><button class="btn pri" id="sA">Salvar</button></div>`);
+  $('#modal .dlg').classList.add('wide');
+  const SK=[...document.querySelectorAll('#af .afi')].map(b=>b.dataset.sec);let cur='id';
+  const show=k=>{cur=k;document.querySelectorAll('#af .afs').forEach(x=>x.hidden=x.dataset.s!==k);document.querySelectorAll('#af .afi').forEach(b=>{b.setAttribute('aria-current',b.dataset.sec===k?'step':'false');if(b.dataset.sec===k)try{b.scrollIntoView({block:'nearest',inline:'nearest'})}catch(e){}});
+    const i=SK.indexOf(k);$('#afP').disabled=i===0;$('#afN').hidden=i===SK.length-1;$('#af .afb').scrollTop=0;updNav()};
+  const F0=$('#af'),cnt=(sel)=>F0.querySelectorAll(sel).length;
+  function updNav(){const set=(k,t,ok)=>{const e=$('#afs-'+k);if(e){e.textContent=t;e.closest('.afi').classList.toggle('ok',!!ok)}};
+    const T=F0.titulo.value.trim();set('id',T?T:'Título, datas e status',T);
+    const nn=cnt('[name=normas]:checked'),nq=cnt('#rqBox [name=rq]:checked');set('nr',nn?`${nn} norma${nn>1?'s':''} · ${($('#rqN').textContent.match(/(\d+) de/)||[])[1]||nq} requisitos`:'Nenhuma norma',nn);
+    const np=cnt('[name=pr]:checked')+((F0.prx&&F0.prx.value.trim())?F0.prx.value.split(',').filter(x=>x.trim()).length:0);set('pr',np?`${np} processo${np>1?'s':''}`:'Nenhum processo',np);
+    const ld=F0.lider.value,ne=cnt('[name=eq]:checked');set('eq',ld?`${ld}${ne?' + '+ne:''}`:'Sem auditor líder',ld);
+    set('ro',rot.length?`${rot.length} ${rot.length>1?'linhas':'linha'}`:'Sem linhas',rot.length);
+    set('es',F0.escopo.value.trim()?'Preenchido':'Objetivo e notas',F0.escopo.value.trim())}
+  $('#af .afn').onclick=e=>{const b=e.target.closest('[data-sec]');if(b)show(b.dataset.sec)};
+  $('#afP').onclick=()=>show(SK[Math.max(0,SK.indexOf(cur)-1)]);$('#afN').onclick=()=>show(SK[Math.min(SK.length-1,SK.indexOf(cur)+1)]);
+  F0.addEventListener('input',()=>updNav());F0.addEventListener('change',()=>setTimeout(updNav));F0.addEventListener('click',()=>setTimeout(updNav));
   const R=$('#rot');
   R.oninput=e=>{const row=e.target.closest('.rot');if(row&&e.target.dataset.f)rot[+row.dataset.i][e.target.dataset.f]=e.target.value};
   R.onchange=e=>{const sel=e.target.closest('[data-add]');if(!sel||!sel.value)return;const i=+sel.dataset.add,cur=(rot[i].ac||'').split(',').map(x=>x.trim()).filter(Boolean);
@@ -675,16 +721,17 @@ function audForm(a,preDate){
   $('#rqF').onchange=drawR;$('#rqQ').oninput=drawR;
   $('#af').addEventListener('change',e=>{if(e.target.name!=='normas')return;const now=appF().map(i=>i.id);now.forEach(id=>{if(!lastAll.has(id))sel.add(id)});lastAll=new Set(now);drawR()});
   drawR();
+  show('id');
   $('#sA').onclick=()=>{
     const f=$('#af'),fd_=new FormData(f);
     const t=fd_.get('titulo').trim(),ns=fd_.getAll('normas');
-    if(!t)return toast('Informe o título.');if(!ns.length)return toast('Selecione ao menos uma norma.');
-    if(fd_.get('fim')<fd_.get('inicio'))return toast('A data final é anterior à inicial.');
+    if(!t){show('id');f.titulo.focus();return toast('Informe o título.')}if(!ns.length){show('nr');return toast('Selecione ao menos uma norma.')}
+    if(fd_.get('fim')<fd_.get('inicio')){show('id');return toast('A data final é anterior à inicial.')}
     const procs=fd_.getAll('pr').concat(String(fd_.get('prx')||'').split(',').map(s=>s.trim()).filter(Boolean));
     const eq=fd_.getAll('eq').concat(String(fd_.get('eqx')||'').split(',').map(s=>s.trim()).filter(Boolean));
     const rr=rot.filter(r=>r.p||r.h).sort((x,y)=>(x.d+x.h).localeCompare(y.d+y.h));
     const AL=appF().map(i=>i.id),chosen=AL.filter(id=>sel.has(id));
-    if(!chosen.length)return toast('Selecione ao menos um requisito a auditar.');
+    if(!chosen.length){show('nr');return toast('Selecione ao menos um requisito a auditar.')}
     a.reqs=chosen.length===AL.length?null:chosen;
     Object.assign(a,{titulo:t,normas:ns,inicio:fd_.get('inicio'),fim:fd_.get('fim'),processos:procs.join(', '),lider:fd_.get('lider')||'',equipe:eq.join(', '),auditados:fd_.get('auditados'),status:fd_.get('status'),escopo:fd_.get('escopo'),obs:fd_.get('obs'),rot:rr});
     if(n)S.audits.push(a);
