@@ -1,0 +1,1311 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" data-keep>
+<meta name="viewport" content="width=device-width, initial-scale=1" data-keep>
+<title data-keep>Auditorias Internas SGI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" data-keep>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" data-keep>
+<style data-keep>
+/* VOICE: instrumento de trabalho do auditor — sóbrio, preciso, sem enfeites
+   IDEA: a prancheta do auditor: checklist com régua de status e histórico ao lado
+   PICTURE: o próprio checklist/calendário em uso, logo abaixo do título
+   COLOUR and TYPE: alumínio, preto, ponteiro laranja; cores próprias por norma; Geist
+   LAYOUT: barra superior com abas; conteúdo em coluna até 1240px; tabelas empilham no celular */
+:root{color-scheme:light dark;
+--bg:light-dark(#e9eaec,#141517);--pn:light-dark(#f8f8f9,#1c1e21);--pn2:light-dark(#f1f2f3,#23262a);
+--ink:light-dark(#111214,#ececee);--mut:light-dark(#5a5e66,#9b9fa7);--ln:light-dark(#d3d5d9,#30343a);
+--acc:#ff4f00;--accs:light-dark(#fff0e8,#3a1f12);
+--c:light-dark(#0f8a46,#3ccf7f);--nc:light-dark(#d62f32,#ff6b6e);--obs:light-dark(#b07d00,#f0bd3c);--na:light-dark(#7c818a,#8d929b);
+--q:light-dark(#2466d6,#6aa2ff);--a:light-dark(#178a4b,#4fd18a);--s:light-dark(#c26a00,#ffaa45);--b:light-dark(#6a42e0,#a98bff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Geist,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3{margin:0;line-height:1.15;text-wrap:balance;font-weight:600}
+h2{font-size:clamp(24px,3vw,32px)}h3{font-size:16px}
+body{display:grid;grid-template-columns:252px minmax(0,1fr);grid-template-rows:auto 1fr;min-height:100vh}
+.side{grid-row:1/3;grid-column:1}.tb{grid-column:2;grid-row:1}main{grid-column:2;grid-row:2}
+.side{background:#141517;color:#ececee;position:sticky;top:0;height:100vh;overflow-y:auto;display:flex;flex-direction:column;padding:22px 14px;z-index:20;border-right:1px solid #2a2d32}
+.brand{display:flex;gap:10px;align-items:center;font-weight:600;font-size:17px;padding:0 8px 22px;line-height:1.25}
+.brand i{width:12px;height:12px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 4px #ff4f0033;flex:none}
+.brand small{display:block;font-weight:400;font-size:13px;opacity:.6;margin-top:3px}
+.mb{display:none;margin-left:auto;min-height:40px;padding:0 14px;border-radius:9px;border:1px solid #ffffff33;background:none;color:inherit;font-weight:600;cursor:pointer}
+.sn{display:flex;flex-direction:column;flex:1;gap:18px}
+.tabs{display:flex;flex-direction:column;gap:2px}
+.tabs a{display:flex;gap:12px;align-items:center;color:inherit;text-decoration:none;padding:11px 12px;border-radius:10px;opacity:.72;font-size:15px;font-weight:500;min-height:44px}
+.tabs a svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tabs a:hover{opacity:1;background:#ffffff0d}
+.tabs a[aria-current=page]{opacity:1;background:#ffffff14;box-shadow:inset 3px 0 0 var(--acc)}
+.tabs a[aria-current=page] svg{color:var(--acc)}
+.tools{margin-top:auto;display:flex;flex-direction:column;gap:8px;padding-top:14px;border-top:1px solid #ffffff1a}
+.ib{flex:none;min-width:44px;min-height:42px;padding:0 11px;border-radius:10px;border:1px solid var(--ln);background:var(--pn);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:500;font-size:14px}
+.ib:hover,.ib[aria-pressed=true]{border-color:var(--mut)}
+.ib.out{color:var(--nc)}
+.ib svg,.sb svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.svst{margin:2px 4px 0;font-size:13px;opacity:.6;min-height:1.2em}
+.copy{margin:4px 4px 0;font-size:12.5px;line-height:1.45;opacity:.5}
+#lock{position:fixed;inset:0;z-index:100;background:#141517;color:#ececee;display:grid;place-items:center;padding:20px}
+#lock[hidden]{display:none}
+.lk{width:min(420px,100%)}.lk h2{font-size:32px;margin-bottom:10px}.lk p{opacity:.75;margin:0 0 22px}.lk .copy{margin-top:40px;opacity:.45}
+.tb{display:flex;justify-content:flex-end;align-items:center;gap:8px;padding:14px max(2vw,14px) 0}
+.thm{display:grid;grid-template-columns:repeat(3,auto);border:1px solid var(--ln);border-radius:10px;overflow:hidden;background:var(--pn)}
+.thm button{min-height:40px;border:0;background:none;color:var(--mut);cursor:pointer;font-size:14px;padding:0 14px;font-weight:500}
+.thm button+button{border-left:1px solid var(--ln)}
+.thm button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.sb{min-height:44px;border-radius:10px;border:1px solid #ffffff2a;background:none;color:inherit;cursor:pointer;font-weight:500;text-align:left;padding:0 12px;display:flex;align-items:center;gap:12px}
+.sb:hover{background:#ffffff0d}
+main{width:100%;max-width:1600px;margin:0 auto;padding:clamp(8px,1.5vw,18px) max(3vw,14px) 80px}
+@media(max-width:860px){
+ body{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto 1fr}.side{grid-row:1;grid-column:1}.tb{grid-row:2;grid-column:1;padding-top:12px}main{grid-row:3;grid-column:1}.thm button{padding:0 10px}
+ .side{height:auto;position:sticky;top:0;padding:10px 12px;overflow:visible}
+ .brand{padding:0}.brand small{display:none}.mb{display:block}
+ .sn{display:none;padding-top:14px;max-height:calc(100vh - 64px);overflow-y:auto}
+ .side.open .sn{display:flex}
+}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--ln);background:var(--pn);cursor:pointer;display:inline-flex;align-items:center;gap:8px;white-space:nowrap;font-weight:500}
+.btn:hover{border-color:var(--mut)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.sm{min-height:36px;padding:0 12px;font-size:14px}
+.btn.del{color:var(--nc)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.hd{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:end;justify-content:space-between;margin-bottom:22px}
+.hd p{margin:6px 0 0;color:var(--mut)}
+.card{background:var(--pn);border:1px solid var(--ln);border-radius:14px;padding:18px}
+.grid{display:grid;gap:16px}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+.kpi b{display:block;font-size:clamp(28px,4vw,40px);font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi span{color:var(--mut);font-size:14px}
+.kpi.hot{border-color:var(--acc);background:var(--accs)}
+.two{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);margin-top:16px}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+.lbl{font-size:13px;color:var(--mut);margin:0 0 10px;font-weight:500}
+.nb{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:600;padding:2px 8px;border-radius:6px;white-space:nowrap;color:var(--k);background:color-mix(in srgb,var(--k) 13%,transparent)}
+.k9001{--k:var(--q)}.k14001{--k:var(--a)}.k45001{--k:var(--s)}.k37001{--k:var(--b)}
+.st{display:inline-block;font-size:13px;font-weight:600;padding:2px 9px;border-radius:99px;white-space:nowrap;background:var(--pn2);border:1px solid var(--ln)}
+.st.Planejada{color:var(--q)}.st.Em{color:var(--acc)}.st.Concluída{color:var(--c)}.st.Cancelada{color:var(--na)}
+.bar{display:grid;grid-template-columns:7.5em minmax(0,1fr) 5.5em;gap:10px;align-items:center;margin:8px 0;font-size:14px}
+.bar .tr{height:14px;background:var(--pn2);border-radius:4px;display:flex;overflow:hidden}
+.bar .tr i{display:block;height:100%}
+.bar em{font-style:normal;text-align:right;color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:flex;gap:12px;align-items:baseline;padding:10px 0;border-top:1px solid var(--ln)}
+.list li:first-child{border-top:0}
+.list time{flex:none;width:6.2em;font-weight:600;font-variant-numeric:tabular-nums}
+.muted{color:var(--mut)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--mut);font-weight:500;padding:8px 10px;border-bottom:1px solid var(--ln)}
+td{padding:10px;border-bottom:1px solid var(--ln);vertical-align:top}
+tbody tr:hover{background:var(--pn2)}
+.nw{white-space:nowrap}
+.scroll{overflow-x:auto}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
+input[type=text],input[type=date],input[type=time],input[type=search],select,textarea{min-height:44px;padding:9px 12px;border:1px solid var(--ln);border-radius:10px;background:var(--pn);font-size:16px;width:100%}
+textarea{min-height:64px;resize:vertical;line-height:1.45}
+.ctrl select,.ctrl input{width:auto;flex:1 1 170px;max-width:300px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:36px;padding:0 12px;border-radius:99px;border:1px solid var(--ln);background:var(--pn);cursor:pointer;font-size:14px;font-weight:500}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+/* executar */
+.ahead{position:sticky;top:10px;z-index:5;background:var(--pn);border:1px solid var(--ln);border-radius:14px;padding:16px 18px;margin-bottom:16px;box-shadow:0 8px 20px -16px #0006}
+.ahead .row{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between}
+.prog{height:8px;background:var(--pn2);border-radius:4px;margin:12px 0 8px;display:flex;overflow:hidden}
+.prog i{height:100%}
+.cnt{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;font-variant-numeric:tabular-nums}
+.cnt b{font-weight:600}
+.it{background:var(--pn);border:1px solid var(--ln);border-left:5px solid var(--ln);border-radius:12px;padding:16px 18px;margin-bottom:12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 20px}
+.it.s-C{border-left-color:var(--c)}.it.s-NC{border-left-color:var(--nc)}.it.s-OBS{border-left-color:var(--obs)}.it.s-NA{border-left-color:var(--na)}
+.it p{margin:6px 0 0;color:var(--mut);font-size:15px}
+.it .cls{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.it .full{grid-column:1/-1}
+.seg{display:flex;border:1px solid var(--ln);border-radius:10px;overflow:hidden;align-self:start}
+.seg button{min-width:56px;min-height:44px;border:0;border-left:1px solid var(--ln);background:var(--pn);cursor:pointer;font-weight:600;font-size:14px;color:var(--mut)}
+.seg button:first-child{border-left:0}
+@media(max-width:860px){.ahead{position:static}}
+.cad{grid-template-columns:minmax(0,1fr);gap:28px}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:99px;background:var(--pn2);border:1px solid var(--ln);color:var(--mut)}
+.lh{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin:0 0 6px}
+.all{display:inline-flex!important;flex-direction:row!important;align-items:center;gap:8px!important;font-size:14px;font-weight:600;color:var(--acc);cursor:pointer;min-height:36px}
+.all input{width:18px;height:18px;accent-color:var(--acc)}
+.rqs{max-height:340px;overflow-y:auto;border:1px solid var(--ln);border-radius:10px;background:var(--pn2);padding:4px}
+.rqi{display:grid!important;grid-template-columns:20px 4.2em minmax(0,1fr);gap:10px!important;align-items:start;padding:8px 10px;border-radius:8px;cursor:pointer;font-size:14px!important;font-weight:400!important;flex-direction:row!important}
+.rqi:hover{background:var(--pn)}.rqi input{width:18px;height:18px;margin:1px 0 0;accent-color:var(--acc)}
+.rqc{font-weight:700;font-variant-numeric:tabular-nums}.rqn{color:var(--mut);font-size:12.5px;white-space:nowrap}
+.pv-on{overflow:hidden}
+#pv{position:fixed;inset:0;z-index:90;background:#5b5f66;overflow:auto;padding:0 12px 40px}
+.pvbar{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;max-width:210mm;margin:0 auto 16px;padding:12px 0;color:#fff}
+.pvbar .sp{flex:1}.pvbar .btn{background:#fff;color:#141517;border-color:#fff}.pvbar .btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.sheet{background:#fff;color:#141517;max-width:210mm;margin:0 auto;padding:14mm 13mm 12mm;box-shadow:0 20px 50px -20px #000;font:10pt/1.45 Geist,Helvetica,Arial,sans-serif;color-scheme:light}
+.ph{display:flex;justify-content:space-between;gap:16px;background:#141517;color:#fff;margin:-14mm -13mm 8mm;padding:9mm 13mm 7mm;border-bottom:3px solid #ff4f00}
+.ph small{font-size:8pt;font-weight:700;letter-spacing:.02em;opacity:.9}.ph h1{font-size:17pt;margin:3px 0 4px;line-height:1.15}.ph p{margin:0;font-size:9pt;opacity:.78}
+.ph>div:not(.phr):not(.phl){flex:1}.phl{flex:none;background:#fff;border-radius:6px;padding:6px 10px;display:grid;place-items:center;align-self:center;-webkit-print-color-adjust:exact;print-color-adjust:exact}.phl img{max-height:16mm;max-width:42mm;display:block}.phe{display:block;font-size:9.5pt;margin-bottom:3px}.ph h1{text-wrap:wrap}
+.phr{text-align:right;font-size:8.5pt;opacity:.85;max-width:42%}.phr p{margin-top:16px!important}
+.sheet h2{font-size:11.5pt;margin:7mm 0 3mm;padding-bottom:3px;border-bottom:2px solid #ff4f00;display:inline-block}
+.pt{width:100%;border-collapse:collapse;font-size:8.6pt;margin:0 0 2mm}
+.pt th,.pt td{border:.6pt solid #d6d8dc;padding:4px 6px;text-align:left;vertical-align:top}
+.pt thead th{background:#141517;color:#fff;font-weight:700}
+.pt tbody tr:nth-child(even) td{background:#f7f7f8}.pt tbody tr:hover{background:none}
+.kv th{width:36mm;background:#f1f2f3;font-weight:700}
+.pe{color:#6b6f76;font-style:italic}
+.pw{color:#c62828;font-weight:600;font-size:9pt;margin:2mm 0}
+.sig{break-inside:avoid;page-break-inside:avoid}.sg{display:grid;grid-template-columns:1fr 1fr;gap:12mm;margin-top:16mm}
+.sg div{display:flex;flex-direction:column;font-size:9pt}.sg i{border-top:.8pt solid #555;margin-bottom:4px}.sg span{color:#5f636a}
+.pf{margin-top:10mm;padding-top:3mm;border-top:.6pt solid #d6d8dc;font-size:8pt;color:#5f636a}
+@media(max-width:600px){.ph{flex-direction:column}.phr{text-align:left}.sheet{padding:8mm 5mm}.ph{margin:-8mm -5mm 6mm;padding:7mm 5mm}.pvbar b{display:none}}
+@media print{
+ @page{size:A4;margin:12mm}
+ body{display:block!important;background:#fff}
+ body.pv-on>*:not(#pv){display:none!important}
+ #pv{position:static;overflow:visible;background:#fff;padding:0}
+ .pvbar{display:none}
+ .sheet{max-width:none;margin:0;padding:0;box-shadow:none}
+ .ph{margin:0 0 6mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .pt thead th,.pt tbody tr:nth-child(even) td,.kv th{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .pt thead{display:table-header-group}.pt tr{break-inside:avoid;page-break-inside:avoid}
+ .sheet h2{break-after:avoid;page-break-after:avoid}
+}
+.plt th:nth-child(1),.plt td:nth-child(1){width:1%;min-width:96px}
+.plt td:nth-child(2){min-width:165px}.plt td,.plt th{padding:10px 8px}.plt td:nth-child(2) b{font-size:15.5px}
+.plt td:nth-child(3){min-width:110px}.plt td:nth-child(3) .chips{gap:4px}.plt td:nth-child(5){min-width:110px}.plt td:last-child{width:1%}
+.ta-r{text-align:right}.ba{display:inline-flex;gap:6px;flex-wrap:nowrap}
+.ic{flex:none;width:40px;height:40px;display:grid;place-items:center;border:1px solid var(--ln);border-radius:10px;background:var(--pn);cursor:pointer;color:var(--ink)}
+.ic:hover{border-color:var(--acc);color:var(--acc)}.ic svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.plt-w{overflow-x:auto}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.qty{border:1px solid var(--ln);background:var(--pn2);border-radius:99px;padding:5px 12px;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap;color:var(--ink)}
+.qty:hover{border-color:var(--acc);color:var(--acc)}
+.pg{height:6px;width:72px;background:var(--pn2);border-radius:3px;overflow:hidden;margin:7px 0 6px}.pg i{display:block;height:100%;background:var(--c)}
+@media(max-width:600px){.ta-r{text-align:left}.ba{flex-wrap:nowrap;display:flex}}
+body.no-plan [data-new],body.no-plan [data-edit],body.no-plan #cdE,body.no-rel [data-pdf],body.no-rel #rep,body.no-chk #ni,body.no-chk [data-ei],body.no-cad #nP,body.no-cad #nU,body.no-cad [data-ep],body.no-cad [data-eu],body.no-exec #conc,body.no-exec #reab{display:none!important}
+body.locked>*:not(#lock):not(#toast){visibility:hidden}
+#lock{overflow:auto}.lk h2{font-size:28px}.lform{display:flex;flex-direction:column;gap:12px}
+.lform label{display:flex;flex-direction:column;gap:5px;font-size:14px;font-weight:500;opacity:.9}
+.lform input{background:#1f2124;border:1px solid #3a3d42;color:#ececee}.lform .btn{margin-top:6px;justify-content:center}
+.lerr{color:#ff7b7e;min-height:1.2em;margin:0!important;font-size:14px;opacity:1!important}
+.lklogo{max-height:64px;max-width:220px;background:#fff;padding:8px 12px;border-radius:10px;margin-bottom:20px;display:block}
+.uchip{max-width:280px}.uchip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:600px){.uchip span{display:none}}
+.mx2 td,.mx2 th{text-align:center}.mx2 td:first-child,.mx2 th:first-child{text-align:left}
+.mx2 input{width:20px;height:20px;accent-color:var(--acc)}
+.logo-row{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+.logo-prev{min-width:200px;min-height:84px;display:grid;place-items:center;padding:10px 16px;border:1px dashed var(--ln);border-radius:12px;background:#fff}
+.logo-prev img{max-height:72px;max-width:260px}
+.hint{font-size:13px;font-weight:400;color:var(--mut)}
+.ctx{margin:0;padding:12px 14px;border-radius:10px;background:var(--pn2);border-left:4px solid var(--acc);font-size:15px;line-height:1.5}
+.alert{margin-top:12px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--nc) 12%,transparent);color:var(--nc);font-size:14px;font-weight:500}
+.seg button[aria-pressed=true][data-v=C]{background:var(--c);color:#fff}
+.seg button[aria-pressed=true][data-v=NC]{background:var(--nc);color:#fff}
+.seg button[aria-pressed=true][data-v=OBS]{background:var(--obs);color:#111}
+.seg button[aria-pressed=true][data-v=NA]{background:var(--na);color:#fff}
+.hist{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--mut)}
+.hc{display:inline-flex;gap:5px;align-items:center;padding:3px 8px;border-radius:6px;background:var(--pn2);border:1px solid var(--ln);color:var(--ink);white-space:nowrap}
+.hc i,.dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
+.d-C{background:var(--c)}.d-NC{background:var(--nc)}.d-OBS{background:var(--obs)}.d-NA{background:var(--na)}
+.lnk{background:none;border:0;color:var(--acc);cursor:pointer;font-weight:600;padding:6px 4px;font-size:13px}
+.warn{color:var(--nc);font-weight:600}
+.hdet{margin:8px 0 0;padding:10px 12px;background:var(--pn2);border-radius:8px;font-size:14px}
+.hdet div{padding:6px 0;border-top:1px dashed var(--ln)}.hdet div:first-child{border-top:0}
+@media(max-width:600px){.it{grid-template-columns:minmax(0,1fr)}.seg{width:100%}.seg button{flex:1;min-width:0}.ahead{top:96px;position:static}}
+/* calendário */
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:1px solid var(--ln);border-radius:14px;overflow:hidden;background:var(--ln);gap:1px}
+.cal .wd{background:var(--pn2);padding:8px;font-size:13px;color:var(--mut);font-weight:500}
+.cal .dy{background:var(--pn);min-height:112px;padding:6px;cursor:pointer;display:flex;flex-direction:column;gap:4px}
+.cal .dy:hover{background:var(--pn2)}
+.cal .dy.out{opacity:.45}
+.cal .n{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;width:28px;height:28px;display:grid;place-items:center;border-radius:50%}
+.cal .dy.today .n{background:var(--acc);color:#fff}
+.pill{display:block;width:100%;text-align:left;border:0;border-radius:6px;padding:3px 6px;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff;background:var(--q)}
+.pill.Em{background:var(--acc)}.pill.Concluída{background:var(--c)}.pill.Cancelada{background:var(--na)}
+.cg{--k:var(--q);border-left:3px solid var(--k);background:color-mix(in srgb,var(--k) 10%,transparent);border-radius:6px;padding:3px 4px 4px 6px;display:flex;flex-direction:column;gap:1px}
+.cg.Em{--k:var(--acc)}.cg.Concluída{--k:var(--c)}.cg.Cancelada{--k:var(--na)}
+.cg .ct{font-size:11.5px;font-weight:700;color:var(--k);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ev{display:block;width:100%;text-align:left;border:0;background:none;padding:2px 2px;border-radius:4px;font-size:12.5px;line-height:1.3;cursor:pointer;color:var(--ink);overflow-wrap:anywhere}
+.ev b{display:block}
+.ev:hover{background:color-mix(in srgb,var(--k) 18%,transparent)}
+.ev b{font-variant-numeric:tabular-nums;font-weight:700}
+@media(max-width:600px){.cg .ct{display:none}.ev{font-size:0;height:6px;padding:0;background:var(--k);margin:1px 0}.cg{padding:2px}}
+.dl{display:grid;grid-template-columns:10em minmax(0,1fr);gap:8px 14px;margin:0}
+.dl dt{color:var(--mut);font-size:14px}.dl dd{margin:0;font-weight:500}
+@media(max-width:600px){.dl{grid-template-columns:minmax(0,1fr)}.dl dd{margin-bottom:6px}}
+.rl{list-style:none;margin:0;padding:0}.rl li{display:grid;grid-template-columns:4.2em minmax(0,1fr);gap:10px;padding:8px 10px;border-radius:8px}
+.rl li.cur{background:var(--accs)}.rl time{font-weight:700;font-variant-numeric:tabular-nums}
+@media(max-width:600px){.cal .dy{min-height:64px;padding:3px}.pill{font-size:0;height:8px;padding:0}.cal .wd{font-size:12px;padding:6px 3px}}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mut);margin:12px 0}
+.legend span{display:inline-flex;gap:6px;align-items:center}
+/* matriz */
+.mx td,.mx th{text-align:center;padding:6px}
+.mx td:first-child,.mx th:first-child{text-align:left;position:sticky;left:0;background:var(--pn);min-width:220px}
+.mx .cell{display:inline-grid;place-items:center;min-width:38px;height:26px;border-radius:5px;font-size:12px;font-weight:700;color:#fff}
+.mx .cell.NA{background:var(--na)}.mx .cell.C{background:var(--c)}.mx .cell.NC{background:var(--nc)}.mx .cell.OBS{background:var(--obs);color:#111}
+.inl{min-height:38px!important;padding:6px 10px!important;font-size:14px!important}
+input.inl{min-width:220px}select.inl{min-width:128px}
+@media(max-width:600px){input.inl,select.inl{min-width:0}}
+/* modal */
+#modal{position:fixed;inset:0;background:#0008;display:none;align-items:flex-start;justify-content:center;padding:4vh 12px;z-index:50;overflow:auto}
+#modal.on{display:flex}
+.dlg{background:var(--pn);border-radius:16px;width:min(760px,100%);padding:22px;box-shadow:0 30px 60px -20px #000a}
+.dlg h2{font-size:24px;margin-bottom:16px}
+.fg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px}
+.fg label{display:flex;flex-direction:column;gap:5px;font-size:14px;font-weight:500}
+.fg .w{grid-column:1/-1}
+.cbx{display:flex;flex-wrap:wrap;gap:8px}
+.cbx label{flex-direction:row;align-items:center;gap:8px;min-height:44px;padding:0 12px;border:1px solid var(--ln);border-radius:10px;cursor:pointer}
+.cbx input{width:18px;height:18px;accent-color:var(--acc)}
+.rot{display:grid;grid-template-columns:9em 7em minmax(0,1.3fr) minmax(0,1fr);gap:8px 10px;margin-bottom:10px;padding:12px;border:1px solid var(--ln);border-radius:12px;background:var(--pn2)}
+.rot input,.rot select{min-height:40px;padding:6px 8px;font-size:15px}
+.rf{display:flex!important;flex-direction:column;gap:3px!important;font-size:12.5px!important;font-weight:500;color:var(--mut)}
+.rf input{color:var(--ink)}
+.rq{grid-column:2/-1}.rot .rf:nth-child(5){grid-column:1/2}
+.acr{display:grid;grid-template-columns:minmax(0,1fr) 9.5em;gap:6px}
+.rx{grid-column:1/-1;justify-self:end;min-height:32px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;margin-top:20px}
+.acts .sp{margin-right:auto}
+pre{white-space:pre-wrap;background:var(--pn2);padding:14px;border-radius:10px;font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;max-height:55vh;overflow:auto}
+@media(max-width:600px){.fg{grid-template-columns:minmax(0,1fr)}.rot{grid-template-columns:1fr 1fr}.rp,.rq,.rot .rf:nth-child(4),.rot .rf:nth-child(5){grid-column:1/-1}.acr{grid-template-columns:1fr}}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:10px;z-index:60;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
+#toast.on{opacity:1}
+.empty{padding:40px 20px;text-align:center;color:var(--mut)}
+.note{font-size:13px;color:var(--mut);margin-top:24px}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--ln)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mut);font-size:13px}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<aside class="side" data-keep>
+  <div class="brand"><i></i><div>Auditorias internas<small>SGI · ISO 9001 · 14001 · 45001 · 37001</small></div><button class="mb" id="mb" type="button" aria-expanded="false" aria-controls="sn">Menu</button></div>
+  <div class="sn" id="sn">
+    <nav class="tabs" id="tabs" aria-label="Seções"></nav>
+    <div class="tools">
+      <nav class="tabs" id="tabs2" aria-label="Sistema"></nav>
+      <p class="svst" id="svst" role="status"></p>
+      <p class="copy">© 2026 Partner Sistemas Modulares.<br>Todos os direitos reservados.</p>
+    </div>
+  </div>
+</aside>
+<div class="tb" data-keep>
+  <button class="ib uchip" id="bUser" type="button" title="Minha conta"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span id="uName"></span></button>
+  <div class="thm" id="thm" role="group" aria-label="Aparência"><button type="button" data-th="light" title="Tema claro">Clara</button><button type="button" data-th="dark" title="Tema escuro">Escura</button><button type="button" data-th="" title="Seguir o sistema">Auto</button></div>
+  <button class="ib" id="bFull" type="button" title="Tela cheia" aria-label="Tela cheia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  <button class="ib out" id="bSair" type="button" title="Sair do sistema"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/></svg>Sair</button>
+</div>
+<main id="app" data-keep></main>
+<div id="modal" role="dialog" aria-modal="true" data-keep></div>
+<div id="toast" role="status" data-keep></div>
+<div id="lock" data-keep><div class="lk" id="lkc"></div></div>
+<script id="state" type="application/json" data-keep>null</script>
+<script id="code" data-keep>
+{
+const HEAD=[...document.head.children].filter(e=>e.hasAttribute('data-keep')).map(e=>e.outerHTML);
+const BODY=[...document.body.children].filter(e=>e.hasAttribute('data-keep')).map(e=>e.id==='state'?null:e.outerHTML);
+
+const NORMAS={'9001':{nome:'ISO 9001',tema:'Qualidade'},'14001':{nome:'ISO 14001',tema:'Meio ambiente'},'45001':{nome:'ISO 45001',tema:'Saúde e segurança'},'37001':{nome:'ISO 37001',tema:'Antissuborno'}};
+const ALL=['9001','14001','45001','37001'];
+const LET={Q:'9001',A:'14001',S:'45001',B:'37001'};
+const STS={C:'Conforme',NC:'Não conforme',OBS:'Observação',NA:'Não aplicável'};
+const ASTAT=['Planejada','Em andamento','Concluída','Cancelada'];
+
+const LIB=[
+['g41','QASB','4.1','Contexto da organização','Questões internas e externas determinadas, monitoradas e analisadas criticamente (inclusive mudança climática, quando pertinente).'],
+['g42','QASB','4.2','Partes interessadas','Partes interessadas pertinentes e suas necessidades/expectativas identificadas; definido quais viram requisitos do sistema.'],
+['g43','QASB','4.3','Escopo do sistema','Escopo documentado, com limites, unidades e justificativa de exclusões coerentes com a operação real.'],
+['g44','QASB','4.4','Processos do sistema','Processos, sequência, interações, entradas/saídas, responsáveis e indicadores definidos (mapa de processos).'],
+['b45','B','4.5','Avaliação de riscos de suborno','Avaliação de riscos de suborno documentada, com critérios definidos e revisada periodicamente e em mudanças.'],
+['g51','QASB','5.1','Liderança e comprometimento','Alta direção demonstra envolvimento: provê recursos, comunica a importância, presta contas e promove cultura e comportamento ético.'],
+['b512','B','5.1.2','Órgão diretivo e alta direção','Órgão diretivo aprova a política antissuborno e supervisiona a implementação e eficácia do sistema.'],
+['g52','QASB','5.2','Política','Política aprovada, comunicada, disponível às partes interessadas e conhecida pelos entrevistados.'],
+['g53','QASB','5.3','Papéis e responsabilidades','Responsabilidades e autoridades atribuídas e comunicadas (organograma, descrições de cargo, matriz RACI).'],
+['b532','B','5.3.2','Função de compliance antissuborno','Função designada, com competência, independência, autoridade e acesso direto ao órgão diretivo.'],
+['s54','S','5.4','Consulta e participação dos trabalhadores','Mecanismos de consulta e participação (CIPA, DDS, comitês) ativos, incluindo trabalhadores não gerenciais.'],
+['g61','QASB','6.1','Riscos e oportunidades','Matriz de riscos e oportunidades atualizada, com ações planejadas, implementadas e eficácia avaliada.'],
+['a612','A','6.1.2','Aspectos e impactos ambientais','Levantamento atualizado considerando ciclo de vida, condições normais/anormais e emergências; critério de significância aplicado.'],
+['a613','A','6.1.3','Requisitos legais ambientais','Lista de legislação ambiental atualizada; licenças vigentes e condicionantes atendidas.'],
+['s6121','S','6.1.2.1','Identificação de perigos','Inventário de riscos/PGR atualizado com atividades rotineiras e não rotineiras, terceiros e visitantes.'],
+['s6122','S','6.1.2.2','Avaliação de riscos de SSO','Metodologia de avaliação aplicada, riscos classificados e controles definidos para os riscos significativos.'],
+['s613','S','6.1.3','Requisitos legais de SSO','NRs aplicáveis mapeadas e atendidas (PGR, PCMSO, NR-10, NR-12, NR-35 etc.).'],
+['g62','QASB','6.2','Objetivos e planejamento','Objetivos mensuráveis e coerentes com a política, com responsável, prazo, recursos e acompanhamento.'],
+['q63','Q','6.3','Planejamento de mudanças','Mudanças no sistema planejadas considerando propósito, consequências, recursos e responsabilidades.'],
+['g71','QASB','7.1','Recursos e infraestrutura','Pessoas, infraestrutura e ambiente adequados; plano de manutenção executado.'],
+['q715','Q','7.1.5','Recursos de monitoramento e medição','Instrumentos calibrados/verificados, rastreáveis, identificados quanto ao status e com ação quando fora de calibração.'],
+['q716','Q','7.1.6','Conhecimento organizacional','Conhecimento necessário aos processos identificado, mantido e disponível; lições aprendidas registradas.'],
+['g72','QASB','7.2','Competência','Requisitos de competência por função, treinamentos realizados, eficácia avaliada e registros mantidos.'],
+['b722','B','7.2.2','Processo de contratação','Due diligence em cargos expostos a suborno; declarações de conformidade; metas e bônus sem incentivo a suborno.'],
+['g73','QASB','7.3','Conscientização','Pessoas conhecem a política, os objetivos, sua contribuição e as consequências de não atender requisitos.'],
+['g74','QASB','7.4','Comunicação','Definido o que, quando, com quem e como comunicar; registros de comunicação interna e externa.'],
+['g75','QASB','7.5','Informação documentada','Documentos aprovados, revisados e na versão vigente; registros identificados, protegidos e retidos.'],
+['g81','QASB','8.1','Planejamento e controle operacional','Critérios operacionais definidos e seguidos; processos terceirizados controlados.'],
+['q82','Q','8.2','Requisitos de produtos e serviços','Análise crítica antes de aceitar pedidos/contratos; alterações comunicadas e registradas.'],
+['q83','Q','8.3','Projeto e desenvolvimento','Etapas, análises críticas, verificação, validação e controle de alterações (ou justificativa de não aplicação).'],
+['q84','Q','8.4','Controle de provedores externos','Critérios de seleção, avaliação e reavaliação de fornecedores aplicados; requisitos comunicados ao fornecedor.'],
+['q851','Q','8.5.1','Controle da produção e serviço','Instruções disponíveis no posto, monitoramento nas etapas, equipamentos adequados e pessoal competente.'],
+['q852','Q','8.5.2','Identificação e rastreabilidade','Produtos identificados ao longo do processo; rastreabilidade de lotes quando requerida.'],
+['q853','Q','8.5.3','Propriedade do cliente','Propriedade de clientes/fornecedores identificada, protegida e problemas comunicados.'],
+['q855','Q','8.5.5','Atividades pós-entrega','Garantia, assistência técnica e retorno de campo tratados conforme requisitos.'],
+['q86','Q','8.6','Liberação de produtos e serviços','Evidência de conformidade com critérios de aceitação e identificação de quem autorizou a liberação.'],
+['q87','Q','8.7','Saídas não conformes','Produtos não conformes identificados, segregados, tratados (retrabalho, concessão, descarte) e registrados.'],
+['a81r','A','8.1','Gestão de resíduos','Segregação, armazenamento, transporte e destinação adequados, com MTR/CDF e destinadores licenciados.'],
+['a81c','A','8.1','Ciclo de vida e controle operacional','Requisitos ambientais considerados em compras, projeto e terceiros; controles de efluentes e emissões.'],
+['a82','A','8.2','Emergências ambientais','Plano de emergência, kits de contenção, simulados de vazamento/incêndio e análise pós-simulado.'],
+['s812','S','8.1.2','Hierarquia de controles e EPI','Eliminação, substituição, engenharia, controles administrativos e EPI com CA válido e ficha de entrega.'],
+['s813','S','8.1.3','Gestão de mudanças (SSO)','Mudanças em processos, equipamentos e layout avaliadas quanto a perigos antes da implantação.'],
+['s814','S','8.1.4','Contratados e aquisição','Critérios de SSO para contratadas: integração, documentação, permissões de trabalho e fiscalização.'],
+['s82','S','8.2','Emergências de SSO','Brigada treinada, simulados, primeiros socorros, rotas de fuga e equipamentos de combate a incêndio inspecionados.'],
+['b82','B','8.2','Due diligence','Due diligence de transações, projetos e parceiros de negócio com risco de suborno acima de baixo.'],
+['b83','B','8.3','Controles financeiros','Segregação de funções, alçadas de aprovação, pagamentos rastreáveis e conciliados.'],
+['b84','B','8.4','Controles não financeiros','Controles antissuborno em compras, vendas, RH, comercial e relacionamento com agentes públicos.'],
+['b85','B','8.5','Controladas e parceiros de negócio','Controles antissuborno implementados por controladas e exigidos de parceiros de negócio.'],
+['b86','B','8.6','Compromissos antissuborno','Cláusulas antissuborno em contratos com parceiros, com direito de rescisão.'],
+['b87','B','8.7','Presentes, hospitalidade e doações','Política com limites, registro, aprovação prévia e transparência de brindes, viagens, patrocínios e doações.'],
+['b89','B','8.9','Canal de denúncias','Canal acessível, confidencial ou anônimo, divulgado e com garantia de não retaliação.'],
+['b810','B','8.10','Investigação e tratamento','Denúncias investigadas por pessoas competentes e independentes, com ações e registros.'],
+['g91','QASB','9.1','Monitoramento, medição e análise','Indicadores definidos, medidos na frequência prevista, analisados e usados para decisões.'],
+['q912','Q','9.1.2','Satisfação do cliente','Percepção do cliente monitorada (pesquisas, reclamações) e resultados analisados.'],
+['a911','A','9.1.1','Monitoramento ambiental','Monitoramentos de efluentes, ruído e emissões realizados com equipamentos calibrados.'],
+['a912','A','9.1.2','Avaliação do atendimento legal (ambiental)','Avaliação periódica do atendimento aos requisitos legais realizada e registrada.'],
+['s911','S','9.1.1','Monitoramento de SSO','Indicadores de acidentes, ASOs em dia e monitoramento de agentes ambientais.'],
+['g92','QASB','9.2','Auditoria interna','Programa de auditoria, critérios, escopo, imparcialidade dos auditores, relatórios e registros.'],
+['g93','QASB','9.3','Análise crítica pela direção','Realizada na frequência planejada com todas as entradas e saídas exigidas (decisões, recursos, melhorias).'],
+['b94','B','9.4','Análise pela função de compliance','Função de compliance avalia a adequação e eficácia do sistema e reporta ao órgão diretivo.'],
+['g102','QASB','10.2','NC e ação corretiva','Correção, análise de causa, ação corretiva, verificação de eficácia e registros das não conformidades.'],
+['s102','S','10.2','Incidentes e acidentes','Investigação de acidentes e quase-acidentes com participação dos trabalhadores e análise de causa raiz.'],
+['g103','QASB','10.3','Melhoria contínua','Evidências de melhoria da adequação, suficiência e eficácia do sistema.']
+].map(([id,n,c,t,v])=>({id,n:[...n].map(x=>LET[x]),c,t,v}));
+
+function seed(){
+  const mk=(id,titulo,normas,inicio,fim,status,lider,equipe,processos,escopo,ov)=>{
+    const res={};
+    if(status==='Concluída'){
+      LIB.filter(it=>it.n.some(n=>normas.includes(n))).forEach(it=>res[it.id]={s:'C',ev:''});
+      Object.entries(ov||{}).forEach(([k,v])=>res[k]=Object.assign({s:'C',ev:''},v));
+    }
+    return {id,titulo,normas,inicio,fim,status,lider,equipe,auditados:'',processos,escopo,obs:'',rot:[],res};
+  };
+  return {v:1,savedAt:0,items:LIB.map(x=>({...x})),audits:[
+    mk('a2511','Auditoria interna SGI 2025',ALL,'2025-11-10','2025-11-12','Concluída','Ana Ribeiro','Carlos Menezes, Juliana Prado','Produção, Compras e fornecedores, Qualidade e inspeção, Segurança do trabalho, Meio ambiente, Compliance e jurídico','Todos os processos do SGI na unidade fabril',{
+      q715:{s:'NC',ev:'Paquímetro PAQ-07 com calibração vencida desde 08/2025 em uso na inspeção final.',acao:'Instrumento recalibrado; alerta de vencimento criado no sistema de calibração.',enc:true},
+      a613:{s:'NC',ev:'Condicionante 5 da LO (monitoramento semestral de efluente) sem evidência do 1º semestre.',acao:'Coleta realizada e calendário de condicionantes implantado.',enc:true},
+      q84:{s:'NC',ev:'Fornecedor de tratamento térmico sem reavaliação anual prevista no PQ-08.',acao:'Reavaliação realizada em 12/2025.',enc:true},
+      s812:{s:'OBS',ev:'Fichas de entrega de EPI de 3 colaboradores da pintura sem assinatura.'},
+      b87:{s:'OBS',ev:'Registro de brindes recebidos não indica o valor estimado.'},
+      g92:{s:'OBS',ev:'Programa de auditoria não registra o critério de imparcialidade dos auditores.'}}),
+    mk('a2605','Auditoria interna SGI – 1º semestre 2026',ALL,'2026-05-18','2026-05-20','Concluída','Carlos Menezes','Ana Ribeiro','Produção, Manutenção, Compras e fornecedores, Recursos humanos, Compliance e jurídico','Processos operacionais e de apoio',{
+      q715:{s:'NC',ev:'Micrômetro MIC-03 sem etiqueta de status de calibração na linha 2.',acao:'Revisar a sistemática de identificação de status (resp.: Qualidade).',enc:false},
+      s812:{s:'NC',ev:'Colaborador terceirizado operando esmerilhadeira sem protetor facial.',acao:'Reciclagem de terceiros e inspeção semanal de EPI.',enc:false},
+      g102:{s:'NC',ev:'Ação corretiva da NC de fornecedor (11/2025) encerrada sem verificação de eficácia.',acao:'',enc:false},
+      a612:{s:'OBS',ev:'Levantamento de aspectos não considera o novo almoxarifado de químicos.'},
+      b89:{s:'OBS',ev:'Canal de denúncias não é apresentado na integração de terceiros.'},
+      a613:{s:'C',ev:'Relatórios semestrais de efluente protocolados no órgão ambiental.'},
+      q84:{s:'C',ev:'Reavaliação anual de fornecedores críticos realizada em 03/2026.'}}),
+    mk('a2608','Auditoria SSO – Manutenção',['45001'],'2026-08-24','2026-08-24','Concluída','Juliana Prado','','Manutenção','Atividades de manutenção mecânica e elétrica',{
+      s6121:{s:'OBS',ev:'Inventário de riscos não contempla trabalho em altura no telhado do galpão 3.'},
+      s812:{s:'C',ev:'Fichas de EPI completas e protetores faciais disponíveis em todas as bancadas.'}}),
+    mk('a2612','Auditoria interna SGI – 2º semestre 2026',ALL,'2026-12-07','2026-12-09','Planejada','Ana Ribeiro','Carlos Menezes, Juliana Prado','Todos os processos','Todos os processos do SGI na unidade fabril'),
+    mk('a2702','Follow-up antissuborno',['37001'],'2027-02-22','2027-02-22','Planejada','Juliana Prado','','Compliance e jurídico, Comercial e vendas, Compras e fornecedores','Verificar eficácia das ações do SGAS')
+  ]};
+}
+
+/* ---------- estado e persistência ---------- */
+const LS='sgi-auditorias-v1';
+const lsGet=()=>{try{return JSON.parse(localStorage.getItem(LS))}catch(e){return null}};
+const lsSet=o=>{try{localStorage.setItem(LS,JSON.stringify(o))}catch(e){}};
+let emb=null;try{emb=JSON.parse(document.getElementById('state').textContent)}catch(e){}
+let S,dirty=false;const loc=lsGet();
+if(loc&&loc.data&&loc.data.audits&&loc.ts>((emb&&emb.savedAt)||0)){S=loc.data;dirty=!!loc.dirty}else{S=emb&&emb.audits?emb:seed()}
+if(S.savedAt===0){const a=S.audits.find(x=>x.id==='a2612');if(a&&!(a.rot&&a.rot.length))a.rot=[
+ {d:'2026-12-07',h:'08:30',p:'Reunião de abertura',a:'Equipe',r:'Direção e gestores'},
+ {d:'2026-12-07',h:'09:30',p:'Liderança, contexto e riscos',a:'Ana Ribeiro',r:'Diretoria'},
+ {d:'2026-12-07',h:'14:00',p:'Compras e fornecedores',a:'Carlos Menezes',r:'Supervisor de compras'},
+ {d:'2026-12-08',h:'08:30',p:'Produção e inspeção final',a:'Ana Ribeiro',r:'Coord. de produção'},
+ {d:'2026-12-08',h:'08:30',p:'SSO – áreas operacionais',a:'Juliana Prado',r:'Técnico de segurança'},
+ {d:'2026-12-08',h:'14:00',p:'Meio ambiente – resíduos e licenças',a:'Carlos Menezes',r:'Analista ambiental'},
+ {d:'2026-12-09',h:'09:00',p:'Compliance antissuborno',a:'Juliana Prado',r:'Compliance officer'},
+ {d:'2026-12-09',h:'16:00',p:'Reunião de encerramento',a:'Equipe',r:'Direção e gestores'}]}
+if(!Array.isArray(S.procs)){const P=(nome,dono,area,ns)=>({id:'p'+Math.random().toString(36).slice(2,9),nome,dono,area,normas:[...ns].map(x=>LET[x]),obs:'',ativo:true});S.procs=[
+ P('Direção e planejamento estratégico','Diretor industrial','Diretoria','QASB'),P('Comercial e vendas','Gerente comercial','Comercial','QB'),
+ P('Compras e fornecedores','Supervisor de compras','Suprimentos','QASB'),P('Produção','Coordenador de produção','Operações','QAS'),
+ P('Qualidade e inspeção','Analista da qualidade','Qualidade','Q'),P('Manutenção','Supervisor de manutenção','Operações','QAS'),
+ P('Logística e almoxarifado','Líder de logística','Suprimentos','QAS'),P('Recursos humanos','Analista de RH','RH','QSB'),
+ P('Segurança do trabalho','Técnico de segurança','SSO','S'),P('Meio ambiente','Analista ambiental','Meio ambiente','A'),
+ P('Compliance e jurídico','Compliance officer','Jurídico','B'),P('Financeiro','Controller','Financeiro','QB')]}
+if(!Array.isArray(S.auditores)){const A=(nome,cargo,origem,ns,form)=>({id:'u'+Math.random().toString(36).slice(2,9),nome,cargo,origem,normas:[...ns].map(x=>LET[x]),form,email:'',ativo:true});S.auditores=[
+ A('Ana Ribeiro','Coordenadora da qualidade','Qualidade e inspeção','QA','Auditor interno SGI – 2024'),
+ A('Carlos Menezes','Engenheiro de processos','Produção','QAS','Auditor interno SGI – 2023'),
+ A('Juliana Prado','Advogada','Compliance e jurídico','SB','Auditor interno ISO 37001 – 2025')]}
+let art=null;
+try{if(window.claude&&typeof claude.use==='function'){claude.use('artifact').then(a=>{if(a){art=a;updSave();if(dirty)schedule()}}).catch(()=>{})}}catch(e){}
+
+function compose(){
+  const json=JSON.stringify(S).replace(/</g,'\\u003c');
+  const body=BODY.map(h=>h===null?`<script id="state" type="application/json" data-keep>${json}<\/script>`:h).join('\n');
+  return `<!DOCTYPE html>\n<html lang="pt-BR">\n<head>\n${HEAD.join('\n')}\n</head>\n<body>\n${body}\n</body>\n</html>`;
+}
+let dT,pT;
+function touch(){dirty=true;clearTimeout(dT);dT=setTimeout(()=>lsSet({data:S,ts:Date.now(),dirty:true}),300);schedule();updSave()}
+/* salvamento automático: local na hora; na página publicada, após alguns segundos sem edição */
+function busy(){const ae=document.activeElement;return $('#modal').classList.contains('on')||(ae&&ae.matches('input[type=text],input[type=search],textarea'))}
+function schedule(ms){clearTimeout(pT);pT=setTimeout(()=>{if(!dirty)return;if(art&&busy())return schedule(2000);save()},ms||(art?5000:500))}
+document.addEventListener('focusout',()=>{if(dirty)schedule(art?2500:300)});
+let saving=false;
+function snapUI(){try{sessionStorage.setItem('sgi-ui',JSON.stringify({tab:ui.tab,exec:ui.exec,fN:ui.fN,fS:ui.fS,q:ui.q,open:[...ui.open],cy:ui.cy,cm:ui.cm,y:scrollY}))}catch(e){}}
+async function save(){
+  if(saving)return schedule(1500);saving=true;updSave();
+  S.savedAt=Date.now();
+  try{
+    lsSet({data:S,ts:S.savedAt,dirty:false});
+    if(art){snapUI();await art.publish(compose())}
+    dirty=false;
+  }catch(e){
+    lsSet({data:S,ts:S.savedAt,dirty:true});
+    const m=String(e&&(e.code||e.message)||e);
+    if(/not_(granted|writer)/.test(m)){art=null;dirty=false;toast('Você tem acesso só de leitura: as alterações ficam salvas apenas neste navegador.')}
+    else if(!/conflict/.test(m))toast('Não foi possível salvar agora; nova tentativa em instantes.'),setTimeout(()=>schedule(),8000);
+  }
+  saving=false;updSave();
+}
+function updSave(){$('#svst').textContent=saving?'Salvando…':dirty?'Alterações pendentes — salvando em instantes':'✓ Alterações salvas automaticamente'}
+/* tema e tela cheia (preferências deste navegador) */
+const TH0=document.documentElement.getAttribute('data-theme');
+function setTheme(t,keep){if(t)document.documentElement.setAttribute('data-theme',t);else if(TH0)document.documentElement.setAttribute('data-theme',TH0);else document.documentElement.removeAttribute('data-theme');
+ document.querySelectorAll('#thm [data-th]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.th===t));if(!keep)try{localStorage.setItem('sgi-tema',t)}catch(e){}}
+let th0='';try{th0=localStorage.getItem('sgi-tema')||''}catch(e){}
+setTheme(th0,true);
+$('#thm').onclick=e=>{const b=e.target.closest('[data-th]');if(b)setTheme(b.dataset.th)};
+const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
+function updFull(){const b=$('#bFull'),on=!!fsEl();b.setAttribute('aria-pressed',on);b.title=on?'Sair da tela cheia':'Tela cheia';b.setAttribute('aria-label',b.title);b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${on?'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5':'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'}"/></svg>`}
+$('#bFull').onclick=()=>{try{const p=fsEl()?(document.exitFullscreen||document.webkitExitFullscreen).call(document):(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen).call(document.documentElement);if(p&&p.catch)p.catch(()=>toast('O navegador não permitiu a tela cheia aqui. Abra a página em uma aba própria ou use F11.'))}catch(e){toast('O navegador não permitiu a tela cheia aqui. Use F11.')}};
+document.addEventListener('fullscreenchange',updFull);document.addEventListener('webkitfullscreenchange',updFull);
+$('#mb').onclick=()=>{const s=$('.side'),o=!s.classList.contains('open');s.classList.toggle('open',o);$('#mb').setAttribute('aria-expanded',o)};
+addEventListener('beforeunload',e=>{if(dirty){lsSet({data:S,ts:Date.now(),dirty:true});if(art){e.preventDefault();e.returnValue=''}}});
+addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='s'){e.preventDefault();if(dirty)save()}if(e.key==='Escape')closeM()});
+
+/* ---------- utilidades ---------- */
+function $(s,r=document){return r.querySelector(s)}
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const fd=s=>s?s.split('-').reverse().join('/'):'—';
+const fm=s=>s?s.slice(5,7)+'/'+s.slice(0,4):'';
+const TODAY=iso(new Date());
+const uid=()=>Math.random().toString(36).slice(2,9);
+const IT=()=>Object.fromEntries(S.items.map(i=>[i.id,i]));
+const nb=(n,c)=>`<span class="nb k${n}">${n}${c?' · '+esc(c):''}</span>`;
+const per=a=>a.inicio===a.fim||!a.fim?fd(a.inicio):`${fd(a.inicio).slice(0,5)} a ${fd(a.fim)}`;
+const stCls=s=>esc((s||'').split(' ')[0]);
+const byDate=(x,y)=>x.inicio.localeCompare(y.inicio);
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),3200)}
+function appl(a){return S.items.filter(it=>(it.n.some(n=>a.normas.includes(n))&&!it.off&&(!a.reqs||a.reqs.includes(it.id)))||(a.res[it.id]&&a.res[it.id].s&&it.n.some(n=>a.normas.includes(n))))}
+function counts(a){const c={C:0,NC:0,OBS:0,NA:0,P:0};appl(a).forEach(it=>{const r=a.res[it.id];c[r&&r.s?r.s:'P']++});return c}
+function findings(){const m=IT(),out=[];S.audits.forEach(a=>Object.entries(a.res).forEach(([k,r])=>{if((r.s==='NC'||r.s==='OBS')&&m[k])out.push({a,it:m[k],r,k})}));return out.sort((x,y)=>y.a.inicio.localeCompare(x.a.inicio))}
+
+/* ---------- navegação ---------- */
+const TABS=[['painel','Painel'],['planejamento','Planejamento'],['calendario','Calendário'],['auditoria','Executar auditoria'],['historico','Histórico e NCs'],['checklist','Checklist'],['cadastros','Cadastros'],['configuracoes','Configurações']];
+const ICO={painel:'<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
+planejamento:'<path d="M9 4h6M9 4a2 2 0 0 0-2 2H5v15h14V6h-2a2 2 0 0 0-2-2M9 4a2 2 0 0 1 2-1h2a2 2 0 0 1 2 1"/><path d="M8 11h8M8 15h5"/>',
+calendario:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+auditoria:'<path d="M9 11l2 2 4-4"/><rect x="4" y="3" width="16" height="18" rx="2"/>',
+historico:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>',
+checklist:'<path d="M10 6h11M10 12h11M10 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/>',
+configuracoes:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+cadastros:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/>'};
+const now=new Date();
+const ui={tab:'painel',cy:now.getFullYear(),cm:now.getMonth(),exec:null,fN:'',fS:'',q:'',open:new Set(),hN:'',hT:'',hE:'',mN:'',lN:'',lQ:'',py:''};
+function route(){const h=location.hash.slice(1);ui.tab=TABS.some(t=>t[0]===h)?h:'painel';render()}
+addEventListener('hashchange',route);
+function go(t){if(location.hash==='#'+t)render();else location.hash=t}
+
+function render(){
+  const ln=([k,l])=>`<a href="#${k}" ${k===ui.tab?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg>${l}</a>`;
+  $('#tabs').innerHTML=TABS.filter(t=>t[0]!=='configuracoes').map(ln).join('');$('#tabs2').innerHTML=ln(TABS.find(t=>t[0]==='configuracoes'));
+  $('.side').classList.remove('open');$('#mb').setAttribute('aria-expanded','false');
+  ({painel:vPainel,planejamento:vPlan,calendario:vCal,auditoria:vExec,historico:vHist,checklist:vLib,cadastros:vCad,configuracoes:vCfg})[ui.tab]();
+}
+
+/* ---------- painel ---------- */
+function vPainel(){
+  const y=now.getFullYear(),A=S.audits;
+  const ano=A.filter(a=>a.inicio.startsWith(y)&&a.status!=='Cancelada');
+  const next=A.filter(a=>a.status!=='Concluída'&&a.status!=='Cancelada'&&(a.fim||a.inicio)>=TODAY).sort(byDate)[0];
+  const F=findings(),open=F.filter(f=>f.r.s==='NC'&&!f.r.enc);
+  const last=A.filter(a=>a.status==='Concluída').sort(byDate).pop();
+  let pct='—';if(last){const c=counts(last),t=c.C+c.NC+c.OBS;pct=t?Math.round(c.C/t*100)+'%':'—'}
+  const dias=next?Math.round((new Date(next.inicio+'T00:00')-new Date(TODAY+'T00:00'))/864e5):null;
+  const per9=ALL.map(n=>{const f=F.filter(x=>x.it.n.includes(n)&&x.a.normas.includes(n));return{n,nc:f.filter(x=>x.r.s==='NC').length,ob:f.filter(x=>x.r.s==='OBS').length}});
+  const mx=Math.max(1,...per9.map(p=>p.nc+p.ob));
+  const rec={};F.filter(f=>f.r.s==='NC').forEach(f=>{(rec[f.k]=rec[f.k]||{it:f.it,n:0,last:f.a}).n++});
+  const recL=Object.values(rec).filter(r=>r.n>1);
+  const up=A.filter(a=>a.status!=='Concluída'&&a.status!=='Cancelada').sort(byDate).slice(0,6);
+  $('#app').innerHTML=`
+  <div class="hd"><div><h2>Painel do programa de auditorias</h2><p>Visão geral de ${y}: o que vem pela frente e o que ainda está aberto.</p></div>
+  <button class="btn pri" data-new>Planejar auditoria</button></div>
+  <div class="grid kpis">
+    <div class="card kpi hot"><span>Próxima auditoria</span><b>${next?fd(next.inicio).slice(0,5):'—'}</b><span>${next?esc(next.titulo)+(dias>=0?` · em ${dias} dia${dias===1?'':'s'}`:' · em andamento'):'Nenhuma planejada'}</span></div>
+    <div class="card kpi"><span>Auditorias em ${y}</span><b>${ano.length}</b><span>${ano.filter(a=>a.status==='Concluída').length} concluídas</span></div>
+    <div class="card kpi"><span>NCs abertas</span><b style="color:${open.length?'var(--nc)':'inherit'}">${open.length}</b><span>${F.filter(f=>f.r.s==='NC').length} registradas no total</span></div>
+    <div class="card kpi"><span>Conformidade na última auditoria</span><b>${pct}</b><span>${last?esc(last.titulo):'—'}</span></div>
+  </div>
+  <div class="grid two">
+    <div class="card"><p class="lbl">Constatações acumuladas por norma</p>
+      ${per9.map(p=>`<div class="bar"><span>${nb(p.n)}</span><span class="tr"><i style="width:${p.nc/mx*100}%;background:var(--nc)"></i><i style="width:${p.ob/mx*100}%;background:var(--obs)"></i></span><em>${p.nc} NC · ${p.ob} OBS</em></div>`).join('')}
+      <div class="legend"><span><i class="dot d-NC"></i>Não conformidade</span><span><i class="dot d-OBS"></i>Observação</span></div>
+      <p class="lbl" style="margin-top:18px">Requisitos com NC recorrente</p>
+      ${recL.length?`<ul class="list">${recL.map(r=>`<li><span class="nw">${r.it.n.map(n=>nb(n)).join(' ')}</span><span><b>${esc(r.it.c)} ${esc(r.it.t)}</b><br><span class="muted">${r.n} NCs · última em ${fm(r.last.inicio)}</span></span></li>`).join('')}</ul>`:'<p class="muted">Nenhum requisito com NC repetida.</p>'}
+    </div>
+    <div class="card"><p class="lbl">Agenda</p>
+      ${up.length?`<ul class="list">${up.map(a=>`<li><time>${fd(a.inicio).slice(0,5)}</time><span style="flex:1"><b>${esc(a.titulo)}</b><br><span class="muted">${a.normas.map(n=>nb(n)).join(' ')} · ${esc(a.lider||'')}</span></span><button class="btn sm" data-exec="${esc(a.id)}">Abrir</button></li>`).join('')}</ul>`:'<p class="muted">Nada planejado.</p>'}
+      <p class="lbl" style="margin-top:18px">NCs abertas</p>
+      ${open.length?`<ul class="list">${open.slice(0,6).map(f=>`<li><time>${fm(f.a.inicio)}</time><span><b>${esc(f.it.c)} ${esc(f.it.t)}</b><br><span class="muted">${esc(f.r.ev)}</span></span></li>`).join('')}</ul><button class="lnk" data-go="historico">Ver todas e tratar →</button>`:'<p class="muted">Nenhuma NC aberta.</p>'}
+    </div>
+  </div>
+  ${S.savedAt===0?'<p class="note">Dados de exemplo carregados para demonstração. Edite ou exclua à vontade; use Backup para começar do zero.</p>':''}`;
+}
+
+/* ---------- planejamento ---------- */
+function vPlan(){
+  const yrs=[...new Set(S.audits.map(a=>a.inicio.slice(0,4)).concat(String(now.getFullYear())))].sort();
+  const L=S.audits.filter(a=>!ui.py||a.inicio.startsWith(ui.py)).sort(byDate);
+  $('#app').innerHTML=`
+  <div class="hd"><div><h2>Planejamento de auditorias internas</h2><p>Programa anual com escopo, normas, equipe e roteiro de cada auditoria.</p></div>
+  <button class="btn pri" data-new>Nova auditoria</button></div>
+  <div class="ctrl"><select id="py" aria-label="Ano"><option value="">Todos os anos</option>${yrs.map(y=>`<option ${y===ui.py?'selected':''}>${y}</option>`).join('')}</select></div>
+  <div class="card plt-w" style="padding:6px 8px">
+  ${L.length?`<table class="stack plt"><thead><tr><th>Período</th><th>Auditoria</th><th>Normas</th><th>Processos</th><th>Auditor líder</th><th>Status / progresso</th><th class="ta-r"><span class="sr">Ações</span></th></tr></thead><tbody>
+  ${L.map(a=>{const c=counts(a),t=c.C+c.NC+c.OBS+c.NA+c.P,d=t-c.P;return `<tr>
+    <td data-l="Período" class="nw">${per(a)}</td>
+    <td data-l="Auditoria"><b>${esc(a.titulo)}</b><br><span class="muted">${a.reqs?a.reqs.length+' requisitos selecionados':'Todos os requisitos'}${a.rot&&a.rot.length?' · '+a.rot.length+' itens no roteiro':''}</span></td>
+    <td data-l="Normas"><span class="chips">${a.normas.map(n=>nb(n)).join('')}</span></td>
+    <td data-l="Processos">${(()=>{const k=(a.processos||'').split(',').map(x=>x.trim()).filter(Boolean).length;return k?`<button type="button" class="qty" data-procs="${esc(a.id)}">${k} ${k===1?'processo':'processos'}</button>`:'<span class="muted">—</span>'})()}</td>
+    <td data-l="Auditor líder">${esc(a.lider)}</td>
+    <td data-l="Status" class="nw"><span class="st ${stCls(a.status)}">${esc(a.status)}</span><div class="pg"><i style="width:${t?d/t*100:0}%"></i></div>${d}/${t}${c.NC?` · <b style="color:var(--nc)">${c.NC} NC</b>`:''}</td>
+    <td data-l="" class="ta-r"><span class="ba"><button class="ic" data-edit="${esc(a.id)}" title="Editar planejamento" aria-label="Editar planejamento"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/></svg></button><button class="ic" data-exec="${esc(a.id)}" title="Abrir checklist" aria-label="Abrir checklist"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></button><button class="ic" data-pdf="${esc(a.id)}" title="Visualizar / imprimir plano (PDF)" aria-label="Visualizar plano em PDF"><svg viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 14h8M8 17.5h5"/></svg></button></span></td></tr>`}).join('')}
+  </tbody></table>`:'<div class="empty">Nenhuma auditoria neste período.</div>'}
+  </div>`;
+  $('#py').onchange=e=>{ui.py=e.target.value;vPlan()};
+}
+
+function audForm(a,preDate){
+  if(!can('plan'))return deny();
+  const n=!a;
+  a=a||{id:uid(),titulo:'',normas:[...ALL],inicio:preDate||TODAY,fim:preDate||TODAY,status:'Planejada',lider:'',equipe:'',auditados:'',processos:'',escopo:'',obs:'',rot:[],res:{}};
+  let rot=(a.rot||[]).map(r=>({...r}));
+  const PR=S.procs.filter(p=>p.ativo||(a.processos||'').includes(p.nome)),AU=S.auditores.filter(x=>x.ativo||x.nome===a.lider||(a.equipe||'').includes(x.nome));
+  const curP=(a.processos||'').split(',').map(s=>s.trim()).filter(Boolean),curE=(a.equipe||'').split(',').map(s=>s.trim()).filter(Boolean);
+  const extraP=curP.filter(n=>n!=='Todos os processos'&&!PR.some(p=>p.nome===n)).join(', '),extraE=curE.filter(n=>!AU.some(x=>x.nome===n)).join(', ');
+  const AUN=S.auditores.filter(x=>x.ativo).map(x=>x.nome);
+  const rotH=()=>rot.length?rot.map((r,i)=>`<div class="rot" data-i="${i}">
+    <label class="rf"><span>Data</span><input type="date" value="${esc(r.d)}" data-f="d"></label>
+    <label class="rf"><span>Horário</span><input type="time" value="${esc(r.h)}" data-f="h"></label>
+    <label class="rf rp"><span>Processo / área</span><input type="text" list="dlP" value="${esc(r.p)}" data-f="p" placeholder="Processo ou requisito"></label>
+    <label class="rf"><span>Auditado</span><input type="text" list="dlR" value="${esc(r.r)}" data-f="r" placeholder="Responsável"></label>
+    <label class="rf"><span>Auditor líder</span><input type="text" list="dlA" value="${esc(r.a)}" data-f="a" placeholder="Auditor líder do item"></label>
+    <div class="rf rq"><span>Equipe que acompanha o auditor líder</span><div class="acr"><input type="text" value="${esc(r.ac||'')}" data-f="ac" placeholder="Acompanhantes (separe por vírgula)" aria-label="Equipe acompanhante"><select data-add="${i}" aria-label="Adicionar auditor à equipe"><option value="">+ Adicionar</option>${AUN.map(n=>`<option>${esc(n)}</option>`).join('')}</select></div></div>
+    <button type="button" class="btn sm del rx" data-rm="${i}" aria-label="Remover linha">Remover</button></div>`).join(''):'<p class="muted" style="margin:0 0 8px">Nenhuma linha no roteiro.</p>';
+  openM(`<h2>${n?'Nova auditoria':'Editar auditoria'}</h2>
+  <form id="af" class="fg">
+    <label class="w">Título<input type="text" name="titulo" required value="${esc(a.titulo)}" placeholder="Ex.: Auditoria interna SGI – 1º semestre"></label>
+    <label>Início<input type="date" name="inicio" required value="${esc(a.inicio)}"></label>
+    <label>Fim<input type="date" name="fim" required value="${esc(a.fim)}"></label>
+    <div class="w"><span class="lbl" style="display:block;margin:0 0 6px">Normas auditadas</span><div class="cbx">${ALL.map(k=>`<label><input type="checkbox" name="normas" value="${k}" ${a.normas.includes(k)?'checked':''}>${NORMAS[k].nome} <span class="muted">${NORMAS[k].tema}</span></label>`).join('')}</div></div>
+    <div class="w rqsw"><div class="lh"><span class="lbl" style="margin:0">Requisitos a auditar <span class="hint" id="rqN"></span></span><label class="all"><input type="checkbox" id="allR">Selecionar todos</label></div>
+      <div class="ctrl" style="margin:0 0 8px"><select id="rqF" aria-label="Filtrar requisitos por norma"><option value="">Todas as normas</option>${ALL.map(k=>`<option value="${k}">${NORMAS[k].nome}</option>`).join('')}</select><input type="search" id="rqQ" placeholder="Buscar cláusula ou tema"></div>
+      <div class="rqs" id="rqBox"></div></div>
+    <div class="w"><div class="lh"><span class="lbl" style="margin:0">Processos auditados</span><label class="all"><input type="checkbox" id="allP" data-all="pr">Selecionar todos</label></div>
+      ${PR.length?`<div class="cbx">${PR.map(p=>`<label><input type="checkbox" name="pr" value="${esc(p.nome)}" ${curP.includes(p.nome)||curP.includes('Todos os processos')?'checked':''}>${esc(p.nome)}</label>`).join('')}</div>`:'<p class="muted" style="margin:0">Nenhum processo cadastrado — cadastre em Cadastros.</p>'}
+      <input type="text" name="prx" value="${esc(extraP)}" placeholder="Outros processos / áreas (texto livre)" style="margin-top:8px"></div>
+    <label class="w">Auditor líder<select name="lider"><option value="">— selecione —</option>${AU.map(x=>`<option ${x.nome===a.lider?'selected':''}>${esc(x.nome)}</option>`).join('')}${a.lider&&!AU.some(x=>x.nome===a.lider)?`<option selected>${esc(a.lider)}</option>`:''}</select></label>
+    <label class="w">Auditados / responsáveis<textarea name="auditados" id="audd" rows="2" placeholder="Preenchido automaticamente com os responsáveis dos processos marcados">${esc(a.auditados)}</textarea><span class="hint" id="auddH" hidden>Editado manualmente · <button type="button" class="lnk" id="auddR" style="padding:0">usar do cadastro</button></span></label>
+    <div class="w"><div class="lh"><span class="lbl" style="margin:0">Equipe auditora</span><label class="all"><input type="checkbox" id="allE" data-all="eq">Selecionar todos</label></div>
+      ${AU.length?`<div class="cbx">${AU.map(x=>`<label><input type="checkbox" name="eq" value="${esc(x.nome)}" ${curE.includes(x.nome)?'checked':''}>${esc(x.nome)} <span class="muted">${x.normas.join(' · ')}</span></label>`).join('')}</div>`:'<p class="muted" style="margin:0">Nenhum auditor cadastrado — cadastre em Cadastros.</p>'}
+      ${extraE?`<input type="text" name="eqx" value="${esc(extraE)}" placeholder="Outros auditores" style="margin-top:8px">`:''}</div>
+    <datalist id="dlP">${S.procs.map(p=>`<option value="${esc(p.nome)}">`).join('')}<option value="Reunião de abertura"><option value="Reunião de encerramento"></datalist>
+    <datalist id="dlA">${S.auditores.map(x=>`<option value="${esc(x.nome)}">`).join('')}<option value="Equipe"></datalist>
+    <datalist id="dlR">${S.procs.filter(p=>p.dono).map(p=>`<option value="${esc(p.dono)}">`).join('')}</datalist>
+    <label>Status<select name="status">${ASTAT.map(s=>`<option ${s===a.status?'selected':''}>${s}</option>`).join('')}</select></label>
+    <label class="w">Escopo e objetivo<textarea name="escopo">${esc(a.escopo)}</textarea></label>
+    <div class="w"><span class="lbl" style="display:block;margin:6px 0">Roteiro (plano de auditoria)</span><div id="rot">${rotH()}</div><button type="button" class="btn sm" id="addRot">+ Linha no roteiro</button></div>
+    <label class="w">Observações<textarea name="obs">${esc(a.obs)}</textarea></label>
+  </form>
+  <div class="acts">${n?'':'<button class="btn del sp" id="dA">Excluir</button>'}<button class="btn" data-close>Cancelar</button><button class="btn pri" id="sA">Salvar</button></div>`);
+  const R=$('#rot');
+  R.oninput=e=>{const row=e.target.closest('.rot');if(row&&e.target.dataset.f)rot[+row.dataset.i][e.target.dataset.f]=e.target.value};
+  R.onchange=e=>{const sel=e.target.closest('[data-add]');if(!sel||!sel.value)return;const i=+sel.dataset.add,cur=(rot[i].ac||'').split(',').map(x=>x.trim()).filter(Boolean);
+    if(sel.value===rot[i].a)toast('Esse auditor já é o líder deste item.');else if(!cur.includes(sel.value))cur.push(sel.value);
+    rot[i].ac=cur.join(', ');sel.closest('.rot').querySelector('[data-f=ac]').value=rot[i].ac;sel.value=''};
+  R.onclick=e=>{const b=e.target.closest('[data-rm]');if(b){rot.splice(+b.dataset.rm,1);R.innerHTML=rotH()}};
+  $('#addRot').onclick=()=>{const l=rot[rot.length-1];rot.push({d:l?l.d:$('#af').inicio.value,h:'',p:'',a:'',ac:'',r:''});R.innerHTML=rotH()};
+  const AD=$('#audd');
+  const autoAud=()=>{const L=[];document.querySelectorAll('#af [name=pr]:checked').forEach(c=>{const p=S.procs.find(x=>x.nome===c.value);if(p&&p.dono){const t=p.dono.trim();if(!L.includes(t))L.push(t)}});return L.join(', ')};
+  let manual=!!AD.value&&AD.value!==autoAud();
+  const fit=()=>{AD.style.height='auto';AD.style.height=(AD.scrollHeight+2)+'px'};
+  const showH=()=>{$('#auddH').hidden=!manual;fit()};
+  const syncAud=()=>{if(!manual)AD.value=autoAud();showH()};
+  AD.oninput=()=>{manual=AD.value.trim()!==''&&AD.value!==autoAud();showH()};
+  $('#auddR').onclick=()=>{manual=false;syncAud()};
+  $('#af').addEventListener('change',e=>{if(e.target.name==='pr')syncAud()});
+  syncAud();
+  const syncAll=()=>document.querySelectorAll('#af [data-all]').forEach(m=>{const cb=[...document.querySelectorAll(`#af [name=${m.dataset.all}]`)],k=cb.filter(c=>c.checked).length;m.disabled=!cb.length;m.checked=cb.length>0&&k===cb.length;m.indeterminate=k>0&&k<cb.length});
+  $('#af').addEventListener('change',e=>{const m=e.target.dataset.all;if(m){document.querySelectorAll(`#af [name=${m}]`).forEach(c=>c.checked=e.target.checked);if(m==='pr')syncAud()}syncAll()});
+  syncAll();
+  /* requisitos a auditar */
+  const appF=()=>{const ns=[...document.querySelectorAll('#af [name=normas]:checked')].map(c=>c.value);return S.items.filter(it=>!it.off&&it.n.some(n=>ns.includes(n))).sort((x,y)=>x.c.localeCompare(y.c,undefined,{numeric:true}))};
+  const sel=new Set(a.reqs?a.reqs:appF().map(i=>i.id));let lastAll=new Set(appF().map(i=>i.id));
+  const drawR=()=>{const ns=[...document.querySelectorAll('#af [name=normas]:checked')].map(c=>c.value),L=appF(),f=$('#rqF').value,q=$('#rqQ').value.toLowerCase();
+    const V=L.filter(it=>(!f||it.n.includes(f))&&(!q||(it.c+' '+it.t+' '+it.v).toLowerCase().includes(q)));
+    $('#rqBox').innerHTML=V.length?V.map(it=>`<label class="rqi"><input type="checkbox" name="rq" value="${esc(it.id)}" ${sel.has(it.id)?'checked':''}><span class="rqc">${esc(it.c)}</span><span><b>${esc(it.t)}</b> <span class="rqn">${it.n.filter(n=>ns.includes(n)).join(' · ')}</span></span></label>`).join(''):'<p class="muted" style="margin:8px">Nenhum requisito para as normas/filtro selecionados.</p>';
+    const k=L.filter(i=>sel.has(i.id)).length;$('#rqN').textContent=`· ${k} de ${L.length} selecionados`;
+    const vk=V.filter(i=>sel.has(i.id)).length,m=$('#allR');m.disabled=!V.length;m.checked=V.length>0&&vk===V.length;m.indeterminate=vk>0&&vk<V.length};
+  $('#rqBox').addEventListener('change',e=>{if(e.target.name==='rq'){e.target.checked?sel.add(e.target.value):sel.delete(e.target.value);drawR()}});
+  $('#allR').onchange=e=>{document.querySelectorAll('#rqBox [name=rq]').forEach(c=>{e.target.checked?sel.add(c.value):sel.delete(c.value)});drawR()};
+  $('#rqF').onchange=drawR;$('#rqQ').oninput=drawR;
+  $('#af').addEventListener('change',e=>{if(e.target.name!=='normas')return;const now=appF().map(i=>i.id);now.forEach(id=>{if(!lastAll.has(id))sel.add(id)});lastAll=new Set(now);drawR()});
+  drawR();
+  $('#sA').onclick=()=>{
+    const f=$('#af'),fd_=new FormData(f);
+    const t=fd_.get('titulo').trim(),ns=fd_.getAll('normas');
+    if(!t)return toast('Informe o título.');if(!ns.length)return toast('Selecione ao menos uma norma.');
+    if(fd_.get('fim')<fd_.get('inicio'))return toast('A data final é anterior à inicial.');
+    const procs=fd_.getAll('pr').concat(String(fd_.get('prx')||'').split(',').map(s=>s.trim()).filter(Boolean));
+    const eq=fd_.getAll('eq').concat(String(fd_.get('eqx')||'').split(',').map(s=>s.trim()).filter(Boolean));
+    const rr=rot.filter(r=>r.p||r.h).sort((x,y)=>(x.d+x.h).localeCompare(y.d+y.h));
+    const AL=appF().map(i=>i.id),chosen=AL.filter(id=>sel.has(id));
+    if(!chosen.length)return toast('Selecione ao menos um requisito a auditar.');
+    a.reqs=chosen.length===AL.length?null:chosen;
+    Object.assign(a,{titulo:t,normas:ns,inicio:fd_.get('inicio'),fim:fd_.get('fim'),processos:procs.join(', '),lider:fd_.get('lider')||'',equipe:eq.join(', '),auditados:fd_.get('auditados'),status:fd_.get('status'),escopo:fd_.get('escopo'),obs:fd_.get('obs'),rot:rr});
+    if(n)S.audits.push(a);
+    touch();closeM();render();
+    const conf=rr.filter(r=>{const au=S.auditores.find(x=>x.nome===r.a);return au&&au.origem&&au.origem===r.p});
+    toast(conf.length?`Atenção à imparcialidade: ${conf.map(r=>r.a+' audita '+r.p).join('; ')} (o próprio processo).`:n?'Auditoria planejada':'Auditoria atualizada');
+  };
+  if(!n)$('#dA').onclick=()=>ask(`Excluir “${a.titulo}”? Os resultados registrados nela também serão apagados.`,()=>{S.audits=S.audits.filter(x=>x!==a);if(ui.exec===a.id)ui.exec=null;touch();render()});
+}
+
+/* ---------- calendário ---------- */
+const MES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+function vCal(){
+  const y=ui.cy,m=ui.cm,first=new Date(y,m,1),start=new Date(y,m,1-first.getDay());
+  const days=[];for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);days.push(d)}
+  const wk=days[35].getMonth()!==m?35:42;
+  const A=S.audits.slice().sort(byDate);
+  const mm=`${y}-${pad(m+1)}`;
+  const inM=A.filter(a=>a.inicio.slice(0,7)<=mm&&(a.fim||a.inicio).slice(0,7)>=mm);
+  $('#app').innerHTML=`
+  <div class="hd"><div><h2>${MES[m]} de ${y}</h2><p>Clique em um horário para ver o que será auditado e a equipe; clique em um dia livre para planejar uma auditoria.</p></div>
+  <div class="chips"><button class="btn" id="cP" aria-label="Mês anterior">‹</button><button class="btn" id="cH">Hoje</button><button class="btn" id="cN" aria-label="Próximo mês">›</button></div></div>
+  <div class="cal">${['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'].map(d=>`<div class="wd">${d}</div>`).join('')}
+  ${days.slice(0,wk).map(d=>{const s=iso(d),ev=A.filter(a=>a.inicio<=s&&(a.fim||a.inicio)>=s);
+   return `<div class="dy ${d.getMonth()!==m?'out':''} ${s===TODAY?'today':''}" data-day="${s}"><span class="n">${d.getDate()}</span>${ev.map(a=>{const R=(a.rot||[]).map((r,i)=>({...r,i})).filter(r=>r.d===s).sort((x,y)=>(x.h||'').localeCompare(y.h||''));
+     return R.length?`<div class="cg ${stCls(a.status)}" title="${esc(a.titulo)}"><span class="ct">${esc(a.titulo)}</span>${R.map(r=>`<button type="button" class="ev" data-cal="${esc(a.id)}" data-ri="${r.i}"><b>${esc(r.h||'--:--')}</b> ${esc(r.p)}</button>`).join('')}</div>`
+       :`<button class="pill ${stCls(a.status)}" data-cal="${esc(a.id)}" title="${esc(a.titulo)}">${esc(a.titulo)}</button>`}).join('')}</div>`}).join('')}</div>
+  <div class="legend"><span><i class="dot" style="background:var(--q)"></i>Planejada</span><span><i class="dot" style="background:var(--acc)"></i>Em andamento</span><span><i class="dot d-C"></i>Concluída</span><span><i class="dot d-NA"></i>Cancelada</span></div>
+  <div class="card"><p class="lbl">Auditorias do mês</p>${inM.length?`<ul class="list">${inM.map(a=>`<li><time>${fd(a.inicio).slice(0,5)}</time><span style="flex:1"><b>${esc(a.titulo)}</b><br><span class="muted">${per(a)} · ${a.normas.map(n=>nb(n)).join(' ')} · ${esc(a.lider)}</span>${a.rot&&a.rot.length?`<br><span class="muted">${a.rot.map(r=>`${fd(r.d).slice(0,5)} ${esc(r.h)} ${esc(r.p)}`).join(' · ')}</span>`:''}</span><span class="st ${stCls(a.status)}">${esc(a.status)}</span></li>`).join('')}</ul>`:'<p class="muted">Nenhuma auditoria neste mês.</p>'}</div>`;
+  const mv=k=>{const d=new Date(ui.cy,ui.cm+k,1);ui.cy=d.getFullYear();ui.cm=d.getMonth();vCal()};
+  $('#cP').onclick=()=>mv(-1);$('#cN').onclick=()=>mv(1);$('#cH').onclick=()=>{ui.cy=now.getFullYear();ui.cm=now.getMonth();vCal()};
+}
+
+function calDet(a,ri,day){
+  const r=ri!=null&&a.rot?a.rot[ri]:null;
+  const p=r?S.procs.find(x=>x.nome===r.p):null;
+  const dd=(k,v)=>v?`<dt>${k}</dt><dd>${esc(v)}</dd>`:'';
+  openM(`<p class="muted" style="margin:0 0 4px">${esc(a.titulo)} · <span class="st ${stCls(a.status)}">${esc(a.status)}</span></p>
+   <h2 style="margin-bottom:14px">${r?`${esc(r.h||'')} ${esc(r.p)}`:esc(a.titulo)}</h2>
+   ${r?`<p class="lbl">O que será auditado</p><dl class="dl">${dd('Data',fd(r.d)+(r.h?' às '+r.h:''))}${dd('Processo / área',r.p)}${dd('Auditado',r.r||(p&&p.dono))}${p?dd('Normas do processo',p.normas.map(n=>NORMAS[n].nome).join(', ')):''}</dl>
+      <p class="lbl" style="margin-top:20px">Equipe auditora</p><dl class="dl">${dd('Auditor líder',r.a||'—')}${dd('Acompanham o líder',r.ac||'—')}</dl>`
+      :`<p class="lbl">O que será auditado</p><dl class="dl">${dd('Período',per(a))}${dd('Normas',a.normas.map(n=>NORMAS[n].nome).join(', '))}${dd('Processos',a.processos)}${dd('Auditados',a.auditados)}${dd('Escopo',a.escopo)}</dl>
+      <p class="muted" style="margin:16px 0 0;font-size:14px">Esta auditoria ainda não tem roteiro. Preencha o roteiro em Editar auditoria para definir horários, auditor líder e equipe de cada item.</p>`}
+   <div class="acts"><button class="btn" data-close>Fechar</button><button class="btn" data-pdf="${esc(a.id)}">Gerar PDF do plano</button><button class="btn" id="cdE">Editar auditoria</button><button class="btn pri" id="cdX">Abrir checklist</button></div>`);
+  $('#cdE').onclick=()=>audForm(a);
+  $('#cdX').onclick=()=>{closeM();ui.exec=a.id;go('auditoria')};
+}
+
+function procsList(a){
+  const L=(a.processos||'').split(',').map(x=>x.trim()).filter(Boolean);
+  openM(`<h2>Processos auditados</h2><p class="muted" style="margin:-8px 0 14px">${esc(a.titulo)} · ${L.length} ${L.length===1?'processo':'processos'}</p>
+   <table class="stack"><thead><tr><th>Processo / área</th><th>Responsável</th><th>Área</th><th>Normas</th><th>Roteiro</th></tr></thead><tbody>
+   ${L.map(n=>{const p=S.procs.find(x=>x.nome===n),R=(a.rot||[]).filter(r=>r.p===n);return `<tr><td data-l="Processo"><b>${esc(n)}</b></td><td data-l="Responsável">${esc(p?p.dono:'—')}</td><td data-l="Área">${esc(p?p.area:'—')}</td><td data-l="Normas"><span class="chips">${p?p.normas.filter(k=>a.normas.includes(k)).map(k=>nb(k)).join(''):''}</span></td><td data-l="Roteiro" class="nw">${R.length?R.map(r=>`${fd(r.d).slice(0,5)} ${esc(r.h||'')}`).join('<br>'):'<span class="muted">—</span>'}</td></tr>`}).join('')}
+   </tbody></table><div class="acts"><button class="btn pri" data-close>Fechar</button></div>`);
+}
+
+/* ---------- visualização / impressão do plano ---------- */
+function planView(a){
+  if(!can('rel'))return deny();
+  const split=v=>(v||'').split(',').map(x=>x.trim()).filter(Boolean);
+  const rot=(a.rot||[]).slice().sort((x,y)=>((x.d||'')+(x.h||'')).localeCompare((y.d||'')+(y.h||'')));
+  const PL=split(a.processos);
+  const names=[];[a.lider,...split(a.equipe),...rot.flatMap(r=>[r.a,...split(r.ac)])].forEach(n=>{if(n&&n!=='Equipe'&&!names.includes(n))names.push(n)});
+  const conf=rot.filter(r=>{const u=S.auditores.find(x=>x.nome===r.a);return u&&u.origem&&u.origem===r.p});
+  const open=findings().filter(f=>f.a!==a&&f.r.s==='NC'&&!f.r.enc&&f.it.n.some(n=>a.normas.includes(n)));
+  const its=appl(a).slice().sort((x,y)=>x.c.localeCompare(y.c,undefined,{numeric:true}));
+  const T=(head,rows,empty)=>`<table class="pt"><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.length?rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${head.length}" class="pe">${empty}</td></tr>`}</tbody></table>`;
+  const KV=rows=>`<table class="pt kv"><tbody>${rows.map(([k,v])=>`<tr><th>${k}</th><td>${esc(v||'—')}</td></tr>`).join('')}</tbody></table>`;
+  const el=document.createElement('div');el.id='pv';el.setAttribute('role','dialog');el.setAttribute('aria-label','Visualização do plano de auditoria');
+  el.innerHTML=`<div class="pvbar"><b>Plano de auditoria · visualização</b><span class="sp"></span>
+    <button class="btn sm" id="pvC" type="button">Fechar</button><button class="btn sm" id="pvD" type="button">Baixar PDF</button><button class="btn sm pri" id="pvP" type="button">Imprimir</button></div>
+   <article class="sheet">
+    <header class="ph">${S.cfg.logo?`<div class="phl"><img src="${S.cfg.logo}" alt="Logomarca"></div>`:''}<div><small>PLANO DE AUDITORIA INTERNA</small><h1>${esc(a.titulo)}</h1><p>Período: ${per(a)} · Status: ${esc(a.status)}</p></div>
+     <div class="phr">${S.cfg.empresa?`<b class="phe">${esc(S.cfg.empresa)}</b>`:''}<small>SGI · ${a.normas.map(n=>NORMAS[n].nome).join(' · ')}</small><p>Emitido em ${fd(TODAY)}</p></div></header>
+    <h2>1. Identificação da auditoria</h2>
+    ${KV([['Auditoria',a.titulo],['Período',per(a)],['Status',a.status],['Normas / critérios',a.normas.map(n=>`${NORMAS[n].nome} – ${NORMAS[n].tema}`).join('; ')+'; requisitos legais aplicáveis e documentos do sistema de gestão'],['Escopo e objetivo',a.escopo],['Auditor líder',a.lider],['Equipe auditora',a.equipe],['Auditados / responsáveis',a.auditados],['Observações',a.obs]])}
+    <h2>2. Processos e áreas auditados</h2>
+    ${T(['Processo / área','Responsável','Área / setor','Normas aplicáveis'],PL.map(n=>{const p=S.procs.find(x=>x.nome===n);return [n,p?p.dono||'—':'—',p?p.area||'—':'—',p?p.normas.filter(k=>a.normas.includes(k)).map(k=>'ISO '+k).join(', ')||'—':'—']}),'Nenhum processo informado.')}
+    <h2>3. Roteiro da auditoria</h2>
+    ${T(['Data','Horário','Processo / área','Auditado','Auditor líder','Equipe que acompanha'],rot.map(r=>[fd(r.d),r.h||'—',r.p||'—',r.r||'—',r.a||'—',r.ac||'—']),'Roteiro não preenchido.')}
+    <h2>4. Equipe de auditores</h2>
+    ${T(['Auditor','Função na auditoria','Cargo','Processo de origem','Qualificado em','Formação'],names.map(n=>{const u=S.auditores.find(x=>x.nome===n);const f=n===a.lider?'Auditor líder':rot.some(r=>r.a===n)?'Auditor (líder de item)':split(a.equipe).includes(n)?'Equipe auditora':'Acompanhante';return [n,f,u?u.cargo||'—':'—',u?u.origem||'—':'—',u?u.normas.map(k=>'ISO '+k).join(', '):'—',u?u.form||'—':'Não cadastrado']}),'Nenhum auditor informado.')}
+    ${conf.length?`<p class="pw">Atenção à imparcialidade (cláusula 9.2): ${esc(conf.map(r=>`${r.a} está escalado(a) para auditar o próprio processo (${r.p}).`).join(' '))}</p>`:''}
+    <h2>5. Pendências de auditorias anteriores (NCs abertas)</h2>
+    ${T(['Auditoria','Requisito','Não conformidade','Ação corretiva'],open.map(f=>[`${fd(f.a.inicio)} – ${f.a.titulo}`,`${f.it.n.map(n=>'ISO '+n).join('/')} ${f.it.c} – ${f.it.t}`,f.r.ev||'—',f.r.acao||'Sem ação registrada']),'Nenhuma NC aberta para as normas desta auditoria.')}
+    <h2>6. Requisitos a verificar (${its.length} itens)</h2>
+    ${T(['Normas','Cláusula','Tema','O que verificar'],its.map(it=>[it.n.filter(n=>a.normas.includes(n)).join(', '),it.c,it.t,it.v||'—']),'Nenhum requisito selecionado.')}
+    <section class="sig"><h2>7. Aprovação do plano</h2><div class="sg"><div><i></i><b>${esc(a.lider||'')}</b><span>Elaborado por – Auditor líder</span><span>Data: ____/____/______</span></div>
+     <div><i></i><b>&nbsp;</b><span>Aprovado por – Representante da direção</span><span>Data: ____/____/______</span></div></div></section>
+    <footer class="pf">© 2026 Partner Sistemas Modulares. Todos os direitos reservados. · ${esc(a.titulo)}</footer>
+   </article>`;
+  document.body.appendChild(el);document.body.classList.add('pv-on');
+  const close=()=>{el.remove();document.body.classList.remove('pv-on');removeEventListener('keydown',kd)};
+  const kd=e=>{if(e.key==='Escape')close()};addEventListener('keydown',kd);
+  $('#pvC').onclick=close;$('#pvD').onclick=e=>planPDF(a,e.currentTarget);
+  $('#pvP').onclick=()=>{try{window.print()}catch(e){toast('A impressão não é permitida aqui. Use “Baixar PDF” e imprima o arquivo.')}};
+  $('#pvP').focus();
+}
+
+/* ---------- PDF do plano de auditoria ---------- */
+const LIBS=[['https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js','https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js'],
+ ['https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js','https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js']];
+const loadJS=src=>new Promise((ok,no)=>{const t=document.createElement('script');t.src=src;t.onload=ok;t.onerror=no;document.head.appendChild(t)});
+async function getPDF(){
+  if(!(window.jspdf&&window.jspdf.jsPDF)){try{await loadJS(LIBS[0][0])}catch(e){await loadJS(LIBS[0][1])}}
+  if(!window.jspdf.jsPDF.API.autoTable){try{await loadJS(LIBS[1][0])}catch(e){await loadJS(LIBS[1][1])}}
+  return window.jspdf.jsPDF;
+}
+async function planPDF(a,btn){
+  const old=btn&&btn.textContent;if(btn){btn.disabled=true;btn.textContent='Gerando…'}
+  try{
+    const jsPDF=await getPDF();
+    const doc=new jsPDF({unit:'pt',format:'a4'}),W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight(),M=40;
+    const INK=[20,21,23],ACC=[255,79,0],MUT=[95,99,106],LN=[214,216,220];
+    const split=v=>(v||'').split(',').map(x=>x.trim()).filter(Boolean);
+    const rot=(a.rot||[]).slice().sort((x,y)=>((x.d||'')+(x.h||'')).localeCompare((y.d||'')+(y.h||'')));
+    // cabeçalho
+    const HH=S.cfg.logo?104:92;
+    doc.setFillColor(...INK);doc.rect(0,0,W,HH,'F');doc.setFillColor(...ACC);doc.rect(0,HH,W,3,'F');
+    let tx=M,lw=0;
+    if(S.cfg.logo){try{const ip=doc.getImageProperties(S.cfg.logo),bh=56,bw=Math.min(150,Math.max(40,ip.width*(bh-12)/ip.height+16));lw=bw;
+      doc.setFillColor(255,255,255);doc.roundedRect(M,(HH-bh)/2,bw,bh,5,5,'F');
+      const ih=bh-12,iw=Math.min(bw-16,ip.width*ih/ip.height),ih2=iw*ip.height/ip.width;doc.addImage(S.cfg.logo,'PNG',M+(bw-iw)/2,(HH-ih2)/2,iw,ih2);tx=M+bw+16}catch(e){}}
+    doc.setTextColor(255);doc.setFont('helvetica','bold');doc.setFontSize(9);doc.text('PLANO DE AUDITORIA INTERNA',tx,HH/2-18);
+    doc.setFontSize(15);let TL=doc.splitTextToSize(a.titulo,W-M-tx-150);if(TL.length>1){doc.setFontSize(12.5);TL=doc.splitTextToSize(a.titulo,W-M-tx-150).slice(0,2)}
+    TL.forEach((l,i)=>doc.text(l,tx,HH/2+(TL.length>1?-3:4)+i*14));
+    doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(200);
+    doc.text(`Período: ${per(a)}   ·   Status: ${a.status}`,tx,HH/2+(TL.length>1?28:22));
+    if(S.cfg.empresa){doc.setFont('helvetica','bold');doc.setTextColor(255);doc.text(doc.splitTextToSize(S.cfg.empresa,140)[0],W-M,HH/2-18,{align:'right'});doc.setFont('helvetica','normal');doc.setTextColor(200)}
+    doc.splitTextToSize('SGI · '+a.normas.map(n=>NORMAS[n].nome).join(' · '),140).slice(0,2).forEach((l,i)=>doc.text(l,W-M,HH/2-4+i*11,{align:'right'}));
+    doc.text('Emitido em '+fd(TODAY),W-M,HH/2+22,{align:'right'});
+    let y=HH+26;
+    const sec=(t)=>{if(y>H-110){doc.addPage();y=56}doc.setFont('helvetica','bold');doc.setFontSize(11.5);doc.setTextColor(...INK);doc.text(t,M,y);doc.setDrawColor(...ACC);doc.setLineWidth(1.5);doc.line(M,y+5,M+28,y+5);y+=14};
+    const tbl=(o)=>{doc.autoTable(Object.assign({startY:y,margin:{left:M,right:M,top:56,bottom:50},theme:'grid',
+      styles:{font:'helvetica',fontSize:8.6,cellPadding:4.5,textColor:INK,lineColor:LN,lineWidth:.5,valign:'top',overflow:'linebreak'},
+      headStyles:{fillColor:INK,textColor:255,fontStyle:'bold',fontSize:8.4},alternateRowStyles:{fillColor:[247,247,248]}},o));y=doc.lastAutoTable.finalY+22};
+    // 1 identificação
+    sec('1. Identificação da auditoria');
+    tbl({body:[['Auditoria',a.titulo],['Período',per(a)],['Status',a.status],
+      ['Normas / critérios',a.normas.map(n=>`${NORMAS[n].nome} – ${NORMAS[n].tema}`).join('\n')+'\nRequisitos legais aplicáveis e documentos do sistema de gestão'],
+      ['Escopo e objetivo',a.escopo||'—'],['Auditor líder',a.lider||'—'],['Equipe auditora',a.equipe||'—'],['Auditados / responsáveis',a.auditados||'—'],['Observações',a.obs||'—']],
+      columnStyles:{0:{cellWidth:130,fontStyle:'bold',fillColor:[241,242,243]}},alternateRowStyles:{}});
+    // 2 processos
+    sec('2. Processos e áreas auditados');
+    const PL=split(a.processos);
+    tbl({head:[['Processo / área','Responsável','Área / setor','Normas aplicáveis']],
+      body:PL.length?PL.map(n=>{const p=S.procs.find(x=>x.nome===n);return [n,p?p.dono||'—':'—',p?p.area||'—':'—',p?p.normas.filter(k=>a.normas.includes(k)).map(k=>'ISO '+k).join(', ')||'—':'—']}):[['Nenhum processo informado','','','']],
+      columnStyles:{0:{cellWidth:170}}});
+    // 3 roteiro
+    sec('3. Roteiro da auditoria');
+    tbl({head:[['Data','Horário','Processo / área','Auditado','Auditor líder','Equipe que acompanha']],
+      body:rot.length?rot.map(r=>[fd(r.d),r.h||'—',r.p||'—',r.r||'—',r.a||'—',r.ac||'—']):[['Roteiro não preenchido','','','','','']],
+      columnStyles:{0:{cellWidth:58},1:{cellWidth:42}}});
+    // 4 equipe
+    sec('4. Equipe de auditores');
+    const names=[];[a.lider,...split(a.equipe),...rot.flatMap(r=>[r.a,...split(r.ac)])].forEach(n=>{if(n&&n!=='Equipe'&&!names.includes(n))names.push(n)});
+    tbl({head:[['Auditor','Função na auditoria','Cargo','Processo de origem','Qualificado em','Formação']],
+      body:names.length?names.map(n=>{const u=S.auditores.find(x=>x.nome===n);const f=n===a.lider?'Auditor líder':rot.some(r=>r.a===n)?'Auditor (líder de item)':split(a.equipe).includes(n)?'Equipe auditora':'Acompanhante';
+        return [n,f,u?u.cargo||'—':'—',u?u.origem||'—':'—',u?u.normas.map(k=>'ISO '+k).join(', '):'—',u?u.form||'—':'Não cadastrado']}):[['Nenhum auditor informado','','','','','']]});
+    const conf=rot.filter(r=>{const u=S.auditores.find(x=>x.nome===r.a);return u&&u.origem&&u.origem===r.p});
+    if(conf.length){doc.setFont('helvetica','bold');doc.setFontSize(8.6);doc.setTextColor(214,47,50);
+      doc.splitTextToSize('Atenção à imparcialidade (cláusula 9.2): '+conf.map(r=>`${r.a} está escalado(a) para auditar o próprio processo (${r.p}).`).join(' '),W-2*M).forEach(l=>{doc.text(l,M,y-8);y+=11});y+=8}
+    // 5 pendências
+    const open=findings().filter(f=>f.a!==a&&f.r.s==='NC'&&!f.r.enc&&f.it.n.some(n=>a.normas.includes(n)));
+    sec('5. Pendências de auditorias anteriores (NCs abertas)');
+    tbl({head:[['Auditoria','Requisito','Não conformidade','Ação corretiva']],
+      body:open.length?open.map(f=>[`${fd(f.a.inicio)}\n${f.a.titulo}`,`${f.it.n.map(n=>'ISO '+n).join('/')} ${f.it.c}\n${f.it.t}`,f.r.ev||'—',f.r.acao||'Sem ação registrada']):[['Nenhuma NC aberta para as normas desta auditoria.','','','']],
+      columnStyles:{0:{cellWidth:95},1:{cellWidth:120}}});
+    // 6 checklist
+    const its=appl(a).slice().sort((x,y)=>x.c.localeCompare(y.c,undefined,{numeric:true}));
+    sec(`6. Requisitos a verificar (${its.length} itens)`);
+    tbl({head:[['Normas','Cláusula','Tema','O que verificar']],
+      body:its.map(it=>[it.n.filter(n=>a.normas.includes(n)).join(', '),it.c,it.t,it.v||'—']),
+      columnStyles:{0:{cellWidth:62},1:{cellWidth:46},2:{cellWidth:120}}});
+    // 7 aprovação
+    if(y>H-160){doc.addPage();y=56}
+    sec('7. Aprovação do plano');
+    y+=40;const cw=(W-2*M-30)/2;doc.setDrawColor(...MUT);doc.setLineWidth(.6);
+    [[a.lider||'Auditor líder','Elaborado por – Auditor líder'],['','Aprovado por – Representante da direção']].forEach(([n,l],i)=>{const x=M+i*(cw+30);doc.line(x,y,x+cw,y);
+      doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setTextColor(...INK);if(n)doc.text(n,x,y+13);doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(...MUT);doc.text(l,x,y+(n?25:13));doc.text('Data: ____/____/______',x,y+(n?38:26))});
+    // rodapé
+    const np=doc.getNumberOfPages();
+    for(let i=1;i<=np;i++){doc.setPage(i);doc.setDrawColor(...LN);doc.setLineWidth(.5);doc.line(M,H-34,W-M,H-34);doc.setFont('helvetica','normal');doc.setFontSize(7.8);doc.setTextColor(...MUT);
+      doc.text('© 2026 Partner Sistemas Modulares. Todos os direitos reservados.',M,H-22);doc.text(`${a.titulo}  ·  Página ${i} de ${np}`,W-M,H-22,{align:'right'})}
+    const fn=('Plano_auditoria_'+a.titulo).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w-]+/g,'_').replace(/_+/g,'_').slice(0,80)+'.pdf';
+    const blob=doc.output('blob');
+    let dl=null;try{if(window.claude&&typeof claude.use==='function')dl=await Promise.race([claude.use('downloads'),new Promise(r=>setTimeout(()=>r(null),4000))])}catch(e){}
+    if(dl){try{await dl.save({filename:fn,data:blob});toast('PDF gerado')}catch(e){toast('O download foi cancelado ou não permitido.')}}
+    else{const u=URL.createObjectURL(blob),l=document.createElement('a');l.href=u;l.download=fn;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);toast('PDF gerado: '+fn)}
+  }catch(e){toast('Não foi possível gerar o PDF. Verifique a conexão com a internet e tente novamente.')}
+  finally{if(btn){btn.disabled=false;btn.textContent=old}}
+}
+
+/* ---------- executar ---------- */
+function pickExec(){
+  if(ui.exec&&S.audits.some(a=>a.id===ui.exec))return;
+  const L=S.audits.slice().sort(byDate);
+  ui.exec=(L.find(a=>a.status==='Em andamento')||L.find(a=>a.status==='Planejada')||L[L.length-1]||{}).id||null;
+}
+function pastOf(a,id){return S.audits.filter(x=>x!==a&&x.res[id]&&x.res[id].s&&x.inicio<a.inicio).sort(byDate)}
+function card(a,it){
+  const r=a.res[it.id]||{},past=pastOf(a,it.id),pNC=past.filter(x=>x.res[it.id].s==='NC');
+  const open=ui.open.has(it.id);
+  return `<article class="it s-${r.s||'P'}" data-it="${esc(it.id)}">
+   <div><div class="cls">${it.n.filter(n=>a.normas.includes(n)).map(n=>nb(n,it.c)).join('')}</div><h3>${esc(it.t)}</h3><p>${esc(it.v)}</p></div>
+   <div class="seg" role="group" aria-label="Resultado">${['C','NC','OBS','NA'].map(v=>`<button type="button" data-v="${v}" aria-pressed="${r.s===v}" title="${STS[v]}" ${can('exec')?'':'disabled'}>${v==='NA'?'N/A':v}</button>`).join('')}</div>
+   <div class="full"><textarea data-ev placeholder="${r.s==='NC'?'Descreva a não conformidade: requisito, evidência objetiva e local.':'Evidências: documentos, registros, entrevistados, locais.'}" aria-label="Evidências" ${can('exec')?'':'readonly'}>${esc(r.ev)}</textarea></div>
+   <div class="full hist">${past.length?`<span>Histórico:</span>${past.map(x=>`<span class="hc" title="${esc(x.titulo)}"><i class="d-${x.res[it.id].s}"></i>${x.res[it.id].s==='NA'?'N/A':x.res[it.id].s} ${fm(x.inicio)}</span>`).join('')}${pNC.length?`<span class="warn">· NC anterior — verifique a eficácia da ação corretiva</span>`:''}<button type="button" class="lnk" data-tg>${open?'Ocultar':'Ver detalhes'}</button>`:'<span>Sem registros em auditorias anteriores.</span>'}
+   ${open&&past.length?`<div class="hdet" style="flex-basis:100%">${past.slice().reverse().map(x=>{const q=x.res[it.id];return `<div><b>${fd(x.inicio)}</b> · ${esc(x.titulo)} · <b style="color:var(--${q.s==='NA'?'na':q.s.toLowerCase()})">${STS[q.s]}</b>${q.ev?`<br>${esc(q.ev)}`:''}${q.acao?`<br><span class="muted">Ação: ${esc(q.acao)} ${q.s==='NC'?(q.enc?'(encerrada)':'(aberta)'):''}</span>`:''}</div>`}).join('')}</div>`:''}</div>
+  </article>`;
+}
+function headCounts(a){
+  const c=counts(a),t=c.C+c.NC+c.OBS+c.NA+c.P,w=k=>c[k]/Math.max(t,1)*100;
+  return `<div class="prog">${['C','NC','OBS','NA'].map(k=>`<i class="d-${k}" style="width:${w(k)}%"></i>`).join('')}</div>
+  <div class="cnt"><span><b>${t-c.P}</b> de ${t} verificados</span><span><i class="dot d-C"></i> ${c.C} conformes</span><span><i class="dot d-NC"></i> ${c.NC} NC</span><span><i class="dot d-OBS"></i> ${c.OBS} observações</span><span><i class="dot d-NA"></i> ${c.NA} N/A</span></div>`;
+}
+function vExec(){
+  pickExec();
+  const a=S.audits.find(x=>x.id===ui.exec);
+  if(!a){$('#app').innerHTML=`<div class="card empty"><p>Nenhuma auditoria cadastrada.</p><button class="btn pri" data-new>Planejar auditoria</button></div>`;return}
+  const L=S.audits.slice().sort((x,y)=>y.inicio.localeCompare(x.inicio));
+  if(ui.fN&&!a.normas.includes(ui.fN))ui.fN='';
+  const q=ui.q.toLowerCase();
+  const items=appl(a).filter(it=>(!ui.fN||it.n.includes(ui.fN))&&(!q||(it.c+' '+it.t+' '+it.v).toLowerCase().includes(q))&&(()=>{const s=(a.res[it.id]||{}).s;return !ui.fS||(ui.fS==='P'?!s:ui.fS==='H'?pastOf(a,it.id).some(x=>x.res[it.id].s==='NC'):s===ui.fS)})());
+  items.sort((x,y)=>x.c.localeCompare(y.c,undefined,{numeric:true}));
+  $('#app').innerHTML=`
+  <div class="ctrl"><select id="ea" aria-label="Auditoria" style="max-width:520px;flex-basis:320px">${L.map(x=>`<option value="${esc(x.id)}" ${x===a?'selected':''}>${fd(x.inicio)} · ${esc(x.titulo)} (${esc(x.status)})</option>`).join('')}</select></div>
+  <section class="ahead"><div class="row"><div><h2 style="font-size:24px">${esc(a.titulo)}</h2><p class="muted" style="margin:4px 0 0">${per(a)} · ${esc(a.lider||'sem auditor líder')} · <span class="st ${stCls(a.status)}">${esc(a.status)}</span></p></div>
+   <div class="chips"><button class="btn sm" data-edit="${esc(a.id)}">Planejamento</button><button class="btn sm" data-pdf="${esc(a.id)}">PDF do plano</button><button class="btn sm" id="rep">Relatório</button>${a.status==='Concluída'?'<button class="btn sm" id="reab">Reabrir</button>':'<button class="btn sm pri" id="conc">Concluir</button>'}</div></div>
+   <div id="hc">${headCounts(a)}</div></section>
+  <div class="ctrl">
+   <span class="chips"><button class="chip" data-fn="" aria-pressed="${!ui.fN}">Todas</button>${a.normas.map(n=>`<button class="chip" data-fn="${n}" aria-pressed="${ui.fN===n}">${NORMAS[n].nome}</button>`).join('')}</span>
+   <select id="fs" aria-label="Filtrar por resultado"><option value="">Todos os resultados</option>${[['P','Pendentes'],['NC','Não conformes'],['OBS','Observações'],['C','Conformes'],['NA','N/A'],['H','Com NC em auditoria anterior']].map(([v,l])=>`<option value="${v}" ${ui.fS===v?'selected':''}>${l}</option>`).join('')}</select>
+   <input type="search" id="fq" placeholder="Buscar cláusula ou tema" value="${esc(ui.q)}">
+  </div>
+  <div id="items">${items.length?items.map(it=>card(a,it)).join(''):'<div class="card empty">Nenhum item com esses filtros.</div>'}</div>`;
+  $('#ea').onchange=e=>{ui.exec=e.target.value;ui.open.clear();vExec()};
+  $('#fs').onchange=e=>{ui.fS=e.target.value;vExec()};
+  $('#fq').oninput=e=>{ui.q=e.target.value;clearTimeout(ui.qt);ui.qt=setTimeout(()=>{vExec();const f=$('#fq');f.focus();f.setSelectionRange(f.value.length,f.value.length)},250)};
+  $('#rep').onclick=()=>report(a);
+  const c=$('#conc');if(c)c.onclick=()=>{const k=counts(a);const doIt=()=>{a.status='Concluída';touch();vExec();toast('Auditoria concluída')};k.P?ask(`Ainda há ${k.P} itens pendentes. Concluir mesmo assim?`,doIt):doIt()};
+  const rb=$('#reab');if(rb)rb.onclick=()=>{a.status='Em andamento';touch();vExec()};
+  const box=$('#items');
+  box.onclick=e=>{
+    const art_=e.target.closest('[data-it]');if(!art_)return;const id=art_.dataset.it,it=S.items.find(i=>i.id===id);
+    const b=e.target.closest('[data-v]');
+    if(b&&!can('exec'))return deny();
+    if(b){const r=a.res[id]=a.res[id]||{s:'',ev:''};r.s=r.s===b.dataset.v?'':b.dataset.v;if(!r.s&&!r.ev)delete a.res[id];
+      if(a.status==='Planejada'){a.status='Em andamento'}
+      const ta=art_.querySelector('textarea').value;if(a.res[id])a.res[id].ev=ta;
+      art_.outerHTML=card(a,it);$('#hc').innerHTML=headCounts(a);touch();return}
+    if(e.target.closest('[data-tg]')){ui.open.has(id)?ui.open.delete(id):ui.open.add(id);art_.outerHTML=card(a,it)}
+  };
+  box.oninput=e=>{if(!e.target.matches('[data-ev]')||!can('exec'))return;const id=e.target.closest('[data-it]').dataset.it;const r=a.res[id]=a.res[id]||{s:'',ev:''};r.ev=e.target.value;touch()};
+}
+function report(a){
+  if(!can('rel'))return deny();
+  const m=IT(),c=counts(a),L=[];
+  L.push(`RELATÓRIO DE AUDITORIA INTERNA`,`${a.titulo}`,`Período: ${per(a)}   Status: ${a.status}`,`Normas: ${a.normas.map(n=>NORMAS[n].nome).join(', ')}`,`Processos/áreas: ${a.processos||'—'}`,`Auditor líder: ${a.lider||'—'}   Equipe: ${a.equipe||'—'}`,`Escopo: ${a.escopo||'—'}`,'');
+  L.push(`RESUMO: ${c.C} conformes · ${c.NC} não conformidades · ${c.OBS} observações · ${c.NA} N/A · ${c.P} pendentes`,'');
+  a.normas.forEach(n=>{const its=appl(a).filter(i=>i.n.includes(n));const k=t=>its.filter(i=>(a.res[i.id]||{}).s===t).length;L.push(`  ${NORMAS[n].nome}: ${k('C')} C · ${k('NC')} NC · ${k('OBS')} OBS`)});
+  ['NC','OBS'].forEach(t=>{const f=Object.entries(a.res).filter(([k,r])=>r.s===t&&m[k]);L.push('',t==='NC'?'NÃO CONFORMIDADES':'OBSERVAÇÕES');if(!f.length)L.push('  Nenhuma.');f.forEach(([k,r],i)=>{const it=m[k];L.push(`  ${i+1}. ${it.n.filter(n=>a.normas.includes(n)).map(n=>'ISO '+n).join('/')} – ${it.c} ${it.t}`,`     ${r.ev||'(sem evidência registrada)'}`);if(pastOf(a,k).some(x=>x.res[k].s==='NC'))L.push('     Reincidente: NC também registrada em auditoria anterior.')})});
+  if(a.rot&&a.rot.length){L.push('','ROTEIRO');a.rot.forEach(r=>L.push(`  ${fd(r.d)} ${r.h||''}  ${r.p}  — auditor líder: ${r.a||'—'}${r.ac?' · acompanham: '+r.ac:''} · auditado: ${r.r||'—'}`))}
+  const txt=L.join('\n');
+  openM(`<h2>Relatório da auditoria</h2><pre>${esc(txt)}</pre><div class="acts"><button class="btn" data-close>Fechar</button><button class="btn pri" id="cp">Copiar texto</button></div>`);
+  $('#cp').onclick=()=>copy(txt);
+}
+function copy(t){try{navigator.clipboard.writeText(t).then(()=>toast('Copiado'),()=>toast('Não foi possível copiar; selecione o texto manualmente.'))}catch(e){toast('Não foi possível copiar; selecione o texto manualmente.')}}
+
+/* ---------- histórico ---------- */
+function vHist(){
+  let F=findings().filter(f=>(!ui.hN||(f.it.n.includes(ui.hN)&&f.a.normas.includes(ui.hN)))&&(!ui.hT||f.r.s===ui.hT)&&(!ui.hE||(ui.hE==='A'?f.r.s==='NC'&&!f.r.enc:f.r.s==='NC'&&f.r.enc)));
+  const AU=S.audits.filter(a=>Object.keys(a.res).length&&(!ui.mN||a.normas.includes(ui.mN))).sort(byDate);
+  const rows=S.items.filter(it=>(!ui.mN||it.n.includes(ui.mN))&&AU.some(a=>a.res[it.id]&&a.res[it.id].s)).sort((x,y)=>x.c.localeCompare(y.c,undefined,{numeric:true}));
+  const sel=(id,v,opts)=>`<select id="${id}">${opts.map(([k,l])=>`<option value="${k}" ${v===k?'selected':''}>${l}</option>`).join('')}</select>`;
+  const nopt=[['','Todas as normas'],...ALL.map(n=>[n,NORMAS[n].nome])];
+  $('#app').innerHTML=`
+  <div class="hd"><div><h2>Histórico de constatações</h2><p>Não conformidades e observações de todas as auditorias, com tratamento das NCs.</p></div></div>
+  <div class="ctrl">${sel('hN',ui.hN,nopt)}${sel('hT',ui.hT,[['','NC e observações'],['NC','Só NCs'],['OBS','Só observações']])}${sel('hE',ui.hE,[['','Qualquer situação'],['A','NCs abertas'],['E','NCs encerradas']])}</div>
+  <div class="card" style="padding:6px 8px">${F.length?`<table class="stack"><thead><tr><th>Data</th><th>Requisito</th><th>Tipo</th><th>Evidência</th><th>Ação corretiva</th><th>Situação</th></tr></thead><tbody>
+  ${F.map(f=>`<tr data-a="${esc(f.a.id)}" data-k="${esc(f.k)}"><td data-l="Data" class="nw">${fd(f.a.inicio)}<br><span class="muted">${esc(f.a.titulo)}</span></td>
+   <td data-l="Requisito"><span class="chips">${f.it.n.filter(n=>f.a.normas.includes(n)).map(n=>nb(n,f.it.c)).join('')}</span>${esc(f.it.t)}</td>
+   <td data-l="Tipo"><span class="hc"><i class="d-${f.r.s}"></i>${f.r.s}</span></td>
+   <td data-l="Evidência">${esc(f.r.ev)}</td>
+   <td data-l="Ação corretiva"><input type="text" class="inl" ${can('nc')?'':'disabled'} data-acao value="${esc(f.r.acao)}" placeholder="${f.r.s==='NC'?'Ação, responsável e prazo':'Opcional'}" aria-label="Ação corretiva"></td>
+   <td data-l="Situação">${f.r.s==='NC'?`<select class="inl" ${can('nc')?'':'disabled'} data-enc aria-label="Situação"><option value="0" ${!f.r.enc?'selected':''}>Aberta</option><option value="1" ${f.r.enc?'selected':''}>Encerrada</option></select>`:'<span class="muted">—</span>'}</td></tr>`).join('')}
+  </tbody></table>`:'<div class="empty">Nenhuma constatação com esses filtros.</div>'}</div>
+  <div class="hd" style="margin-top:36px"><div><h2>Matriz por requisito</h2><p>Resultado de cada requisito em cada auditoria, em ordem cronológica.</p></div>${sel('mN',ui.mN,nopt)}</div>
+  <div class="card scroll" style="padding:6px">${rows.length?`<table class="mx"><thead><tr><th>Requisito</th>${AU.map(a=>`<th class="nw" title="${esc(a.titulo)}">${fm(a.inicio)}</th>`).join('')}</tr></thead><tbody>
+  ${rows.map(it=>`<tr><td><b>${esc(it.c)}</b> ${esc(it.t)}<br>${it.n.map(n=>nb(n)).join(' ')}</td>${AU.map(a=>{const r=a.res[it.id];return `<td>${r&&r.s?`<span class="cell ${r.s}" title="${esc(STS[r.s]+(r.ev?': '+r.ev:''))}">${r.s==='NA'?'N/A':r.s}</span>`:'<span class="muted">·</span>'}</td>`}).join('')}</tr>`).join('')}
+  </tbody></table>`:'<div class="empty">Ainda não há resultados registrados.</div>'}</div>`;
+  ['hN','hT','hE','mN'].forEach(k=>$('#'+k).onchange=e=>{ui[k]=e.target.value;vHist()});
+  const tb=$('#app');
+  tb.oninput=e=>{const tr=e.target.closest('tr[data-k]');if(!tr)return;const a=S.audits.find(x=>x.id===tr.dataset.a),r=a&&a.res[tr.dataset.k];if(!r)return;
+    if(e.target.matches('[data-acao]')){r.acao=e.target.value;touch()}};
+  tb.onchange=e=>{const tr=e.target.closest('tr[data-k]');if(!tr||!e.target.matches('[data-enc]'))return;const a=S.audits.find(x=>x.id===tr.dataset.a),r=a&&a.res[tr.dataset.k];if(r){r.enc=e.target.value==='1';touch();toast(r.enc?'NC encerrada':'NC reaberta')}};
+}
+
+/* ---------- checklist (biblioteca) ---------- */
+function vLib(){
+  const q=ui.lQ.toLowerCase();
+  const L=S.items.filter(it=>(!ui.lN||it.n.includes(ui.lN))&&(!q||(it.c+' '+it.t+' '+it.v).toLowerCase().includes(q))).sort((x,y)=>x.c.localeCompare(y.c,undefined,{numeric:true}));
+  $('#app').innerHTML=`
+  <div class="hd"><div><h2>Checklist de auditoria</h2><p>Itens que o auditor verifica, com a cláusula de cada norma. Itens comuns às quatro normas seguem a estrutura harmonizada ISO.</p></div><button class="btn pri" id="ni">Novo item</button></div>
+  <div class="ctrl"><span class="chips"><button class="chip" data-ln="" aria-pressed="${!ui.lN}">Todas</button>${ALL.map(n=>`<button class="chip" data-ln="${n}" aria-pressed="${ui.lN===n}">${NORMAS[n].nome}</button>`).join('')}</span><input type="search" id="lq" placeholder="Buscar" value="${esc(ui.lQ)}"></div>
+  <div class="card" style="padding:6px 8px"><table class="stack"><thead><tr><th>Cláusula</th><th>Normas</th><th>Tema</th><th>O que verificar</th><th></th></tr></thead><tbody>
+  ${L.map(it=>`<tr style="${it.off?'opacity:.5':''}"><td data-l="Cláusula" class="nw"><b>${esc(it.c)}</b></td><td data-l="Normas"><span class="chips">${it.n.map(n=>nb(n)).join('')}</span></td><td data-l="Tema"><b>${esc(it.t)}</b>${it.off?'<br><span class="muted">Desativado</span>':''}</td><td data-l="Verificar">${esc(it.v)}</td><td data-l="" class="nw"><button class="btn sm" data-ei="${esc(it.id)}">Editar</button></td></tr>`).join('')}
+  </tbody></table>${L.length?'':'<div class="empty">Nenhum item.</div>'}</div>
+  <p class="note">${S.items.length} itens no checklist. Os textos resumem o que verificar; consulte sempre o texto oficial da edição vigente de cada norma.</p>`;
+  $('#app').querySelectorAll('[data-ln]').forEach(b=>b.onclick=()=>{ui.lN=b.dataset.ln;vLib()});
+  $('#lq').oninput=e=>{ui.lQ=e.target.value;clearTimeout(ui.lt);ui.lt=setTimeout(()=>{vLib();const f=$('#lq');f.focus();f.setSelectionRange(f.value.length,f.value.length)},250)};
+  $('#ni').onclick=()=>itemForm();
+  $('#app').querySelectorAll('[data-ei]').forEach(b=>b.onclick=()=>itemForm(S.items.find(i=>i.id===b.dataset.ei)));
+}
+/* catálogo de cláusulas: [cláusula, normas, tema, contexto] — resumos próprios; consulte o texto oficial */
+const CAP={'4':'4 · Contexto da organização','5':'5 · Liderança','6':'6 · Planejamento','7':'7 · Apoio','8':'8 · Operação','9':'9 · Avaliação de desempenho','10':'10 · Melhoria'};
+const CAT=[
+['4.1','QASB','Contexto da organização','A organização determina as questões internas e externas pertinentes ao seu propósito que afetam sua capacidade de alcançar os resultados pretendidos do sistema, incluindo se a mudança climática é uma questão pertinente, e as monitora e analisa criticamente.'],
+['4.2','QASB','Necessidades e expectativas das partes interessadas','Identificar as partes interessadas pertinentes ao sistema, seus requisitos (inclusive legais) e quais desses requisitos serão tratados pelo sistema de gestão.'],
+['4.3','QASB','Escopo do sistema de gestão','Definir limites e aplicabilidade do sistema considerando contexto, partes interessadas, atividades, produtos e serviços; o escopo é mantido como informação documentada e justifica requisitos não aplicáveis.'],
+['4.4','QASB','Sistema de gestão e seus processos','Estabelecer, implementar, manter e melhorar continuamente o sistema, determinando os processos necessários, suas entradas, saídas, sequência, interação, critérios, recursos e responsabilidades.'],
+['4.5','B','Avaliação de riscos de suborno','Identificar, analisar e priorizar os riscos de suborno a que a organização está exposta, avaliar a adequação dos controles existentes e revisar a avaliação periodicamente e quando houver mudanças significativas.'],
+['5.1','QASB','Liderança e comprometimento','A alta direção demonstra liderança assumindo a prestação de contas pela eficácia do sistema, integrando seus requisitos aos processos de negócio, provendo recursos, comunicando sua importância e promovendo melhoria, cultura e comportamento adequados.'],
+['5.1.2','Q','Foco no cliente','A alta direção assegura que requisitos do cliente, legais e regulamentares sejam atendidos, que riscos que afetam a conformidade de produtos e a satisfação do cliente sejam tratados e que o foco no aumento da satisfação seja mantido.'],
+['5.1.1','B','Órgão diretivo','O órgão diretivo aprova a política antissuborno, assegura o alinhamento da estratégia com a política e exerce supervisão sobre a implementação e a eficácia do sistema de gestão antissuborno.'],
+['5.1.2','B','Alta direção','A alta direção assegura que o sistema seja estabelecido e eficaz, aloca recursos, comunica a política, promove a cultura antissuborno e assegura que ninguém sofra retaliação por relatos de boa-fé.'],
+['5.2','QASB','Política','A alta direção estabelece uma política apropriada ao propósito e contexto, que inclui compromissos de atender requisitos e de melhoria contínua, é documentada, comunicada internamente e disponível às partes interessadas.'],
+['5.3','QASB','Papéis, responsabilidades e autoridades','A alta direção atribui e comunica responsabilidades e autoridades para os papéis pertinentes, incluindo assegurar a conformidade do sistema e relatar seu desempenho.'],
+['5.3.2','B','Função de compliance antissuborno','Uma função com competência, status, autoridade e independência adequados supervisiona o projeto e a implementação do sistema antissuborno e tem acesso direto ao órgão diretivo e à alta direção.'],
+['5.3.3','B','Delegação de tomada de decisão','Quando decisões com risco de suborno maior que baixo são delegadas, há processo de decisão e controles que asseguram que não haja conflito de interesses e que o nível de autoridade seja apropriado.'],
+['5.4','S','Consulta e participação dos trabalhadores','Processos para consulta e participação dos trabalhadores, em todos os níveis, no desenvolvimento, planejamento, implementação, avaliação e melhoria do sistema de SSO, removendo obstáculos à participação.'],
+['6.1','QASB','Ações para abordar riscos e oportunidades','Ao planejar o sistema, determinar riscos e oportunidades que precisam ser abordados para assegurar os resultados pretendidos, prevenir efeitos indesejados e alcançar a melhoria; planejar ações e avaliar sua eficácia.'],
+['6.1.2','A','Aspectos ambientais','Determinar os aspectos ambientais das atividades, produtos e serviços que a organização pode controlar e influenciar, e seus impactos, numa perspectiva de ciclo de vida, identificando os significativos por critérios estabelecidos.'],
+['6.1.3','A','Requisitos legais e outros requisitos (ambiental)','Determinar e ter acesso aos requisitos legais e outros requisitos relacionados aos aspectos ambientais, determinar como se aplicam e levá-los em conta no sistema.'],
+['6.1.4','A','Planejamento de ações (ambiental)','Planejar ações para abordar aspectos significativos, requisitos legais e riscos e oportunidades, integrando-as aos processos do sistema e avaliando sua eficácia.'],
+['6.1.2.1','S','Identificação de perigos','Processo contínuo e proativo para identificar perigos considerando organização do trabalho, atividades rotineiras e não rotineiras, incidentes passados, emergências, pessoas, mudanças e fatores humanos.'],
+['6.1.2.2','S','Avaliação de riscos de SSO e outros riscos','Avaliar os riscos de SSO a partir dos perigos identificados, considerando a eficácia dos controles existentes, e outros riscos relacionados ao sistema, com metodologia definida e proativa.'],
+['6.1.2.3','S','Avaliação de oportunidades de SSO','Avaliar oportunidades para melhorar o desempenho de SSO e o sistema, como adaptar o trabalho aos trabalhadores e eliminar perigos.'],
+['6.1.3','S','Requisitos legais e outros requisitos (SSO)','Determinar e ter acesso aos requisitos legais aplicáveis a perigos e riscos de SSO, determinar como se aplicam e o que precisa ser comunicado.'],
+['6.2','QASB','Objetivos e planejamento para alcançá-los','Estabelecer objetivos mensuráveis e coerentes com a política nas funções e níveis pertinentes, definindo o que será feito, recursos, responsáveis, prazos e como os resultados serão avaliados.'],
+['6.3','Q','Planejamento de mudanças','Quando há necessidade de mudanças no sistema de gestão, elas são realizadas de forma planejada, considerando seu propósito, consequências, integridade do sistema, recursos e responsabilidades.'],
+['7.1','QASB','Recursos','Determinar e prover os recursos necessários para estabelecer, implementar, manter e melhorar continuamente o sistema de gestão.'],
+['7.1.3','Q','Infraestrutura','Determinar, prover e manter a infraestrutura necessária à operação dos processos: edificações, equipamentos, transporte e tecnologia da informação.'],
+['7.1.4','Q','Ambiente para a operação dos processos','Determinar, prover e manter o ambiente necessário, considerando fatores sociais, psicológicos e físicos, para obter a conformidade de produtos e serviços.'],
+['7.1.5','Q','Recursos de monitoramento e medição','Assegurar recursos adequados para monitoramento e medição; quando a rastreabilidade é requerida, calibrar ou verificar os instrumentos, identificar seu status e avaliar resultados anteriores se encontrados fora de especificação.'],
+['7.1.6','Q','Conhecimento organizacional','Determinar o conhecimento necessário à operação dos processos, mantê-lo e disponibilizá-lo, e considerar como obter o conhecimento adicional necessário diante de mudanças.'],
+['7.2','QASB','Competência','Determinar a competência necessária das pessoas que afetam o desempenho do sistema, assegurar que sejam competentes com base em educação, treinamento ou experiência, tomar ações para adquiri-la e avaliar sua eficácia.'],
+['7.2.2','B','Processo de contratação','Condições de emprego que exigem cumprimento da política antissuborno, due diligence em cargos expostos a risco maior que baixo e remuneração variável que não incentive o suborno.'],
+['7.3','QASB','Conscientização','As pessoas estão conscientes da política, dos objetivos pertinentes, de sua contribuição para a eficácia do sistema, das implicações de não atender aos requisitos e (37001) dos riscos de suborno e de como relatá-los.'],
+['7.4','QASB','Comunicação','Determinar as comunicações internas e externas pertinentes ao sistema: o que, quando, com quem, como e quem comunica.'],
+['7.5','QASB','Informação documentada','Manter e reter a informação documentada exigida e a considerada necessária, controlando criação, atualização, aprovação, distribuição, acesso, armazenamento, proteção, controle de alterações, retenção e disposição.'],
+['8.1','QASB','Planejamento e controle operacional','Planejar, implementar e controlar os processos necessários para atender aos requisitos, estabelecendo critérios, controlando mudanças planejadas e assegurando que processos terceirizados sejam controlados.'],
+['8.1.2','S','Eliminar perigos e reduzir riscos de SSO','Aplicar a hierarquia de controles: eliminação, substituição, controles de engenharia e reorganização do trabalho, controles administrativos e, por fim, equipamentos de proteção individual.'],
+['8.1.3','S','Gestão de mudanças (SSO)','Processo para implementar e controlar mudanças temporárias e permanentes que impactam o desempenho de SSO, analisando consequências e tomando ações para mitigar efeitos adversos.'],
+['8.1.4','S','Aquisição, contratados e terceirização','Controlar a aquisição de produtos e serviços para assegurar conformidade com o sistema de SSO, coordenando com contratados a identificação de perigos e controle de riscos e assegurando que terceirizados sejam controlados.'],
+['8.2','Q','Requisitos para produtos e serviços','Comunicação com clientes, determinação dos requisitos de produtos e serviços e análise crítica antes do compromisso de fornecer, incluindo o tratamento de alterações nos requisitos.'],
+['8.2','AS','Preparação e resposta a emergências','Estabelecer processos para preparar e responder a situações de emergência potenciais, planejando ações, testando-as periodicamente (simulados), avaliando e revisando após ocorrências ou testes.'],
+['8.2','B','Due diligence','Realizar due diligence em transações, projetos, atividades, parceiros de negócio e pessoal em categorias com risco de suborno maior que baixo, atualizando-a em intervalos definidos.'],
+['8.3','Q','Projeto e desenvolvimento','Processo de projeto e desenvolvimento com planejamento, entradas, controles (análises críticas, verificação e validação), saídas e controle de alterações.'],
+['8.3','B','Controles financeiros','Controles financeiros para gerenciar o risco de suborno, como segregação de funções, níveis de autoridade para aprovação, documentação de pagamentos e restrição a pagamentos em espécie.'],
+['8.4','Q','Controle de processos, produtos e serviços providos externamente','Determinar e aplicar critérios para avaliação, seleção, monitoramento de desempenho e reavaliação de provedores externos e comunicar a eles os requisitos aplicáveis.'],
+['8.4','B','Controles não financeiros','Controles não financeiros que gerenciam o risco de suborno em áreas como compras, operações, vendas, comercial, recursos humanos, jurídico e regulatório.'],
+['8.5.1','Q','Controle de produção e de provisão de serviço','Produção e serviço sob condições controladas: informação documentada disponível, recursos de monitoramento, atividades de monitoramento em etapas, infraestrutura e pessoas competentes, validação de processos especiais.'],
+['8.5.2','Q','Identificação e rastreabilidade','Identificar as saídas e seu status ao longo da produção e prestação do serviço e, quando a rastreabilidade for requisito, controlar a identificação única.'],
+['8.5.3','Q','Propriedade pertencente a clientes ou provedores externos','Identificar, verificar, proteger e salvaguardar a propriedade de clientes ou provedores externos e comunicar perdas ou danos.'],
+['8.5.4','Q','Preservação','Preservar as saídas durante a produção e a prestação do serviço para assegurar a conformidade: identificação, manuseio, embalagem, armazenamento, transmissão, transporte e proteção.'],
+['8.5.5','Q','Atividades pós-entrega','Atender requisitos de pós-entrega (garantia, manutenção, assistência, reciclagem), considerando requisitos legais, riscos, natureza do produto e retroalimentação do cliente.'],
+['8.5.6','Q','Controle de mudanças na produção','Analisar criticamente e controlar mudanças na produção ou prestação de serviço, retendo informação sobre resultados, quem autorizou e ações necessárias.'],
+['8.5','B','Controladas e parceiros de negócio','Assegurar que organizações controladas implementem controles antissuborno e que parceiros de negócio com risco maior que baixo tenham controles adequados.'],
+['8.6','Q','Liberação de produtos e serviços','A liberação ao cliente só ocorre após as disposições planejadas serem concluídas satisfatoriamente, com evidência de conformidade e rastreabilidade de quem autorizou.'],
+['8.6','B','Compromissos antissuborno','Obter de parceiros de negócio com risco maior que baixo compromissos de prevenção do suborno, com direito de rescisão em caso de suborno.'],
+['8.7','Q','Controle de saídas não conformes','Identificar e controlar saídas não conformes para evitar uso ou entrega não intencional, por correção, segregação, devolução, informação ao cliente ou concessão, retendo informação documentada.'],
+['8.7','B','Presentes, hospitalidade, doações e benefícios similares','Procedimentos para prevenir a oferta, o fornecimento ou a aceitação de presentes, hospitalidade, doações e benefícios que possam ser percebidos como suborno.'],
+['8.8','B','Gestão de controles antissuborno inadequados','Quando a due diligence indicar que o risco não pode ser gerenciado pelos controles existentes, encerrar, suspender ou recusar a transação ou relação.'],
+['8.9','B','Levantamento de preocupações','Canal para relatar tentativas ou suspeitas de suborno ou violações, de boa-fé, de forma confidencial ou anônima, sem retaliação, e orientação sobre o que fazer.'],
+['8.10','B','Investigação e tratamento do suborno','Avaliar e, quando apropriado, investigar suborno ou violações relatados ou detectados, com investigadores competentes e independentes, e tomar ações apropriadas.'],
+['9.1','QASB','Monitoramento, medição, análise e avaliação','Determinar o que precisa ser monitorado e medido, os métodos, quando monitorar e quando analisar e avaliar os resultados, avaliando o desempenho e a eficácia do sistema.'],
+['9.1.2','Q','Satisfação do cliente','Monitorar a percepção dos clientes sobre o grau em que suas necessidades e expectativas foram atendidas e determinar métodos para obter, monitorar e analisar essas informações.'],
+['9.1.3','Q','Análise e avaliação','Analisar e avaliar dados apropriados do monitoramento e medição para avaliar conformidade, satisfação, desempenho e eficácia do sistema, ações sobre riscos, provedores externos e necessidade de melhorias.'],
+['9.1.2','AS','Avaliação do atendimento aos requisitos legais','Avaliar periodicamente o atendimento aos requisitos legais e outros requisitos, tomar ações quando necessário e manter conhecimento do status de atendimento.'],
+['9.2','QASB','Auditoria interna','Conduzir auditorias internas em intervalos planejados, com programa que considere a importância dos processos, critérios e escopo definidos, auditores objetivos e imparciais e resultados relatados à gestão.'],
+['9.3','QASB','Análise crítica pela direção','A alta direção analisa o sistema em intervalos planejados, considerando as entradas exigidas, e gera saídas com decisões sobre melhoria, mudanças e necessidade de recursos.'],
+['9.4','B','Análise crítica pela função de compliance','A função de compliance antissuborno avalia continuamente se o sistema é adequado e eficaz e reporta ao órgão diretivo e à alta direção em intervalos planejados.'],
+['10.1','QAS','Melhoria – generalidades','Determinar e selecionar oportunidades de melhoria e implementar as ações necessárias para atender requisitos e alcançar os resultados pretendidos.'],
+['10.2','QASB','Não conformidade e ação corretiva','Reagir à não conformidade (e, na 45001, a incidentes): corrigir, tratar consequências, analisar causas, implementar ação corretiva, verificar sua eficácia e atualizar riscos e o sistema, retendo evidências.'],
+['10.3','QASB','Melhoria contínua','Melhorar continuamente a adequação, suficiência e eficácia do sistema de gestão.']
+].map(([c,n,t,x],i)=>({k:'k'+i,c,n:[...n].map(z=>LET[z]),t,x}));
+function catFind(it){if(!it.c)return null;const m=CAT.filter(e=>e.c===it.c);return m.find(e=>e.t===it.t)||m.find(e=>e.n.some(n=>it.n.includes(n)))||null}
+function itemForm(it){
+  if(!can('chk'))return deny();
+  const n=!it;it=it||{id:'u'+uid(),n:[],c:'',t:'',v:'',x:''};
+  const used=S.audits.filter(a=>a.res[it.id]).length;
+  const cur=n?null:catFind(it),other=!n&&!cur;
+  const grp={};CAT.forEach(e=>{const g=e.c.split('.')[0];(grp[g]=grp[g]||[]).push(e)});
+  const opts=Object.keys(grp).map(g=>`<optgroup label="${CAP[g]||g}">${grp[g].map(e=>`<option value="${e.k}" ${cur===e?'selected':''}>${e.c} — ${esc(e.t)} (${e.n.join(', ')})</option>`).join('')}</optgroup>`).join('');
+  openM(`<h2>${n?'Novo item do checklist':'Editar item'}</h2><form id="if" class="fg">
+   <label class="w">Cláusula<select id="cs" name="cs"><option value="">— selecione a cláusula —</option>${opts}<option value="_o" ${other?'selected':''}>Outra cláusula (digitar)</option></select></label>
+   <label id="cw" class="w" ${other?'':'hidden'}>Número da cláusula<input type="text" name="c" value="${esc(it.c)}" placeholder="Ex.: 8.4"></label>
+   <div class="w"><span class="lbl" style="display:block;margin:0 0 6px">Normas em que se aplica</span><div class="cbx">${ALL.map(k=>`<label><input type="checkbox" name="n" value="${k}" ${it.n.includes(k)?'checked':''}>${NORMAS[k].nome}</label>`).join('')}</div></div>
+   <label class="w">Tema<input type="text" name="t" value="${esc(it.t)}"></label>
+   <div class="w" id="cx" ${cur||it.x?'':'hidden'}><span class="lbl" style="display:block;margin:0 0 6px">Contexto da cláusula</span><p class="ctx">${esc(cur?cur.x:it.x)}</p></div>
+   <label class="w">O que verificar<textarea name="v" placeholder="Descreva o que o auditor deve verificar: documentos, registros, entrevistas e evidências esperadas.">${n?'':esc(it.v)}</textarea></label></form>
+   ${used?`<p class="muted" style="font-size:14px">Este item tem registros em ${used} auditoria(s). Ele pode ser desativado, mas não excluído, para preservar o histórico.</p>`:''}
+   <div class="acts">${n?'':used?`<button class="btn sp" id="offI">${it.off?'Reativar':'Desativar'}</button>`:'<button class="btn del sp" id="dI">Excluir</button>'}<button class="btn" data-close>Cancelar</button><button class="btn pri" id="sI">Salvar</button></div>`);
+  const F=$('#if');
+  $('#cs').onchange=e=>{const v=e.target.value,c=CAT.find(x=>x.k===v);$('#cw').hidden=v!=='_o';
+    if(c){F.c.value=c.c;F.t.value=c.t;F.querySelectorAll('[name=n]').forEach(b=>b.checked=c.n.includes(b.value));$('#cx').hidden=false;$('#cx .ctx').textContent=c.x}
+    else{if(v==='_o'){F.c.value='';F.t.value='';F.querySelectorAll('[name=n]').forEach(b=>b.checked=false);F.c.focus()}$('#cx').hidden=true}};
+  $('#sI').onclick=()=>{const f=new FormData(F),cs=f.get('cs'),c=CAT.find(x=>x.k===cs);if(!cs)return toast('Selecione a cláusula.');
+    const ns=f.getAll('n');if(!ns.length)return toast('Selecione ao menos uma norma.');
+    const cl=c?c.c:f.get('c').trim(),t=f.get('t').trim(),v=f.get('v').trim();
+    if(!cl||!t)return toast('Informe cláusula e tema.');if(!v)return toast('Preencha o que o auditor deve verificar.');
+    Object.assign(it,{n:ns,c:cl,t,v,x:c?c.x:(it.x||'')});if(n)S.items.push(it);touch();closeM();render();toast('Item salvo')};
+  const d=$('#dI');if(d)d.onclick=()=>{S.items=S.items.filter(x=>x!==it);touch();closeM();render()};
+  const o=$('#offI');if(o)o.onclick=()=>{it.off=!it.off;touch();closeM();render()};
+}
+
+/* ---------- cadastros ---------- */
+function vCad(){
+  const nAud=nome=>S.audits.filter(a=>a.lider===nome||(a.equipe||'').split(',').map(s=>s.trim()).includes(nome)||(a.rot||[]).some(r=>r.a===nome)).length;
+  const nProc=nome=>S.audits.filter(a=>(a.processos||'').split(',').map(s=>s.trim()).includes(nome)||(a.rot||[]).some(r=>r.p===nome)).length;
+  const P=S.procs.slice().sort((x,y)=>x.nome.localeCompare(y.nome)),A=S.auditores.slice().sort((x,y)=>x.nome.localeCompare(y.nome));
+  const ult=nome=>{const L=S.audits.filter(a=>a.status==='Concluída'&&((a.processos||'').split(',').map(s=>s.trim()).includes(nome)||(a.processos||'').includes('Todos os processos')||(a.rot||[]).some(r=>r.p===nome))).sort(byDate);return L.length?fm(L[L.length-1].inicio):'—'};
+  $('#app').innerHTML=`
+  <div class="hd"><div><h2>Cadastros</h2><p>Processos e auditores internos usados no planejamento, no roteiro e no calendário.</p></div></div>
+  <div class="grid cad">
+  <section><div class="hd" style="margin-bottom:12px"><div><h3 style="font-size:20px">Processos</h3><p>${P.filter(p=>p.ativo).length} ativos</p></div><button class="btn pri" id="nP">Novo processo</button></div>
+   <div class="card" style="padding:6px 8px">${P.length?`<table class="stack"><thead><tr><th>Processo</th><th>Responsável</th><th>Área</th><th>Normas aplicáveis</th><th>Última auditoria</th><th>Auditorias</th><th></th></tr></thead><tbody>
+   ${P.map(p=>`<tr style="${p.ativo?'':'opacity:.5'}"><td data-l="Processo"><b>${esc(p.nome)}</b>${p.ativo?'':' <span class="tag">inativo</span>'}${p.obs?`<br><span class="muted">${esc(p.obs)}</span>`:''}</td><td data-l="Responsável">${esc(p.dono)}</td><td data-l="Área">${esc(p.area)}</td><td data-l="Normas"><span class="chips">${p.normas.map(n=>nb(n)).join('')}</span></td><td data-l="Última auditoria" class="nw">${ult(p.nome)}</td><td data-l="Auditorias">${nProc(p.nome)}</td><td data-l="" class="nw"><button class="btn sm" data-ep="${esc(p.id)}">Editar</button></td></tr>`).join('')}
+   </tbody></table>`:'<div class="empty">Nenhum processo cadastrado.</div>'}</div></section>
+  <section><div class="hd" style="margin-bottom:12px"><div><h3 style="font-size:20px">Auditores internos</h3><p>${A.filter(x=>x.ativo).length} ativos</p></div><button class="btn pri" id="nU">Novo auditor</button></div>
+   <div class="card" style="padding:6px 8px">${A.length?`<table class="stack"><thead><tr><th>Auditor</th><th>Cargo</th><th>Processo de origem</th><th>Qualificado em</th><th>Formação</th><th>Auditorias</th><th></th></tr></thead><tbody>
+   ${A.map(x=>`<tr style="${x.ativo?'':'opacity:.5'}"><td data-l="Auditor"><b>${esc(x.nome)}</b>${x.ativo?'':' <span class="tag">inativo</span>'}${x.email?`<br><span class="muted">${esc(x.email)}</span>`:''}</td><td data-l="Cargo">${esc(x.cargo)}</td><td data-l="Origem">${esc(x.origem)||'—'}</td><td data-l="Qualificado"><span class="chips">${x.normas.map(n=>nb(n)).join('')}</span></td><td data-l="Formação">${esc(x.form)}</td><td data-l="Auditorias">${nAud(x.nome)}</td><td data-l="" class="nw"><button class="btn sm" data-eu="${esc(x.id)}">Editar</button></td></tr>`).join('')}
+   </tbody></table>`:'<div class="empty">Nenhum auditor cadastrado.</div>'}</div>
+   <p class="note">O processo de origem é usado para alertar quando um auditor for escalado no roteiro para auditar o próprio processo (imparcialidade, cláusula 9.2).</p></section>
+  </div>`;
+  $('#nP').onclick=()=>procForm();$('#nU').onclick=()=>audrForm();
+  document.querySelectorAll('[data-ep]').forEach(b=>b.onclick=()=>procForm(S.procs.find(p=>p.id===b.dataset.ep)));
+  document.querySelectorAll('[data-eu]').forEach(b=>b.onclick=()=>audrForm(S.auditores.find(p=>p.id===b.dataset.eu)));
+}
+const nCbx=(name,sel)=>`<div class="cbx">${ALL.map(k=>`<label><input type="checkbox" name="${name}" value="${k}" ${sel.includes(k)?'checked':''}>${NORMAS[k].nome}</label>`).join('')}</div>`;
+function procForm(p){
+  if(!can('cad'))return deny();
+  const n=!p;p=p||{id:'p'+uid(),nome:'',dono:'',area:'',normas:[],obs:'',ativo:true};
+  openM(`<h2>${n?'Novo processo':'Editar processo'}</h2><form id="pf" class="fg">
+   <label class="w">Nome do processo<input type="text" name="nome" value="${esc(p.nome)}" required></label>
+   <label>Responsável (dono do processo)<input type="text" name="dono" value="${esc(p.dono)}"></label>
+   <label>Área / setor<input type="text" name="area" value="${esc(p.area)}"></label>
+   <div class="w"><span class="lbl" style="display:block;margin:0 0 6px">Normas aplicáveis</span>${nCbx('n',p.normas)}</div>
+   <label class="w">Observações (entradas, saídas, riscos, unidades)<textarea name="obs">${esc(p.obs)}</textarea></label>
+   <label class="w" style="flex-direction:row;align-items:center;gap:10px"><input type="checkbox" name="ativo" ${p.ativo?'checked':''} style="width:20px;height:20px;accent-color:var(--acc)">Processo ativo</label></form>
+   <div class="acts">${n?'':'<button class="btn del sp" id="dP">Excluir</button>'}<button class="btn" data-close>Cancelar</button><button class="btn pri" id="sP">Salvar</button></div>`);
+  $('#sP').onclick=()=>{const f=new FormData($('#pf')),nome=f.get('nome').trim();if(!nome)return toast('Informe o nome do processo.');
+    if(S.procs.some(x=>x!==p&&x.nome.toLowerCase()===nome.toLowerCase()))return toast('Já existe um processo com esse nome.');
+    const old=p.nome;Object.assign(p,{nome,dono:f.get('dono').trim(),area:f.get('area').trim(),normas:f.getAll('n'),obs:f.get('obs').trim(),ativo:!!f.get('ativo')});
+    if(n)S.procs.push(p);else if(old&&old!==nome)renameRef('p',old,nome);
+    touch();closeM();vCad();toast('Processo salvo')};
+  const d=$('#dP');if(d)d.onclick=()=>ask(`Excluir o processo “${p.nome}”? As auditorias já planejadas mantêm o nome no texto.`,()=>{S.procs=S.procs.filter(x=>x!==p);touch();vCad()});
+}
+function audrForm(x){
+  if(!can('cad'))return deny();
+  const n=!x;x=x||{id:'u'+uid(),nome:'',cargo:'',origem:'',normas:[],form:'',email:'',ativo:true};
+  openM(`<h2>${n?'Novo auditor interno':'Editar auditor'}</h2><form id="uf" class="fg">
+   <label class="w">Nome<input type="text" name="nome" value="${esc(x.nome)}" required></label>
+   <label>Cargo / função<input type="text" name="cargo" value="${esc(x.cargo)}"></label>
+   <label>Processo de origem<select name="origem"><option value="">—</option>${S.procs.map(p=>`<option ${p.nome===x.origem?'selected':''}>${esc(p.nome)}</option>`).join('')}${x.origem&&!S.procs.some(p=>p.nome===x.origem)?`<option selected>${esc(x.origem)}</option>`:''}</select></label>
+   <div class="w"><span class="lbl" style="display:block;margin:0 0 6px">Qualificado para auditar</span>${nCbx('n',x.normas)}</div>
+   <label>Formação / certificado<input type="text" name="form" value="${esc(x.form)}" placeholder="Curso, instituição e ano"></label>
+   <label>E-mail<input type="text" name="email" value="${esc(x.email)}" inputmode="email"></label>
+   <label class="w" style="flex-direction:row;align-items:center;gap:10px"><input type="checkbox" name="ativo" ${x.ativo?'checked':''} style="width:20px;height:20px;accent-color:var(--acc)">Auditor ativo</label></form>
+   <div class="acts">${n?'':'<button class="btn del sp" id="dU">Excluir</button>'}<button class="btn" data-close>Cancelar</button><button class="btn pri" id="sU">Salvar</button></div>`);
+  $('#sU').onclick=()=>{const f=new FormData($('#uf')),nome=f.get('nome').trim();if(!nome)return toast('Informe o nome do auditor.');
+    if(S.auditores.some(y=>y!==x&&y.nome.toLowerCase()===nome.toLowerCase()))return toast('Já existe um auditor com esse nome.');
+    const old=x.nome;Object.assign(x,{nome,cargo:f.get('cargo').trim(),origem:f.get('origem'),normas:f.getAll('n'),form:f.get('form').trim(),email:f.get('email').trim(),ativo:!!f.get('ativo')});
+    if(n)S.auditores.push(x);else if(old&&old!==nome)renameRef('u',old,nome);
+    touch();closeM();vCad();toast('Auditor salvo')};
+  const d=$('#dU');if(d)d.onclick=()=>ask(`Excluir o auditor “${x.nome}”? Para manter o histórico, prefira desmarcar “Auditor ativo”.`,()=>{S.auditores=S.auditores.filter(y=>y!==x);touch();vCad()});
+}
+function renameRef(kind,old,nw){
+  const sw=s=>(s||'').split(',').map(v=>v.trim()).map(v=>v===old?nw:v).join(', ');
+  S.audits.forEach(a=>{if(kind==='p'){a.processos=sw(a.processos);(a.rot||[]).forEach(r=>{if(r.p===old)r.p=nw})}
+    else{if(a.lider===old)a.lider=nw;a.equipe=sw(a.equipe);(a.rot||[]).forEach(r=>{if(r.a===old)r.a=nw})}});
+  if(kind==='p')S.auditores.forEach(u=>{if(u.origem===old)u.origem=nw});
+}
+
+/* ---------- configurações ---------- */
+function vCfg(){
+  const n=S.audits.length,f=findings().length,adm=U&&U.nivel==='admin';
+  const ex=PERMS.map(([k,l,d])=>`<tr><td><b>${l}</b><br><span class="muted" style="font-size:13px">${d}</span></td><td><input type="checkbox" checked disabled aria-label="${l} – Administrador"></td>${['master','usuario'].map(v=>`<td><input type="checkbox" data-mx="${v}:${k}" ${S.matriz[v][k]?'checked':''} ${adm?'':'disabled'} aria-label="${l} – ${NIV[v]}"></td>`).join('')}</tr>`).join('');
+  $('#app').innerHTML=`
+  <div class="hd"><div><h2>Configurações</h2><p>Usuários, níveis de acesso, logomarca dos relatórios e dados do sistema.</p></div></div>
+  <div class="grid" style="gap:16px">
+   ${adm?`<section class="card"><div class="hd" style="margin-bottom:10px"><div><h3 style="font-size:20px">Usuários</h3><p>${S.users.filter(x=>x.ativo).length} ativos</p></div><button class="btn pri" id="nUs">Novo usuário</button></div>
+    <table class="stack"><thead><tr><th>Nome</th><th>Usuário</th><th>Nível</th><th>Situação</th><th></th></tr></thead><tbody>
+    ${S.users.map(u=>`<tr style="${u.ativo?'':'opacity:.55'}"><td data-l="Nome"><b>${esc(u.nome)}</b>${u.id===U.id?' <span class="tag">você</span>':''}</td><td data-l="Usuário">${esc(u.login)}</td><td data-l="Nível">${NIV[u.nivel]}</td><td data-l="Situação">${u.ativo?'Ativo':'Inativo'}</td><td data-l="" class="ta-r"><button class="btn sm" data-us="${esc(u.id)}">Editar</button></td></tr>`).join('')}
+    </tbody></table></section>`:''}
+   <section class="card"><h3 style="font-size:20px;margin-bottom:6px">Matriz de acesso</h3>
+    <p class="muted" style="margin:0 0 12px">${adm?'Marque o que cada nível pode fazer. O Administrador tem acesso total, incluindo usuários e esta matriz. Todos os níveis podem consultar painel, calendário, auditorias e histórico.':'Somente o Administrador altera a matriz. Seu nível: '+NIV[U.nivel]+'.'}</p>
+    <div class="scroll"><table class="mx2"><thead><tr><th>Funcionalidade</th><th>Administrador</th><th>Master</th><th>Usuário</th></tr></thead><tbody>${ex}
+    <tr><td><b>Usuários e matriz de acesso</b><br><span class="muted" style="font-size:13px">Criar usuários, redefinir senhas e alterar esta matriz</span></td><td><input type="checkbox" checked disabled></td><td><input type="checkbox" disabled></td><td><input type="checkbox" disabled></td></tr></tbody></table></div></section>
+   ${can('cfg')?`<section class="card"><h3 style="font-size:20px;margin-bottom:6px">Logomarca dos relatórios</h3>
+    <p class="muted" style="margin:0 0 12px">Aparece no plano de auditoria (visualização, impressão e PDF) e na tela de acesso. Use PNG ou JPG; a imagem é reduzida automaticamente.</p>
+    <div class="logo-row"><div class="logo-prev">${S.cfg.logo?`<img src="${S.cfg.logo}" alt="Logomarca atual">`:'<span class="muted">Sem logomarca</span>'}</div>
+     <div class="chips"><label class="btn">Escolher imagem<input type="file" id="lgF" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden></label>${S.cfg.logo?'<button class="btn del" id="lgR">Remover</button>':''}</div></div>
+    <label style="display:flex;flex-direction:column;gap:5px;margin-top:14px;font-size:14px;font-weight:500;max-width:520px">Nome da empresa nos relatórios<input type="text" id="lgN" value="${esc(S.cfg.empresa||'')}" placeholder="Ex.: Empresa Exemplo Ltda."></label></section>`:''}
+   ${can('bkp')?`<section class="card"><h3 style="font-size:20px;margin-bottom:6px">Backup</h3>
+    <p class="muted" style="margin:0 0 12px">Cópia completa: ${n} auditorias, ${f} constatações, ${S.items.length} itens de checklist, ${S.procs.length} processos, ${S.auditores.length} auditores e ${S.users.length} usuários. Copie e guarde em um arquivo .json.</p>
+    <textarea id="bj" readonly style="min-height:150px;font:13px ui-monospace,Menlo,monospace">${esc(JSON.stringify(S))}</textarea>
+    <div class="acts" style="justify-content:flex-start"><button class="btn pri" id="bC">Copiar backup</button></div></section>
+   <section class="card"><h3 style="font-size:20px;margin-bottom:6px">Restaurar backup</h3>
+    <p class="muted" style="margin:0 0 12px">Substitui todos os dados atuais pelos do backup. Escolha um arquivo .json ou cole o conteúdo.</p>
+    <input type="file" id="bf" accept=".json,application/json" style="margin-bottom:10px;max-width:100%">
+    <textarea id="bp" placeholder="Cole aqui o conteúdo do backup" style="min-height:100px;font:13px ui-monospace,Menlo,monospace"></textarea>
+    <div class="acts" style="justify-content:flex-start"><button class="btn" id="bI">Restaurar do texto colado</button></div></section>
+   <section class="card"><h3 style="font-size:20px;margin-bottom:6px">Começar do zero</h3>
+    <p class="muted" style="margin:0 0 12px">Apaga todas as auditorias e resultados e volta o checklist ao padrão. Processos, auditores e usuários são mantidos. Faça um backup antes.</p>
+    <button class="btn del" id="bZ">Apagar auditorias</button></section>`:''}
+   <section class="card"><h3 style="font-size:20px;margin-bottom:6px">Sobre</h3>
+    <p class="muted" style="margin:0">As alterações são salvas automaticamente${art?' alguns segundos após você parar de editar':' neste navegador'}. Tema e tela cheia são preferências deste navegador.</p>
+    <p style="margin:12px 0 0">© 2026 Partner Sistemas Modulares. Todos os direitos reservados.</p></section>
+  </div>`;
+  const nu=$('#nUs');if(nu)nu.onclick=()=>userForm();
+  document.querySelectorAll('[data-us]').forEach(b=>b.onclick=()=>userForm(S.users.find(x=>x.id===b.dataset.us)));
+  document.querySelectorAll('[data-mx]').forEach(c=>c.onchange=()=>{if(!adm)return deny();const [v,k]=c.dataset.mx.split(':');S.matriz[v][k]=c.checked?1:0;touch();toast('Matriz de acesso atualizada')});
+  const lf=$('#lgF');if(lf)lf.onchange=e=>{const file=e.target.files[0];if(!file)return;const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{const sc=Math.min(1,480/im.width,200/im.height),cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(im.width*sc));cv.height=Math.max(1,Math.round(im.height*sc));
+      const cx=cv.getContext('2d');cx.drawImage(im,0,0,cv.width,cv.height);S.cfg.logo=cv.toDataURL('image/png');touch();vCfg();toast('Logomarca salva')};im.onerror=()=>toast('Não foi possível ler a imagem.');im.src=rd.result};rd.readAsDataURL(file)};
+  const lr=$('#lgR');if(lr)lr.onclick=()=>{delete S.cfg.logo;touch();vCfg();toast('Logomarca removida')};
+  const ln=$('#lgN');if(ln)ln.oninput=()=>{S.cfg.empresa=ln.value;touch()};
+  if(!can('bkp'))return;
+  $('#bC').onclick=()=>copy(JSON.stringify(S));
+  const imp=t=>{try{const d=JSON.parse(t);if(!d||!Array.isArray(d.audits)||!Array.isArray(d.items))throw 0;
+    ask(`Restaurar este backup (${d.audits.length} auditorias)? Os dados atuais serão substituídos.`,()=>{if(!Array.isArray(d.procs))d.procs=S.procs;if(!Array.isArray(d.auditores))d.auditores=S.auditores;if(!Array.isArray(d.users)||!d.users.length)d.users=S.users;if(!d.matriz)d.matriz=S.matriz;if(!d.cfg)d.cfg=S.cfg;S=d;if(!S.users.some(x=>U&&x.id===U.id)){setSess(null);applyPerms();showLogin()}ui.exec=null;touch();render();toast('Backup restaurado')})}catch(e){toast('Conteúdo de backup inválido.')}};
+  $('#bI').onclick=()=>imp($('#bp').value);
+  $('#bf').onchange=e=>{const f=e.target.files[0];if(f)f.text().then(imp)};
+  $('#bZ').onclick=()=>ask('Apagar todas as auditorias e resultados? Processos e auditores cadastrados são mantidos.',()=>{S={v:1,savedAt:1,items:LIB.map(x=>({...x})),audits:[],procs:S.procs,auditores:S.auditores,users:S.users,matriz:S.matriz,cfg:S.cfg};ui.exec=null;touch();render();toast('Auditorias apagadas')});
+}
+
+/* ---------- acesso: usuários, senha e matriz ---------- */
+function sha256(str){const u=unescape(encodeURIComponent(str)),K=[],H=[];let n=2,c=0;const isP=x=>{for(let f=2;f*f<=x;f++)if(x%f===0)return false;return true};
+  while(c<64){if(isP(n)){if(c<8)H[c]=(Math.pow(n,.5)*4294967296)|0;K[c++]=(Math.pow(n,1/3)*4294967296)|0}n++}
+  const w=[],L=u.length*8;let m=u+'\x80';while(m.length%64-56)m+='\x00';
+  for(let i=0;i<m.length;i++)w[i>>2]|=m.charCodeAt(i)<<((3-i)%4)*8;w[w.length]=(L/4294967296)|0;w[w.length]=L;
+  const r=(v,a)=>(v>>>a)|(v<<(32-a));let h=H.slice();
+  for(let j=0;j<w.length;){const W=w.slice(j,j+=16),o=h.slice();h=h.slice(0,8);
+    for(let i=0;i<64;i++){const w15=W[i-15],w2=W[i-2],a=h[0],e=h[4];
+      const t1=h[7]+(r(e,6)^r(e,11)^r(e,25))+((e&h[5])^(~e&h[6]))+K[i]+(W[i]=i<16?W[i]:(W[i-16]+(r(w15,7)^r(w15,18)^(w15>>>3))+W[i-7]+(r(w2,17)^r(w2,19)^(w2>>>10)))|0);
+      const t2=(r(a,2)^r(a,13)^r(a,22))+((a&h[1])^(a&h[2])^(h[1]&h[2]));h=[(t1+t2)|0].concat(h);h[4]=(h[4]+t1)|0}
+    for(let i=0;i<8;i++)h[i]=(h[i]+o[i])|0}
+  return h.map(v=>('00000000'+(v>>>0).toString(16)).slice(-8)).join('')}
+const NIV={admin:'Administrador',master:'Master',usuario:'Usuário'};
+const PERMS=[['plan','Planejar auditorias','Criar, editar e excluir auditorias, roteiro e requisitos'],['exec','Executar auditorias','Registrar resultados (C, NC, OBS, N/A), evidências, concluir e reabrir'],
+ ['nc','Tratar não conformidades','Registrar ação corretiva e encerrar ou reabrir NCs'],['chk','Editar checklist','Criar, editar e desativar itens do checklist'],
+ ['cad','Cadastros','Criar e editar processos e auditores'],['rel','Relatórios e PDF','Visualizar, imprimir e baixar planos e relatórios'],
+ ['cfg','Logomarca dos relatórios','Enviar ou remover a logomarca'],['bkp','Backup e dados','Copiar, restaurar backup e apagar auditorias']];
+if(!Array.isArray(S.users))S.users=[];
+if(!S.matriz)S.matriz={master:{plan:1,exec:1,nc:1,chk:1,cad:1,rel:1,cfg:1,bkp:1},usuario:{plan:0,exec:1,nc:0,chk:0,cad:0,rel:1,cfg:0,bkp:0}};
+if(!S.cfg)S.cfg={};
+let U=null;
+function can(p){if(!U)return false;if(U.nivel==='admin')return true;return !!(S.matriz[U.nivel]||{})[p]}
+function deny(){toast('Seu nível de acesso não permite esta ação.');return false}
+function applyPerms(){PERMS.forEach(([k])=>document.body.classList.toggle('no-'+k,!can(k)));document.body.classList.toggle('no-admin',!(U&&U.nivel==='admin'));
+  $('#uName').textContent=U?`${U.nome} · ${NIV[U.nivel]}`:''}
+function hashPw(salt,pw){return sha256(salt+':'+pw)}
+function setSess(u){U=u;try{u?sessionStorage.setItem('sgi-user',u.id):sessionStorage.removeItem('sgi-user')}catch(e){}}
+function showLogin(){
+  const first=!S.users.length,c=$('#lkc');$('#lock').hidden=false;document.body.classList.add('locked');
+  c.innerHTML=`<div class="brand" style="padding:0 0 22px"><i></i><div>Auditorias internas<small>SGI · ISO 9001 · 14001 · 45001 · 37001</small></div></div>
+   ${S.cfg.logo?`<img src="${S.cfg.logo}" alt="Logomarca" class="lklogo">`:''}
+   <h2>${first?'Criar administrador':'Entrar no sistema'}</h2><p>${first?'Primeiro acesso: cadastre o usuário administrador. Ele poderá criar os demais usuários e definir a matriz de acesso.':'Informe seu usuário e senha.'}</p>
+   <form id="lf" class="lform" autocomplete="on">
+    ${first?'<label>Nome completo<input type="text" name="nome" required autocomplete="name"></label>':''}
+    <label>Usuário<input type="text" name="login" required autocomplete="username" autocapitalize="none"></label>
+    <label>Senha<input type="password" name="senha" required autocomplete="${first?'new-password':'current-password'}"></label>
+    ${first?'<label>Confirmar senha<input type="password" name="conf" required autocomplete="new-password"></label>':''}
+    <p class="lerr" id="lerr" role="alert"></p>
+    <button class="btn pri" type="submit">${first?'Criar e entrar':'Entrar'}</button></form>
+   <p class="copy">© 2026 Partner Sistemas Modulares. Todos os direitos reservados.</p>`;
+  const f=$('#lf');f.querySelector('input').focus();
+  f.onsubmit=e=>{e.preventDefault();const d=new FormData(f),lg=String(d.get('login')).trim().toLowerCase(),pw=String(d.get('senha')),er=$('#lerr');
+    if(first){const nome=String(d.get('nome')).trim();if(!nome||!lg)return er.textContent='Preencha nome e usuário.';if(pw.length<6)return er.textContent='A senha deve ter ao menos 6 caracteres.';if(pw!==d.get('conf'))return er.textContent='As senhas não conferem.';
+      const salt=uid()+uid(),u={id:'us'+uid(),nome,login:lg,nivel:'admin',salt,hash:hashPw(salt,pw),ativo:true};S.users.push(u);touch();enter(u);return}
+    const u=S.users.find(x=>x.login===lg);
+    if(!u||u.hash!==hashPw(u.salt,pw)){er.textContent='Usuário ou senha incorretos.';f.senha.value='';f.senha.focus();return}
+    if(!u.ativo){er.textContent='Usuário inativo. Procure o administrador.';return}
+    enter(u)};
+}
+function enter(u){setSess(u);$('#lock').hidden=true;document.body.classList.remove('locked');applyPerms();render();toast('Bem-vindo, '+u.nome.split(' ')[0])}
+$('#bSair').onclick=()=>ask('Sair do sistema? As alterações pendentes serão salvas.',async()=>{if(dirty)await save();setSess(null);applyPerms();showLogin()});
+$('#bUser').onclick=()=>{if(!U)return;openM(`<h2>Minha conta</h2><dl class="dl"><dt>Nome</dt><dd>${esc(U.nome)}</dd><dt>Usuário</dt><dd>${esc(U.login)}</dd><dt>Nível de acesso</dt><dd>${NIV[U.nivel]}</dd></dl>
+  <h3 style="margin:20px 0 10px">Alterar senha</h3><form id="pwf" class="fg"><label class="w">Senha atual<input type="password" name="a" autocomplete="current-password"></label><label>Nova senha<input type="password" name="n" autocomplete="new-password"></label><label>Confirmar nova senha<input type="password" name="c" autocomplete="new-password"></label></form>
+  <div class="acts"><button class="btn" data-close>Fechar</button><button class="btn pri" id="pwS">Alterar senha</button></div>`);
+  $('#pwS').onclick=()=>{const d=new FormData($('#pwf'));if(U.hash!==hashPw(U.salt,String(d.get('a'))))return toast('Senha atual incorreta.');const nw=String(d.get('n'));if(nw.length<6)return toast('A nova senha deve ter ao menos 6 caracteres.');if(nw!==d.get('c'))return toast('As senhas não conferem.');
+    U.salt=uid()+uid();U.hash=hashPw(U.salt,nw);touch();closeM();toast('Senha alterada')}};
+
+function userForm(u){
+  if(!(U&&U.nivel==='admin'))return deny();
+  const n=!u;u=u||{id:'us'+uid(),nome:'',login:'',nivel:'usuario',ativo:true};
+  openM(`<h2>${n?'Novo usuário':'Editar usuário'}</h2><form id="uf2" class="fg">
+   <label class="w">Nome completo<input type="text" name="nome" value="${esc(u.nome)}"></label>
+   <label>Usuário (login)<input type="text" name="login" value="${esc(u.login)}" autocapitalize="none" autocomplete="off"></label>
+   <label>Nível de acesso<select name="nivel">${Object.entries(NIV).map(([k,l])=>`<option value="${k}" ${u.nivel===k?'selected':''}>${l}</option>`).join('')}</select></label>
+   <label>${n?'Senha':'Nova senha'}<input type="password" name="senha" autocomplete="new-password" placeholder="${n?'Mínimo 6 caracteres':'Deixe em branco para manter'}"></label>
+   <label>Confirmar senha<input type="password" name="conf" autocomplete="new-password"></label>
+   <label class="w" style="flex-direction:row;align-items:center;gap:10px"><input type="checkbox" name="ativo" ${u.ativo?'checked':''} style="width:20px;height:20px;accent-color:var(--acc)">Usuário ativo</label></form>
+   <div class="acts">${n||u.id===U.id?'':'<button class="btn del sp" id="dUs">Excluir</button>'}<button class="btn" data-close>Cancelar</button><button class="btn pri" id="sUs">Salvar</button></div>`);
+  $('#sUs').onclick=()=>{const d=new FormData($('#uf2')),nome=String(d.get('nome')).trim(),lg=String(d.get('login')).trim().toLowerCase(),pw=String(d.get('senha')),nv=d.get('nivel'),at=!!d.get('ativo');
+    if(!nome||!lg)return toast('Preencha nome e usuário.');if(S.users.some(x=>x!==u&&x.login===lg))return toast('Já existe um usuário com esse login.');
+    if(n&&pw.length<6)return toast('A senha deve ter ao menos 6 caracteres.');if(pw&&pw.length<6)return toast('A senha deve ter ao menos 6 caracteres.');if(pw!==d.get('conf'))return toast('As senhas não conferem.');
+    const admins=S.users.filter(x=>x!==u&&x.nivel==='admin'&&x.ativo).length;if((nv!=='admin'||!at)&&u.nivel==='admin'&&!admins)return toast('É preciso manter ao menos um administrador ativo.');
+    Object.assign(u,{nome,login:lg,nivel:nv,ativo:at});if(pw){u.salt=uid()+uid();u.hash=hashPw(u.salt,pw)}if(n)S.users.push(u);
+    touch();closeM();if(u.id===U.id){U=u;applyPerms()}render();toast('Usuário salvo')};
+  const d=$('#dUs');if(d)d.onclick=()=>{if(u.nivel==='admin'&&!S.users.some(x=>x!==u&&x.nivel==='admin'&&x.ativo))return toast('É preciso manter ao menos um administrador ativo.');ask(`Excluir o usuário “${u.nome}”?`,()=>{S.users=S.users.filter(x=>x!==u);touch();render()})};
+}
+
+/* ---------- modal ---------- */
+function openM(h){const m=$('#modal');m.innerHTML=`<div class="dlg">${h}</div>`;m.classList.add('on');const f=m.querySelector('input,select,textarea,button');if(f)f.focus()}
+function closeM(){const m=$('#modal');m.classList.remove('on');m.innerHTML=''}
+function ask(msg,ok){openM(`<h2>Confirmar</h2><p>${esc(msg)}</p><div class="acts"><button class="btn" data-close>Cancelar</button><button class="btn pri" id="okA">Confirmar</button></div>`);$('#okA').onclick=()=>{closeM();ok()}}
+let mDown=null;$('#modal').addEventListener('pointerdown',e=>{mDown=e.target});
+$('#modal').addEventListener('click',e=>{const bg=e.target.id==='modal'&&mDown&&mDown.id==='modal'&&!(getSelection&&String(getSelection()).length);mDown=null;if(bg||e.target.closest('[data-close]'))closeM()});
+
+/* ---------- ações globais ---------- */
+document.addEventListener('click',e=>{
+  const pf=e.target.closest('[data-pdf]');if(pf){const a=S.audits.find(x=>x.id===pf.dataset.pdf);if(a){closeM();planView(a)}return}
+  if(e.target.closest('#modal'))return;
+  const t=e.target;
+  const ed=t.closest('[data-edit]');if(ed){e.stopPropagation();const a=S.audits.find(x=>x.id===ed.dataset.edit);if(a)audForm(a);return}
+  const pq=t.closest('[data-procs]');if(pq){const a=S.audits.find(x=>x.id===pq.dataset.procs);if(a)procsList(a);return}
+  const ex=t.closest('[data-exec]');if(ex){ui.exec=ex.dataset.exec;go('auditoria');return}
+  if(t.closest('[data-new]')){audForm();return}
+  const g=t.closest('[data-go]');if(g){go(g.dataset.go);return}
+  const fn=t.closest('[data-fn]');if(fn){ui.fN=fn.dataset.fn;vExec();return}
+  const cl=t.closest('[data-cal]');if(cl){const a=S.audits.find(x=>x.id===cl.dataset.cal);if(a)calDet(a,cl.dataset.ri===undefined?null:+cl.dataset.ri,cl.closest('[data-day]')?.dataset.day);return}
+  const dy=t.closest('[data-day]');if(dy){audForm(null,dy.dataset.day);return}
+});
+try{const u=JSON.parse(sessionStorage.getItem('sgi-ui')||'null');if(u){sessionStorage.removeItem('sgi-ui');Object.assign(ui,{exec:u.exec,fN:u.fN||'',fS:u.fS||'',q:u.q||'',open:new Set(u.open||[]),cy:u.cy??ui.cy,cm:u.cm??ui.cm});if(u.tab&&location.hash.slice(1)!==u.tab)history.replaceState(null,'','#'+u.tab);ui._y=u.y}}catch(e){}
+{let id=null;try{id=sessionStorage.getItem('sgi-user')}catch(e){}const u=S.users.find(x=>x.id===id&&x.ativo);if(u){U=u;$('#lock').hidden=true}applyPerms();if(!u)showLogin()}
+updSave();updFull();route();if(ui._y)requestAnimationFrame(()=>scrollTo(0,ui._y));
+}
+</script>
+</body>
+</html>
