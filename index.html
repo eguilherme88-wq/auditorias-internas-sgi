@@ -222,6 +222,7 @@ body.locked>*:not(#lock):not(#toast){visibility:hidden}
 @media(max-width:760px){.dlg.wide{height:94vh}.afw{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
  .afn{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--ln);padding:8px}.afi{flex:none;grid-template-columns:28px auto;min-height:44px;padding:6px 10px}.afi small{display:none}
  .afb{padding:16px}.afa{padding:10px 12px;gap:6px;flex-wrap:nowrap}.afa .sp{display:none}.afa .btn{flex:1;padding:0 6px;font-size:14px;min-width:0;justify-content:center}.afa #dA{flex:none}}
+.rot.rfix{background:var(--accs);border-color:color-mix(in srgb,var(--acc) 35%,var(--ln))}
 .hint{font-size:13px;font-weight:400;color:var(--mut)}
 .ctx{margin:0;padding:12px 14px;border-radius:10px;background:var(--pn2);border-left:4px solid var(--acc);font-size:15px;line-height:1.5}
 .alert{margin-top:12px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--nc) 12%,transparent);color:var(--nc);font-size:14px;font-weight:500}
@@ -624,7 +625,8 @@ function audForm(a,preDate){
   const curP=(a.processos||'').split(',').map(s=>s.trim()).filter(Boolean),curE=(a.equipe||'').split(',').map(s=>s.trim()).filter(Boolean);
   const extraP=curP.filter(n=>n!=='Todos os processos'&&!PR.some(p=>p.nome===n)).join(', '),extraE=curE.filter(n=>!AU.some(x=>x.nome===n)).join(', ');
   const AUN=S.auditores.filter(x=>x.ativo).map(x=>x.nome);
-  const rotH=()=>rot.length?rot.map((r,i)=>`<div class="rot" data-i="${i}">
+  const ABR='Reunião de abertura',ENC='Reunião de encerramento';
+  const rotH=()=>rot.length?rot.map((r,i)=>`<div class="rot ${r.p===ABR||r.p===ENC?'rfix':''}" data-i="${i}">
     <label class="rf"><span>Data</span><input type="date" value="${esc(r.d)}" data-f="d"></label>
     <label class="rf"><span>Horário</span><input type="time" value="${esc(r.h)}" data-f="h"></label>
     <label class="rf rp"><span>Processo / área</span><input type="text" list="dlP" value="${esc(r.p)}" data-f="p" placeholder="Processo ou requisito"></label>
@@ -661,7 +663,7 @@ function audForm(a,preDate){
       ${extraE?`<input type="text" name="eqx" value="${esc(extraE)}" placeholder="Outros auditores" style="margin-top:8px">`:''}</div>
     </section>
     <section class="afs fg" data-s="ro" hidden><div class="w afh"><span class="afk">Etapa 5 de 6</span><h3>Roteiro</h3></div>
-    <div class="w"><div id="rot">${rotH()}</div><button type="button" class="btn sm" id="addRot">+ Linha no roteiro</button></div>
+    <div class="w"><div id="rot">${rotH()}</div><div class="chips" style="margin-top:4px"><button type="button" class="btn sm" id="addRot">+ Linha no roteiro</button><button type="button" class="btn sm" id="syncRot" title="Inclui os processos marcados que ainda não estão no roteiro">↻ Atualizar pelos processos</button><button type="button" class="btn sm" id="regRot" title="Refaz o roteiro inteiro com horários sugeridos">Refazer roteiro</button></div><p class="hint" style="margin:8px 0 0">O roteiro é montado com os processos marcados: abre com a reunião de abertura e termina com a de encerramento. Os horários são sugeridos (blocos de 1 h, almoço das 12h às 13h, até 17h) e podem ser alterados.</p></div>
     </section>
     <section class="afs fg" data-s="es" hidden><div class="w afh"><span class="afk">Etapa 6 de 6</span><h3>Escopo e observações</h3></div>
     <label class="w">Escopo e objetivo<textarea name="escopo">${esc(a.escopo)}</textarea></label>
@@ -675,7 +677,7 @@ function audForm(a,preDate){
   <div class="acts afa">${n?'':'<button class="btn del" id="dA">Excluir</button>'}<span class="sp"></span><button class="btn" id="afP" type="button">‹ Anterior</button><button class="btn" id="afN" type="button">Próximo ›</button><button class="btn" data-close>Cancelar</button><button class="btn pri" id="sA">Salvar</button></div>`);
   $('#modal .dlg').classList.add('wide');
   const SK=[...document.querySelectorAll('#af .afi')].map(b=>b.dataset.sec);let cur='id';
-  const show=k=>{cur=k;document.querySelectorAll('#af .afs').forEach(x=>x.hidden=x.dataset.s!==k);document.querySelectorAll('#af .afi').forEach(b=>{b.setAttribute('aria-current',b.dataset.sec===k?'step':'false');if(b.dataset.sec===k)try{b.scrollIntoView({block:'nearest',inline:'nearest'})}catch(e){}});
+  const show=k=>{cur=k;if(k==='ro')syncRot();document.querySelectorAll('#af .afs').forEach(x=>x.hidden=x.dataset.s!==k);document.querySelectorAll('#af .afi').forEach(b=>{b.setAttribute('aria-current',b.dataset.sec===k?'step':'false');if(b.dataset.sec===k)try{b.scrollIntoView({block:'nearest',inline:'nearest'})}catch(e){}});
     const i=SK.indexOf(k);$('#afP').disabled=i===0;$('#afN').hidden=i===SK.length-1;$('#af .afb').scrollTop=0;updNav()};
   const F0=$('#af'),cnt=(sel)=>F0.querySelectorAll(sel).length;
   function updNav(){const set=(k,t,ok)=>{const e=$('#afs-'+k);if(e){e.textContent=t;e.closest('.afi').classList.toggle('ok',!!ok)}};
@@ -689,12 +691,32 @@ function audForm(a,preDate){
   $('#afP').onclick=()=>show(SK[Math.max(0,SK.indexOf(cur)-1)]);$('#afN').onclick=()=>show(SK[Math.min(SK.length-1,SK.indexOf(cur)+1)]);
   F0.addEventListener('input',()=>updNav());F0.addEventListener('change',()=>setTimeout(updNav));F0.addEventListener('click',()=>setTimeout(updNav));
   const R=$('#rot');
-  R.oninput=e=>{const row=e.target.closest('.rot');if(row&&e.target.dataset.f)rot[+row.dataset.i][e.target.dataset.f]=e.target.value};
+  const selProcs=()=>[...document.querySelectorAll('#af [name=pr]:checked')].map(c=>c.value).concat(String((F0.prx&&F0.prx.value)||'').split(',').map(x=>x.trim()).filter(Boolean));
+  const tmin=h=>{const [a,b]=(h||'0:0').split(':').map(Number);return a*60+(b||0)},tstr=m=>`${pad(Math.floor(m/60))}:${pad(m%60)}`;
+  const addDay=(d,n)=>{const x=new Date(d+'T12:00');x.setDate(x.getDate()+n);return iso(x)};
+  function orderRot(){const a=rot.filter(r=>r.p===ABR),e=rot.filter(r=>r.p===ENC),m=rot.filter(r=>r.p!==ABR&&r.p!==ENC).sort((x,y)=>((x.d||'9')+(x.h||'99')).localeCompare((y.d||'9')+(y.h||'99')));rot=[...a,...m,...e]}
+  function schedRot(){const ini=F0.inicio.value||TODAY,lid=F0.lider.value,AUD='Alta direção e gestores dos processos';
+    let ab=rot.find(r=>r.p===ABR);if(!ab){ab={d:ini,h:'08:00',p:ABR,r:AUD,a:lid,ac:''};rot.unshift(ab)}
+    if(!ab.d)ab.d=ini;if(!ab.h)ab.h='08:00';if(!ab.a)ab.a=lid;if(!ab.r)ab.r=AUD;
+    let d=ab.d,t=tmin(ab.h)+30;
+    rot.filter(r=>r.p!==ABR&&r.p!==ENC&&r.d&&r.h).forEach(r=>{if(r.d>d||(r.d===d&&tmin(r.h)+60>t)){d=r.d;t=tmin(r.h)+60}});
+    rot.filter(r=>r.p!==ABR&&r.p!==ENC&&!r.h).forEach(r=>{if(t<780&&t+60>720)t=780;if(t+60>1020){d=addDay(d,1);t=510}r.d=d;r.h=tstr(t);t+=60});
+    let en=rot.find(r=>r.p===ENC);if(!en){en={d:'',h:'',p:ENC,r:AUD,a:lid,ac:''};rot.push(en)}
+    if(!en.h){if(t<780&&t+30>720)t=780;if(t+30>1080){d=addDay(d,1);t=510}en.d=d;en.h=tstr(Math.max(t,0))}if(!en.d)en.d=d;if(!en.a)en.a=lid;if(!en.r)en.r=AUD;
+    orderRot()}
+  function syncRot(){const sp=selProcs(),reg=n=>S.procs.some(p=>p.nome===n);
+    rot=rot.filter(r=>r.p===ABR||r.p===ENC||sp.includes(r.p)||!reg(r.p)||r.a||r.ac);
+    sp.forEach(n=>{const p=S.procs.find(x=>x.nome===n);const ex=rot.find(r=>r.p===n);if(!ex)rot.push({d:'',h:'',p:n,r:p&&p.dono||'',a:'',ac:''});else if(!ex.r&&p&&p.dono)ex.r=p.dono});
+    schedRot();R.innerHTML=rotH();if(typeof updNav==='function')updNav()}
+  R.oninput=e=>{const row=e.target.closest('.rot');if(!row||!e.target.dataset.f)return;const r=rot[+row.dataset.i];r[e.target.dataset.f]=e.target.value;
+    if(e.target.dataset.f==='p'){const p=S.procs.find(x=>x.nome===e.target.value);if(p&&p.dono&&!r.r){r.r=p.dono;row.querySelector('[data-f=r]').value=p.dono}}};
   R.onchange=e=>{const sel=e.target.closest('[data-add]');if(!sel||!sel.value)return;const i=+sel.dataset.add,cur=(rot[i].ac||'').split(',').map(x=>x.trim()).filter(Boolean);
     if(sel.value===rot[i].a)toast('Esse auditor já é o líder deste item.');else if(!cur.includes(sel.value))cur.push(sel.value);
     rot[i].ac=cur.join(', ');sel.closest('.rot').querySelector('[data-f=ac]').value=rot[i].ac;sel.value=''};
   R.onclick=e=>{const b=e.target.closest('[data-rm]');if(b){rot.splice(+b.dataset.rm,1);R.innerHTML=rotH()}};
-  $('#addRot').onclick=()=>{const l=rot[rot.length-1];rot.push({d:l?l.d:$('#af').inicio.value,h:'',p:'',a:'',ac:'',r:''});R.innerHTML=rotH()};
+  $('#syncRot').onclick=()=>{syncRot();toast('Roteiro atualizado com os processos marcados')};
+  $('#regRot').onclick=()=>ask('Refazer o roteiro? As linhas atuais serão substituídas por um roteiro novo com os processos marcados e horários sugeridos.',()=>{rot=[];syncRot();show('ro')});
+  $('#addRot').onclick=()=>{const ei=rot.findIndex(r=>r.p===ENC),at=ei<0?rot.length:ei,l=rot[at-1];rot.splice(at,0,{d:l?l.d:$('#af').inicio.value,h:'',p:'',a:'',ac:'',r:''});R.innerHTML=rotH();updNav()};
   const AD=$('#audd');
   const autoAud=()=>{const L=[];document.querySelectorAll('#af [name=pr]:checked').forEach(c=>{const p=S.procs.find(x=>x.nome===c.value);if(p&&p.dono){const t=p.dono.trim();if(!L.includes(t))L.push(t)}});return L.join(', ')};
   let manual=!!AD.value&&AD.value!==autoAud();
@@ -729,7 +751,8 @@ function audForm(a,preDate){
     if(fd_.get('fim')<fd_.get('inicio')){show('id');return toast('A data final é anterior à inicial.')}
     const procs=fd_.getAll('pr').concat(String(fd_.get('prx')||'').split(',').map(s=>s.trim()).filter(Boolean));
     const eq=fd_.getAll('eq').concat(String(fd_.get('eqx')||'').split(',').map(s=>s.trim()).filter(Boolean));
-    const rr=rot.filter(r=>r.p||r.h).sort((x,y)=>(x.d+x.h).localeCompare(y.d+y.h));
+    if(!rot.some(r=>r.p&&r.p!=='Reunião de abertura'&&r.p!=='Reunião de encerramento')&&selProcs().length)syncRot();
+    rot=rot.filter(r=>r.p||r.h);orderRot();const rr=rot;
     const AL=appF().map(i=>i.id),chosen=AL.filter(id=>sel.has(id));
     if(!chosen.length){show('nr');return toast('Selecione ao menos um requisito a auditar.')}
     a.reqs=chosen.length===AL.length?null:chosen;
