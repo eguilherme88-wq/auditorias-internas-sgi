@@ -1322,16 +1322,22 @@ document.addEventListener('click',e=>{
 });
 /* ---------- instalação como aplicativo (PWA) ---------- */
 let deferredInstall=null;
-const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: window-controls-overlay)').matches||navigator.standalone===true;
+const DM=['standalone','window-controls-overlay','minimal-ui','fullscreen','tabbed'];
+try{if(/[?&]source=pwa\b/.test(location.search))sessionStorage.setItem(NS+'pwa','1')}catch(e){}
+const isStandalone=()=>DM.some(m=>matchMedia(`(display-mode: ${m})`).matches)||navigator.standalone===true||document.referrer.startsWith('android-app://')||(()=>{try{return sessionStorage.getItem(NS+'pwa')==='1'}catch(e){return false}})();
+let relatedInstalled=false;
+const instFlag=()=>{try{return localStorage.getItem(NS+'instalado')==='1'}catch(e){return false}};
 const inFrame=(()=>{try{return window.self!==window.top}catch(e){return true}})();
 const canPWA=window.isSecureContext&&/^https?:$/.test(location.protocol)&&!inFrame&&'serviceWorker' in navigator;
 const APP_URL='https://eguilherme88-wq.github.io/auditorias-internas-sgi/';
-function updInst(){$('#bInst').hidden=isStandalone()}
+function updInst(){$('#bInst').hidden=isStandalone()||relatedInstalled||(instFlag()&&!deferredInstall)}
+DM.forEach(m=>{try{matchMedia(`(display-mode: ${m})`).addEventListener('change',updInst)}catch(e){}});
+if(navigator.getInstalledRelatedApps){navigator.getInstalledRelatedApps().then(l=>{relatedInstalled=l.length>0;updInst()}).catch(()=>{})}
 if(canPWA){navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(()=>{})}
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;updInst()});
-addEventListener('appinstalled',()=>{deferredInstall=null;updInst();toast('Aplicativo instalado. Ele aparece como “Auditorias SGI”.')});
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;try{localStorage.removeItem(NS+'instalado')}catch(x){}relatedInstalled=false;updInst()});
+addEventListener('appinstalled',()=>{deferredInstall=null;try{localStorage.setItem(NS+'instalado','1')}catch(x){}updInst();toast('Aplicativo instalado. Ele aparece como “Auditorias SGI”.')});
 $('#bInst').onclick=async()=>{
-  if(deferredInstall){deferredInstall.prompt();try{await deferredInstall.userChoice}catch(e){}deferredInstall=null;return}
+  if(deferredInstall){deferredInstall.prompt();let ch=null;try{ch=await deferredInstall.userChoice}catch(e){}deferredInstall=null;if(ch&&ch.outcome==='accepted'){try{localStorage.setItem(NS+'instalado','1')}catch(x){}}updInst();return}
   const ua=navigator.userAgent,ios=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),and=/Android/i.test(ua),ff=/Firefox/i.test(ua);
   const here=canPWA?'':`<p class="alert" style="color:var(--ink);background:var(--accs)">Esta página não permite instalação. Abra o endereço do aplicativo e instale por lá:<br><b>${APP_URL}</b></p><div class="acts" style="justify-content:flex-start;margin-top:8px"><a class="btn pri" href="${APP_URL}" target="_blank" rel="noopener">Abrir endereço do aplicativo</a></div>`;
   openM(`<h2>Instalar o aplicativo</h2>
