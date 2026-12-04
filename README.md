@@ -13,7 +13,20 @@ Sistema web, em um único arquivo HTML, para planejar, executar e acompanhar aud
 
 **Endereço do aplicativo:** https://eguilherme88-wq.github.io/auditorias-internas-sgi/
 
-No primeiro acesso, cadastre o usuário **administrador**.
+No primeiro acesso ao servidor, cadastre o **administrador** com e-mail e senha. Ele cria os demais usuários (com e-mail e senha inicial) em *Configurações → Usuários*.
+
+## Banco de dados (Firebase)
+
+Pelo endereço acima, o sistema usa o **Firebase** (projeto `auditorias-internas-sgi`):
+
+- **Login:** Firebase Authentication (e-mail e senha). "Esqueci minha senha" envia um link de redefinição.
+- **Dados:** Cloud Firestore (região São Paulo), sincronizados em tempo real entre todos os usuários e com cache offline.
+- **Organização:** `cfg/main` (checklist, processos, auditores, matriz, configurações), `audits/{id}`, `results/{auditoria}__{processo}` (um documento por processo, para auditores trabalharem ao mesmo tempo), `aprov/{auditoria}__{participante}` (aprovações da reunião de abertura), `users/{uid}`, `meta/setup`.
+- **Regras de segurança:** `firestore.rules` (só usuários cadastrados e ativos acessam; somente o administrador gerencia usuários).
+- **Migração:** faça backup na versão anterior e restaure em *Configurações → Backup*.
+- **Fotos de evidência** continuam guardadas no dispositivo em que foram tiradas.
+
+Aberto como arquivo local ou dentro do Claude, o sistema funciona no modo local (dados no navegador).
 
 ### Instalar como aplicativo
 
@@ -80,7 +93,7 @@ O administrador ajusta as permissões de Master e Usuário em **Configurações 
 
 ## Observações importantes
 
-- **Segurança:** o login controla o uso pela interface. Os dados e as senhas (guardadas como hash SHA-256 com salt) ficam no próprio navegador ou arquivo, então quem tiver acesso ao arquivo ou a um backup consegue ler os dados. Não use para informações sigilosas sem uma camada de servidor.
+- **Segurança:** no endereço do aplicativo, login e acesso aos dados são controlados pelo Firebase e pelas regras do Firestore. No modo local, os dados e as senhas (hash SHA-256 com salt) ficam no navegador ou arquivo.
 - **PDF:** o botão *Baixar PDF* carrega a biblioteca jsPDF de uma CDN, por isso precisa de internet. A visualização e o botão *Imprimir* funcionam sem internet.
 - **Normas:** os textos de contexto e de "o que verificar" são resumos de apoio ao auditor e não substituem o texto oficial das normas. Confira a numeração das cláusulas com as edições vigentes (por exemplo, ISO 9001:2026).
 
@@ -90,6 +103,7 @@ O administrador ajusta as permissões de Master e Usuário em **Configurações 
 index.html             Sistema completo (HTML, CSS e JavaScript em um único arquivo)
 manifest.webmanifest   Dados do aplicativo instalável (nome, ícones, escopo)
 sw.js                  Service worker: funcionamento offline, restrito ao escopo do app
+firestore.rules        Regras de segurança do Cloud Firestore
 icons/                 Ícones do aplicativo
 README.md              Este documento
 LICENSE                Termos de uso

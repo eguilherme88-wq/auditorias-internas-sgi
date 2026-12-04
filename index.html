@@ -538,6 +538,8 @@ try{if(!localStorage.getItem(LS)&&localStorage.getItem('sgi-auditorias-v1')){loc
 const lsGet=()=>{try{return JSON.parse(localStorage.getItem(LS))}catch(e){return null}};
 const lsSet=o=>{try{localStorage.setItem(LS,JSON.stringify(o))}catch(e){}};
 let emb=null;try{emb=JSON.parse(document.getElementById('state').textContent)}catch(e){}
+const FBV='10.14.1',FBCFG={apiKey:"AIzaSyApjXt_ALG79pmRM8nQ780cRNubP_TVE3g",authDomain:"auditorias-internas-sgi.firebaseapp.com",projectId:"auditorias-internas-sgi",storageBucket:"auditorias-internas-sgi.firebasestorage.app",messagingSenderId:"1052361109296",appId:"1:1052361109296:web:f0f281b4ab00542ca4a2f5"};
+const FB={on:false,m:{},R:{},LAST:{},unsub:[],first:{},pend:false,needRender:false,setup:null,started:false};
 let S,dirty=false;const loc=lsGet();
 if(loc&&loc.data&&loc.data.audits&&loc.ts>((emb&&emb.savedAt)||0)){S=loc.data;dirty=!!loc.dirty}else{S=emb&&emb.audits?emb:seed()}
 if(S.savedAt===0){const a=S.audits.find(x=>x.id==='a2612');if(a&&!(a.rot&&a.rot.length))a.rot=[
@@ -569,14 +571,16 @@ function compose(){
   return `<!DOCTYPE html>\n<html lang="pt-BR">\n<head>\n${HEAD.join('\n')}\n</head>\n<body>\n${body}\n</body>\n</html>`;
 }
 let dT,pT;
-function touch(){dirty=true;clearTimeout(dT);dT=setTimeout(()=>lsSet({data:S,ts:Date.now(),dirty:true}),300);schedule();updSave()}
+function touch(){if(FB.on){dirty=true;clearTimeout(pT);pT=setTimeout(fbFlush,600);updSave();return}dirty=true;clearTimeout(dT);dT=setTimeout(()=>lsSet({data:S,ts:Date.now(),dirty:true}),300);schedule();updSave()}
 /* salvamento automático: local na hora; na página publicada, após alguns segundos sem edição */
 function busy(){const ae=document.activeElement;return $('#modal').classList.contains('on')||(ae&&ae.matches('input[type=text],input[type=search],textarea'))}
 function schedule(ms){clearTimeout(pT);pT=setTimeout(()=>{if(!dirty)return;if(art&&busy())return schedule(2000);save()},ms||(art?5000:500))}
-document.addEventListener('focusout',()=>{if(dirty)schedule(art?2500:300)});
+document.addEventListener('focusout',()=>{if(FB.on){if(FB.needRender)setTimeout(()=>{if(!busy()&&FB.needRender){FB.needRender=false;render()}},120);return}if(dirty)schedule(art?2500:300)});
+addEventListener('online',()=>updSave());addEventListener('offline',()=>updSave());
 let saving=false;
 function snapUI(){try{sessionStorage.setItem(NS+'ui',JSON.stringify({tab:ui.tab,exec:ui.exec,proc:ui.proc,fN:ui.fN,fS:ui.fS,q:ui.q,open:[...ui.open],cy:ui.cy,cm:ui.cm,y:scrollY}))}catch(e){}}
 async function save(){
+  if(FB.on){fbFlush();return}
   if(saving)return schedule(1500);saving=true;updSave();
   S.savedAt=Date.now();
   try{
@@ -591,7 +595,7 @@ async function save(){
   }
   saving=false;updSave();
 }
-function updSave(){$('#svst').textContent=saving?'Salvando…':dirty?'Alterações pendentes — salvando em instantes':'✓ Alterações salvas automaticamente'}
+function updSave(){if(FB.on){$('#svst').textContent=!navigator.onLine?'Sem conexão — as alterações serão enviadas quando a internet voltar':dirty?'Enviando alterações…':FB.pend?'Sincronizando com o servidor…':'✓ Sincronizado com o servidor';return}$('#svst').textContent=saving?'Salvando…':dirty?'Alterações pendentes — salvando em instantes':'✓ Alterações salvas automaticamente'}
 /* tema e tela cheia (preferências deste navegador) */
 const TH0=document.documentElement.getAttribute('data-theme');
 function setTheme(t,keep){if(t)document.documentElement.setAttribute('data-theme',t);else if(TH0)document.documentElement.setAttribute('data-theme',TH0);else document.documentElement.removeAttribute('data-theme');
@@ -648,7 +652,7 @@ function route(){const h=location.hash.slice(1),m=h.match(/^exec-([a-z0-9]+)-([a
 addEventListener('hashchange',route);
 function go(t){if(location.hash==='#'+t)render();else location.hash=t}
 
-function render(){
+function render(){if(!U)return;
   const ln=([k,l])=>`<a href="#${k}" title="${l}" ${k===ui.tab?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg><span class="tl">${l}</span>${k==='painel'&&U&&myPend().length?`<span class="bdg" title="Aprovações pendentes">${myPend().length}</span>`:''}</a>`;
   $('#tabs').innerHTML=TABS.filter(t=>t[0]!=='configuracoes').map(ln).join('');$('#tabs2').innerHTML=ln(TABS.find(t=>t[0]==='configuracoes'));
   $('.side').classList.remove('open');$('#mb').setAttribute('aria-expanded','false');
@@ -1323,7 +1327,7 @@ function abSign(a){
    <div class="acts">${seesAll()&&st.ok&&a.status!=='Concluída'?'<button class="btn sm del" id="abRs" type="button">Solicitar nova aprovação</button>':''}${U&&U.nivel==='admin'&&!st.done&&!st.lib&&a.status!=='Concluída'&&st.tot?'<button class="btn sm" id="abLb" type="button">Liberar sem todas as aprovações</button>':''}<span class="sp"></span><button class="btn" data-close>Fechar</button></div>`);
   const ok_=$('#abOk');if(ok_)ok_.onclick=()=>{if(!$('#abDec').checked)return toast('Marque a declaração para aprovar o plano.');
     a.ab=a.ab||{part:[],sig:{}};a.ab.sig=a.ab.sig||{};const p=st.P.find(x=>x.n===me);
-    a.ab.sig[me]={em:new Date().toISOString(),por:U?U.login:'',usr:U?U.nome:'',h,f:p&&p.f||''};touch();
+    a.ab.sig[me]={em:new Date().toISOString(),por:U?U.login:'',usr:U?U.nome:'',uid:U?U.id:'',h,f:p&&p.f||''};touch();
     const s2=abStat(a);toast(s2.done?'Plano aprovado por todos. Execução da auditoria liberada.':`Aprovação registrada (${s2.ok} de ${s2.tot}).`);
     if(ui.tab==='auditoria'||ui.tab==='painel')render();abSign(a)};
   const rs=$('#abRs');if(rs)rs.onclick=()=>ask('Apagar todas as assinaturas e solicitar nova aprovação do plano? A execução fica bloqueada até as novas assinaturas.',()=>{a.ab.sig={};delete a.ab.lib;touch();if(ui.tab==='auditoria')vExec();abSign(a)});
@@ -1614,8 +1618,8 @@ function vCfg(){
   <div class="hd"><div><h2>Configurações</h2><p>Usuários, níveis de acesso, logomarca dos relatórios e dados do sistema.</p></div></div>
   <div class="grid" style="gap:16px">
    ${adm?`<section class="card"><div class="hd" style="margin-bottom:10px"><div><h3 style="font-size:20px">Usuários</h3><p>${S.users.filter(x=>x.ativo).length} ativos</p></div><button class="btn pri" id="nUs">Novo usuário</button></div>
-    <table class="stack"><thead><tr><th>Nome</th><th>Usuário</th><th>Nível</th><th>Situação</th><th></th></tr></thead><tbody>
-    ${S.users.map(u=>`<tr style="${u.ativo?'':'opacity:.55'}"><td data-l="Nome"><b>${esc(u.nome)}</b>${u.id===U.id?' <span class="tag">você</span>':''}</td><td data-l="Usuário">${esc(u.login)}</td><td data-l="Nível">${NIV[u.nivel]}${u.auditor?`<br><span class="muted" style="font-size:13px">No roteiro: ${esc(u.auditor)}</span>`:''}</td><td data-l="Situação">${u.ativo?'Ativo':'Inativo'}</td><td data-l="" class="ta-r"><button class="btn sm" data-us="${esc(u.id)}">Editar</button></td></tr>`).join('')}
+    <table class="stack"><thead><tr><th>Nome</th><th>${FB.on?'E-mail':'Usuário'}</th><th>Nível</th><th>Situação</th><th></th></tr></thead><tbody>
+    ${S.users.map(u=>`<tr style="${u.ativo?'':'opacity:.55'}"><td data-l="Nome"><b>${esc(u.nome)}</b>${u.id===U.id?' <span class="tag">você</span>':''}</td><td data-l="${FB.on?'E-mail':'Usuário'}">${esc(u.login)}</td><td data-l="Nível">${NIV[u.nivel]}${u.auditor?`<br><span class="muted" style="font-size:13px">No roteiro: ${esc(u.auditor)}</span>`:''}</td><td data-l="Situação">${u.ativo?'Ativo':'Inativo'}</td><td data-l="" class="ta-r"><button class="btn sm" data-us="${esc(u.id)}">Editar</button></td></tr>`).join('')}
     </tbody></table></section>`:''}
    <section class="card"><h3 style="font-size:20px;margin-bottom:6px">Matriz de acesso</h3>
     <p class="muted" style="margin:0 0 12px">${adm?'Marque o que cada nível pode fazer. O Administrador tem acesso total, incluindo usuários e esta matriz. Todos os níveis podem consultar painel, calendário, auditorias e histórico.':'Somente o Administrador altera a matriz. Seu nível: '+NIV[U.nivel]+'.'}</p>
@@ -1643,7 +1647,7 @@ function vCfg(){
     <p class="muted" style="margin:0 0 12px">Apaga todas as auditorias e resultados e volta o checklist ao padrão. Processos, auditores e usuários são mantidos. Faça um backup antes.</p>
     <button class="btn del" id="bZ">Apagar auditorias</button></section>`:''}
    <section class="card"><h3 style="font-size:20px;margin-bottom:6px">Sobre</h3>
-    <p class="muted" style="margin:0">As alterações são salvas automaticamente${art?' alguns segundos após você parar de editar':' neste navegador'}. Tema e tela cheia são preferências deste navegador.</p>
+    <p class="muted" style="margin:0">As alterações são salvas automaticamente${FB.on?' no servidor (Firebase) e compartilhadas em tempo real com todos os usuários':art?' alguns segundos após você parar de editar':' neste navegador'}. Tema e tela cheia são preferências deste navegador.</p>
     <p style="margin:12px 0 0">© 2026 Partner Sistemas Modulares. Todos os direitos reservados.</p></section>
   </div>`;
   const nu=$('#nUs');if(nu)nu.onclick=()=>userForm();
@@ -1657,7 +1661,7 @@ function vCfg(){
   if(!can('bkp'))return;
   $('#bC').onclick=()=>copy(JSON.stringify(S));
   const imp=t=>{try{const d=JSON.parse(t);if(!d||!Array.isArray(d.audits)||!Array.isArray(d.items))throw 0;
-    ask(`Restaurar este backup (${d.audits.length} auditorias)? Os dados atuais serão substituídos.`,()=>{if(!Array.isArray(d.procs))d.procs=S.procs;if(!Array.isArray(d.auditores))d.auditores=S.auditores;if(!Array.isArray(d.users)||!d.users.length)d.users=S.users;if(!d.matriz)d.matriz=S.matriz;if(!d.cfg)d.cfg=S.cfg;S=d;if(!S.users.some(x=>U&&x.id===U.id)){setSess(null);applyPerms();showLogin()}ui.exec=null;touch();render();toast('Backup restaurado')})}catch(e){toast('Conteúdo de backup inválido.')}};
+    ask(`Restaurar este backup (${d.audits.length} auditorias)? Os dados atuais serão substituídos.`,()=>{if(!Array.isArray(d.procs))d.procs=S.procs;if(!Array.isArray(d.auditores))d.auditores=S.auditores;if(FB.on||!Array.isArray(d.users)||!d.users.length)d.users=S.users;if(!d.matriz)d.matriz=S.matriz;if(!d.cfg)d.cfg=S.cfg;S=d;if(!S.users.some(x=>U&&x.id===U.id)){setSess(null);applyPerms();showLogin()}ui.exec=null;touch();render();toast('Backup restaurado')})}catch(e){toast('Conteúdo de backup inválido.')}};
   $('#bI').onclick=()=>imp($('#bp').value);
   $('#bf').onchange=e=>{const f=e.target.files[0];if(f)f.text().then(imp)};
   $('#bZ').onclick=()=>ask('Apagar todas as auditorias e resultados? Processos e auditores cadastrados são mantidos.',()=>{S={v:1,savedAt:1,items:LIB.map(x=>({...x})),audits:[],procs:S.procs,auditores:S.auditores,users:S.users,matriz:S.matriz,cfg:S.cfg};ui.exec=null;touch();render();toast('Auditorias apagadas')});
@@ -1681,7 +1685,8 @@ const PERMS=[['plan','Planejar auditorias','Criar, editar e excluir auditorias, 
  ['cad','Cadastros','Criar e editar processos e auditores'],['rel','Relatórios e PDF','Visualizar, imprimir e baixar planos e relatórios'],
  ['cfg','Logomarca dos relatórios','Enviar ou remover a logomarca'],['bkp','Backup e dados','Copiar, restaurar backup e apagar auditorias']];
 if(!Array.isArray(S.users))S.users=[];
-if(!S.matriz)S.matriz={master:{plan:1,exec:1,nc:1,chk:1,cad:1,rel:1,cfg:1,bkp:1},usuario:{plan:0,exec:1,nc:0,chk:0,cad:0,rel:1,cfg:0,bkp:0}};
+const defMatriz=()=>({master:{plan:1,exec:1,nc:1,chk:1,cad:1,rel:1,cfg:1,bkp:1},usuario:{plan:0,exec:1,nc:0,chk:0,cad:0,rel:1,cfg:0,bkp:0}});
+if(!S.matriz)S.matriz=defMatriz();
 if(!S.cfg)S.cfg={};
 let U=null;
 function can(p){if(!U)return false;if(U.nivel==='admin')return true;return !!(S.matriz[U.nivel]||{})[p]}
@@ -1713,8 +1718,8 @@ function showLogin(){
     enter(u)};
 }
 function enter(u){setSess(u);$('#lock').hidden=true;document.body.classList.remove('locked');applyPerms();render();if(ui.pendAb){const pa=S.audits.find(x=>x.id===ui.pendAb);ui.pendAb=null;if(pa)setTimeout(()=>abSign(pa),30)}toast('Bem-vindo, '+u.nome.split(' ')[0])}
-$('#bSair').onclick=()=>ask('Sair do sistema? As alterações pendentes serão salvas.',async()=>{if(dirty)await save();setSess(null);applyPerms();showLogin()});
-$('#bUser').onclick=()=>{if(!U)return;openM(`<h2>Minha conta</h2><dl class="dl"><dt>Nome</dt><dd>${esc(U.nome)}</dd><dt>Usuário</dt><dd>${esc(U.login)}</dd><dt>Nível de acesso</dt><dd>${NIV[U.nivel]}</dd></dl>
+$('#bSair').onclick=()=>ask('Sair do sistema? As alterações pendentes serão salvas.',async()=>{if(FB.on){fbFlush();try{await FB.m.signOut(FB.auth)}catch(e){}return}if(dirty)await save();setSess(null);applyPerms();showLogin()});
+$('#bUser').onclick=()=>{if(!U)return;if(FB.on)return fbMyAccount();openM(`<h2>Minha conta</h2><dl class="dl"><dt>Nome</dt><dd>${esc(U.nome)}</dd><dt>Usuário</dt><dd>${esc(U.login)}</dd><dt>Nível de acesso</dt><dd>${NIV[U.nivel]}</dd></dl>
   <h3 style="margin:20px 0 10px">Alterar senha</h3><form id="pwf" class="fg"><label class="w">Senha atual<input type="password" name="a" autocomplete="current-password"></label><label>Nova senha<input type="password" name="n" autocomplete="new-password"></label><label>Confirmar nova senha<input type="password" name="c" autocomplete="new-password"></label></form>
   <div class="acts"><button class="btn" data-close>Fechar</button><button class="btn pri" id="pwS">Alterar senha</button></div>`);
   $('#pwS').onclick=()=>{const d=new FormData($('#pwf'));if(U.hash!==hashPw(U.salt,String(d.get('a'))))return toast('Senha atual incorreta.');const nw=String(d.get('n'));if(nw.length<6)return toast('A nova senha deve ter ao menos 6 caracteres.');if(nw!==d.get('c'))return toast('As senhas não conferem.');
@@ -1722,6 +1727,7 @@ $('#bUser').onclick=()=>{if(!U)return;openM(`<h2>Minha conta</h2><dl class="dl">
 
 function userForm(u){
   if(!(U&&U.nivel==='admin'))return deny();
+  if(FB.on)return fbUserForm(u);
   const n=!u;u=u||{id:'us'+uid(),nome:'',login:'',nivel:'usuario',ativo:true};
   openM(`<h2>${n?'Novo usuário':'Editar usuário'}</h2><form id="uf2" class="fg">
    <label class="w">Nome completo<input type="text" name="nome" value="${esc(u.nome)}"></label>
@@ -1743,7 +1749,7 @@ function userForm(u){
 
 /* ---------- modal ---------- */
 function openM(h){const m=$('#modal');m.innerHTML=`<div class="dlg">${h}</div>`;m.classList.add('on');const f=m.querySelector('input,select,textarea,button');if(f)f.focus()}
-function closeM(){const m=$('#modal');m.classList.remove('on');m.innerHTML=''}
+function closeM(){const m=$('#modal');m.classList.remove('on');m.innerHTML='';if(FB.on&&FB.needRender)setTimeout(()=>{if(!busy()&&FB.needRender){FB.needRender=false;render()}},50)}
 function ask(msg,ok){openM(`<h2>Confirmar</h2><p>${esc(msg)}</p><div class="acts"><button class="btn" data-close>Cancelar</button><button class="btn pri" id="okA">Confirmar</button></div>`);$('#okA').onclick=()=>{closeM();ok()}}
 let mDown=null;$('#modal').addEventListener('pointerdown',e=>{mDown=e.target});
 $('#modal').addEventListener('click',e=>{const bg=e.target.id==='modal'&&mDown&&mDown.id==='modal'&&!(getSelection&&String(getSelection()).length);mDown=null;if(bg||e.target.closest('[data-close]'))closeM()});
@@ -1792,8 +1798,133 @@ $('#bInst').onclick=async()=>{
    <div class="acts"><button class="btn pri" data-close>Entendi</button></div>`)};
 updInst();
 try{const u=JSON.parse(sessionStorage.getItem(NS+'ui')||'null');if(u){sessionStorage.removeItem(NS+'ui');Object.assign(ui,{proc:u.proc||null,exec:u.exec,fN:u.fN||'',fS:u.fS||'',q:u.q||'',open:new Set(u.open||[]),cy:u.cy??ui.cy,cm:u.cm??ui.cm});if(u.tab&&location.hash.slice(1)!==u.tab)history.replaceState(null,'','#'+u.tab);ui._y=u.y}}catch(e){}
-{let id=null;try{id=sessionStorage.getItem(NS+'user')}catch(e){}const u=S.users.find(x=>x.id===id&&x.ativo);if(u){U=u;$('#lock').hidden=true}applyPerms();if(!u)showLogin()}
-updSave();updFull();route();if(ui._y)requestAnimationFrame(()=>scrollTo(0,ui._y));
+function localInit(){FB.on=false;{let id=null;try{id=sessionStorage.getItem(NS+'user')}catch(e){}const u=S.users.find(x=>x.id===id&&x.ativo);if(u){U=u;$('#lock').hidden=true}applyPerms();if(!u)showLogin()}
+  updSave();updFull();route();if(ui._y)requestAnimationFrame(()=>scrollTo(0,ui._y))}
+
+/* ================= Firebase: login e banco de dados ================= */
+const wantFB=(location.protocol==='https:'||location.hostname==='localhost')&&!inFrame&&!(window.claude&&typeof window.claude.use==='function');
+const stable=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.keys(x).sort().reduce((o,k2)=>(o[k2]=x[k2],o),{}):x);
+const clone=v=>JSON.parse(JSON.stringify(v));
+const kid=t=>sha256(String(t)).slice(0,16);
+function splitS(){const D={};
+  D['cfg/main']=clone({items:S.items,procs:S.procs,auditores:S.auditores,matriz:S.matriz,cfg:S.cfg});
+  S.audits.forEach(a=>{const {rp,res,pfin,ab,...rest}=a,base=clone(rest);
+    if(ab)base.ab=clone({part:ab.part||[],...(ab.lib?{lib:ab.lib}:{})});
+    const trat={};Object.entries(res||{}).forEach(([k,r])=>{if(r&&(r.acao||r.enc))trat[k]={acao:r.acao||'',enc:!!r.enc}});base.trat=trat;
+    const hasRP=rp&&Object.keys(rp).length;if(!hasRP)base.res=clone(res||{});
+    D['audits/'+a.id]=base;
+    if(hasRP)Object.entries(rp).forEach(([pn,m])=>{D['results/'+a.id+'__'+kid(pn)]=clone({a:a.id,p:pn,m,fin:(pfin&&pfin[pn])||null})});
+    Object.entries(pfin||{}).forEach(([pn,f])=>{const k='results/'+a.id+'__'+kid(pn);if(!D[k])D[k]=clone({a:a.id,p:pn,m:{},fin:f})});
+    Object.entries((ab&&ab.sig)||{}).forEach(([n,g])=>{D['aprov/'+a.id+'__'+kid(n)]=clone({...g,a:a.id,n})})});
+  return D}
+function joinS(R){const c=R['cfg/main']||{},rs={},ap={};
+  Object.entries(R).forEach(([p,d])=>{if(p.startsWith('results/'))(rs[d.a]=rs[d.a]||[]).push(d);else if(p.startsWith('aprov/'))(ap[d.a]=ap[d.a]||[]).push(d)});
+  const audits=Object.entries(R).filter(([p])=>p.startsWith('audits/')).map(([p,d])=>{const a=clone(d),trat=a.trat||{};delete a.trat;
+    const L=rs[a.id]||[];if(L.length){a.rp={};const pf={};L.forEach(x=>{if(x.m&&Object.keys(x.m).length)a.rp[x.p]=clone(x.m);if(x.fin)pf[x.p]=clone(x.fin)});if(Object.keys(pf).length)a.pfin=pf;
+      a.res={};const ids=new Set();Object.values(a.rp).forEach(m=>Object.keys(m).forEach(k=>ids.add(k)));ids.forEach(id=>consol(a,id))}else a.res=a.res||{};
+    Object.entries(trat).forEach(([k,t])=>{a.res[k]=a.res[k]||{s:'',ev:''};a.res[k].acao=t.acao;a.res[k].enc=t.enc});
+    if(a.ab||ap[a.id]){const ab=a.ab||{};a.ab={part:ab.part||[],sig:{}};if(ab.lib)a.ab.lib=ab.lib;(ap[a.id]||[]).forEach(x=>{const g=clone(x);delete g.a;const n=g.n;delete g.n;a.ab.sig[n]=g})}
+    return a}).sort(byDate);
+  return {items:c.items||LIB.map(x=>({...x})),procs:c.procs||[],auditores:c.auditores||[],matriz:c.matriz||defMatriz(),cfg:c.cfg||{},audits}}
+function applyRemote(){const n=joinS(FB.R);S.items=n.items;S.procs=n.procs;S.auditores=n.auditores;S.matriz=n.matriz;S.cfg=n.cfg;
+  const by=Object.fromEntries(S.audits.map(a=>[a.id,a]));S.audits=n.audits.map(x=>{const o=by[x.id];if(o){Object.keys(o).forEach(k=>delete o[k]);Object.assign(o,x);return o}return x});
+  S.users=Object.entries(FB.R).filter(([p])=>p.startsWith('users/')).map(([p,d])=>({id:p.slice(6),nome:d.nome||'',login:d.email||'',email:d.email||'',nivel:d.nivel||'usuario',auditor:d.auditor||'',ativo:d.ativo!==false})).sort((x,y)=>x.nome.localeCompare(y.nome));
+  if(U){const me=S.users.find(x=>x.id===U.id);if(!me||!me.ativo){toast('Seu acesso foi desativado.');FB.m.signOut(FB.auth);return}Object.assign(U,{nome:me.nome,nivel:me.nivel,auditor:me.auditor});applyPerms()}}
+function fbFlush(){if(!FB.on||!U||!FB.started)return;clearTimeout(pT);const m=FB.m,D=splitS(),ops=[];
+  Object.entries(D).forEach(([p,v])=>{const st=stable(v);if(FB.LAST[p]!==st){ops.push([p,v]);FB.LAST[p]=st;FB.R[p]=v}});
+  Object.keys(FB.LAST).forEach(p=>{if(/^(cfg|audits|results|aprov)\//.test(p)&&!(p in D)){ops.push([p,null]);delete FB.LAST[p];delete FB.R[p]}});
+  dirty=false;updSave();
+  for(let i=0;i<ops.length;i+=400){const b=m.writeBatch(FB.db);ops.slice(i,i+400).forEach(([p,v])=>{const [c,id]=p.split('/');const r=m.doc(FB.db,c,id);v===null?b.delete(r):b.set(r,v)});
+    b.commit().catch(e=>{console.error(e);toast(e&&e.code==='permission-denied'?'Sem permissão para gravar esta alteração no servidor.':'Erro ao salvar no servidor: '+(e&&(e.code||e.message)))})}}
+let rT=null;
+function onRemote(){clearTimeout(rT);rT=setTimeout(()=>{if(!FB.started){if(['cfg','audits','results','aprov','users'].every(c=>FB.first[c]))fbReady();return}
+  applyRemote();updSave();if(busy())FB.needRender=true;else{const y=scrollY;render();scrollTo(0,y)}},60)}
+function fbStop(){clearTimeout(rT);clearTimeout(pT);FB.unsub.forEach(f=>{try{f()}catch(e){}});FB.unsub=[];FB.started=false;FB.R={};FB.LAST={};FB.first={}}
+function boot(msg){$('#lock').hidden=false;document.body.classList.add('locked');$('#lkc').innerHTML=`<div class="brand" style="padding:0 0 22px"><i></i><div>Auditorias internas<small>SGI · ISO 9001 · 14001 · 45001 · 37001</small></div></div><h2>${esc(msg)}</h2><p>Aguarde um instante.</p><p class="copy">© 2026 Partner Sistemas Modulares. Todos os direitos reservados.</p>`}
+async function fbInit(){
+  boot('Conectando ao servidor…');
+  const base=`https://www.gstatic.com/firebasejs/${FBV}/`,to=new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),15000));
+  const mods=await Promise.race([Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js'),import(base+'firebase-firestore.js')]),to]);
+  const m=FB.m=Object.assign({},...mods);
+  FB.app=m.initializeApp(FBCFG);FB.auth=m.getAuth(FB.app);
+  try{FB.db=m.initializeFirestore(FB.app,{localCache:m.persistentLocalCache({tabManager:m.persistentMultipleTabManager()})})}catch(e){FB.db=m.getFirestore(FB.app)}
+  FB.on=true;S={v:1,savedAt:1,items:LIB.map(x=>({...x})),audits:[],procs:[],auditores:[],users:[],matriz:defMatriz(),cfg:{}};dirty=false;
+  updFull();
+  m.onAuthStateChanged(FB.auth,async u=>{fbStop();U=null;applyPerms();if(!u){fbLogin();return}
+    try{await fbStart(u)}catch(e){console.error(e);fbLogin('Não foi possível carregar os dados ('+(e.code||e.message)+').')}});
+}
+async function fbStart(u){const m=FB.m;boot('Carregando dados…');const ref=m.doc(FB.db,'users',u.uid);
+  let sn=await m.getDoc(ref);
+  if(!sn.exists()&&FB.setup){const b=m.writeBatch(FB.db);b.set(ref,{nome:FB.setup.nome,email:u.email,nivel:'admin',auditor:FB.setup.nome,ativo:true});b.set(m.doc(FB.db,'meta','setup'),{done:true,admin:u.uid});await b.commit();FB.setup=null;sn=await m.getDoc(ref)}
+  if(!sn.exists()){await m.signOut(FB.auth);fbLogin('Este e-mail não tem acesso ao sistema. Peça ao administrador para cadastrar você.');return}
+  const d=sn.data();if(d.ativo===false){await m.signOut(FB.auth);fbLogin('Seu usuário está inativo. Procure o administrador.');return}
+  U={id:u.uid,nome:d.nome||u.email,login:u.email,email:u.email,nivel:d.nivel||'usuario',auditor:d.auditor||'',ativo:true};
+  FB.first={};
+  FB.unsub=['cfg','audits','results','aprov','users'].map(col=>m.onSnapshot(m.collection(FB.db,col),{includeMetadataChanges:true},qs=>{
+    if(dirty&&FB.started)fbFlush();
+    qs.docChanges().forEach(ch=>{const p=col+'/'+ch.doc.id;if(ch.type==='removed'){delete FB.R[p];delete FB.LAST[p]}else{const v=ch.doc.data();FB.R[p]=v;if(col!=='users')FB.LAST[p]=stable(clone(v))}});
+    FB.pend=qs.metadata.hasPendingWrites;FB.first[col]=true;onRemote()},
+    err=>{console.error(err);toast(err.code==='permission-denied'?'Sem permissão para ler os dados. Procure o administrador.':'Erro de conexão com o servidor.')}));
+}
+function fbReady(){FB.started=true;applyRemote();
+  if(!FB.R['cfg/main']&&U.nivel==='admin')touch();
+  $('#lock').hidden=true;document.body.classList.remove('locked');applyPerms();updSave();route();toast('Bem-vindo, '+U.nome.split(' ')[0])}
+async function fbLogin(msg){const m=FB.m;let setupDone=true;try{const sd=await m.getDoc(m.doc(FB.db,'meta','setup'));setupDone=sd.exists()}catch(e){}
+  $('#lock').hidden=false;document.body.classList.add('locked');const c=$('#lkc');
+  const draw=(mode)=>{const first=mode==='setup';
+    c.innerHTML=`<div class="brand" style="padding:0 0 22px"><i></i><div>Auditorias internas<small>SGI · ISO 9001 · 14001 · 45001 · 37001</small></div></div>
+     <h2>${first?'Criar administrador':'Entrar no sistema'}</h2><p>${first?'Primeiro acesso ao servidor: cadastre o administrador. Ele cria os demais usuários e define a matriz de acesso.':'Informe seu e-mail e senha.'}</p>
+     <form id="lf" class="lform" autocomplete="on">
+      ${first?'<label>Nome completo<input type="text" name="nome" required autocomplete="name"></label>':''}
+      <label>E-mail<input type="email" name="login" required autocomplete="username" autocapitalize="none"></label>
+      <label>Senha<input type="password" name="senha" required autocomplete="${first?'new-password':'current-password'}"></label>
+      ${first?'<label>Confirmar senha<input type="password" name="conf" required autocomplete="new-password"></label>':''}
+      <p class="lerr" id="lerr" role="alert">${esc(msg||'')}</p>
+      <button class="btn pri" type="submit">${first?'Criar e entrar':'Entrar'}</button>
+      ${first?'':'<button class="lnk" type="button" id="lfR" style="color:#ffb08a;align-self:flex-start">Esqueci minha senha</button>'}</form>
+     <p class="copy">© 2026 Partner Sistemas Modulares. Todos os direitos reservados.</p>`;
+    const f=$('#lf'),er=$('#lerr');f.querySelector('input').focus();
+    const fr=$('#lfR');if(fr)fr.onclick=async()=>{const em=f.login.value.trim();if(!em)return er.textContent='Digite seu e-mail acima e clique novamente em “Esqueci minha senha”.';
+      try{await m.sendPasswordResetEmail(FB.auth,em);er.style.color='#7ee2a8';er.textContent='Se o e-mail estiver cadastrado, você receberá um link para criar nova senha.'}catch(e){er.textContent='Não foi possível enviar o e-mail ('+(e.code||e.message)+').'}};
+    f.onsubmit=async e=>{e.preventDefault();er.style.color='';const d=new FormData(f),em=String(d.get('login')).trim(),pw=String(d.get('senha'));const bt=f.querySelector('button[type=submit]');
+      try{bt.disabled=true;
+        if(first){const nome=String(d.get('nome')).trim();if(!nome){er.textContent='Informe o nome.';return}if(pw.length<6){er.textContent='A senha deve ter ao menos 6 caracteres.';return}if(pw!==d.get('conf')){er.textContent='As senhas não conferem.';return}
+          FB.setup={nome};await m.createUserWithEmailAndPassword(FB.auth,em,pw)}
+        else await m.signInWithEmailAndPassword(FB.auth,em,pw)}
+      catch(x){FB.setup=null;const c2=x&&x.code||'';er.textContent=/invalid-credential|wrong-password|user-not-found|invalid-email/.test(c2)?'E-mail ou senha incorretos.':/too-many-requests/.test(c2)?'Muitas tentativas. Aguarde alguns minutos ou redefina a senha.':/email-already-in-use/.test(c2)?'Este e-mail já tem conta. Use “Entrar”.':/network/.test(c2)?'Sem conexão com a internet.':'Não foi possível entrar ('+c2+').'}
+      finally{bt.disabled=false}}};
+  draw(setupDone?'login':'setup')}
+function fbMyAccount(){const m=FB.m;openM(`<h2>Minha conta</h2><dl class="dl"><dt>Nome</dt><dd>${esc(U.nome)}</dd><dt>E-mail</dt><dd>${esc(U.email)}</dd><dt>Nível de acesso</dt><dd>${NIV[U.nivel]}</dd><dt>Nome no roteiro</dt><dd>${esc(myName())}</dd></dl>
+  <h3 style="margin:20px 0 10px">Alterar senha</h3><form id="pwf" class="fg"><label class="w">Senha atual<input type="password" name="a" autocomplete="current-password"></label><label>Nova senha<input type="password" name="n" autocomplete="new-password"></label><label>Confirmar nova senha<input type="password" name="c" autocomplete="new-password"></label></form>
+  <div class="acts"><button class="btn" data-close>Fechar</button><button class="btn pri" id="pwS">Alterar senha</button></div>`);
+  $('#pwS').onclick=async()=>{const d=new FormData($('#pwf')),nw=String(d.get('n'));if(nw.length<6)return toast('A nova senha deve ter ao menos 6 caracteres.');if(nw!==d.get('c'))return toast('As senhas não conferem.');
+    try{const u=FB.auth.currentUser;await m.reauthenticateWithCredential(u,m.EmailAuthProvider.credential(u.email,String(d.get('a'))));await m.updatePassword(u,nw);closeM();toast('Senha alterada')}
+    catch(e){toast(/invalid-credential|wrong-password/.test(e.code||'')?'Senha atual incorreta.':'Não foi possível alterar a senha ('+(e.code||e.message)+').')}}}
+function fbUserForm(u){const m=FB.m,n=!u;u=u||{id:'',nome:'',email:'',nivel:'usuario',auditor:'',ativo:true};
+  openM(`<h2>${n?'Novo usuário':'Editar usuário'}</h2><form id="uf2" class="fg">
+   <label class="w">Nome completo<input type="text" name="nome" value="${esc(u.nome)}"></label>
+   <label>E-mail (login)<input type="email" name="email" value="${esc(u.email)}" autocapitalize="none" autocomplete="off" ${n?'':'readonly'}></label>
+   <label>Nível de acesso<select name="nivel">${Object.entries(NIV).map(([k,l])=>`<option value="${k}" ${u.nivel===k?'selected':''}>${l}</option>`).join('')}</select></label>
+   <label class="w">Nome no roteiro <span class="hint">(nome com que a pessoa aparece no roteiro e na reunião de abertura)</span><input type="text" name="audv" list="dlU" value="${esc(u.auditor||'')}" placeholder="Em branco = nome do usuário"><datalist id="dlU">${[...new Set([...S.auditores.map(x=>x.nome),...S.procs.map(x=>x.dono).filter(Boolean)])].map(x=>`<option value="${esc(x)}">`).join('')}</datalist></label>
+   ${n?'<label>Senha inicial<input type="password" name="senha" autocomplete="new-password" placeholder="Mínimo 6 caracteres"></label><label>Confirmar senha<input type="password" name="conf" autocomplete="new-password"></label>':''}
+   <label class="w" style="flex-direction:row;align-items:center;gap:10px"><input type="checkbox" name="ativo" ${u.ativo?'checked':''} style="width:20px;height:20px;accent-color:var(--acc)">Usuário ativo</label></form>
+   ${n?'<p class="hint">O usuário entra com este e-mail e a senha inicial, e pode trocá-la em “Minha conta”.</p>':''}
+   <div class="acts">${n||u.id===U.id?'':'<button class="btn del" id="dUs">Remover acesso</button><button class="btn sp" id="rsUs">Enviar e-mail de nova senha</button>'}${n?'<span class="sp"></span>':''}<button class="btn" data-close>Cancelar</button><button class="btn pri" id="sUs">Salvar</button></div>`);
+  $('#sUs').onclick=async()=>{const d=new FormData($('#uf2')),nome=String(d.get('nome')).trim(),nv=d.get('nivel'),at=!!d.get('ativo'),au=String(d.get('audv')||'').trim();
+    if(!nome)return toast('Informe o nome.');
+    const admins=S.users.filter(x=>x.id!==u.id&&x.nivel==='admin'&&x.ativo).length;if(!n&&u.nivel==='admin'&&(nv!=='admin'||!at)&&!admins)return toast('É preciso manter ao menos um administrador ativo.');
+    const bt=$('#sUs');bt.disabled=true;
+    try{if(n){const em=String(d.get('email')).trim(),pw=String(d.get('senha'));if(!em)throw{msg:'Informe o e-mail.'};if(pw.length<6)throw{msg:'A senha deve ter ao menos 6 caracteres.'};if(pw!==d.get('conf'))throw{msg:'As senhas não conferem.'};
+        const sec=m.initializeApp(FBCFG,'sec'+Date.now()),sa=m.getAuth(sec);
+        try{const cr=await m.createUserWithEmailAndPassword(sa,em,pw);await m.setDoc(m.doc(FB.db,'users',cr.user.uid),{nome,email:em,nivel:nv,auditor:au,ativo:at});await m.signOut(sa)}finally{try{await m.deleteApp(sec)}catch(e){}}}
+      else await m.updateDoc(m.doc(FB.db,'users',u.id),{nome,nivel:nv,auditor:au,ativo:at});
+      closeM();toast('Usuário salvo')}
+    catch(e){bt.disabled=false;toast(e.msg||(/email-already-in-use/.test(e.code||'')?'Este e-mail já tem conta no servidor.':/invalid-email/.test(e.code||'')?'E-mail inválido.':'Não foi possível salvar ('+(e.code||e.message)+').'))}};
+  const rs=$('#rsUs');if(rs)rs.onclick=async()=>{try{await m.sendPasswordResetEmail(FB.auth,u.email);toast('E-mail de nova senha enviado para '+u.email)}catch(e){toast('Não foi possível enviar ('+(e.code||e.message)+').')}};
+  const dl=$('#dUs');if(dl)dl.onclick=()=>{if(u.nivel==='admin'&&!S.users.some(x=>x.id!==u.id&&x.nivel==='admin'&&x.ativo))return toast('É preciso manter ao menos um administrador ativo.');
+    ask(`Remover o acesso de “${u.nome}”? Ele não conseguirá mais entrar no sistema.`,async()=>{try{await m.deleteDoc(m.doc(FB.db,'users',u.id));toast('Acesso removido')}catch(e){toast('Não foi possível remover ('+(e.code||e.message)+').')}})}}
+
+if(wantFB)fbInit().catch(e=>{console.warn('Firebase indisponível, usando modo local',e);localInit()});else localInit();
 }
 </script>
 </body>

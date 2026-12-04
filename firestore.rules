@@ -1,0 +1,33 @@
+rules_version = '2';
+// Regras do Cloud Firestore — Auditorias internas SGI (Partner Sistemas Modulares)
+// Só usuários cadastrados e ativos em /users leem e gravam dados.
+// O primeiro acesso (sem /meta/setup) permite criar o administrador.
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function signed() { return request.auth != null; }
+    function me() { return get(/databases/$(db)/documents/users/$(request.auth.uid)).data; }
+    function member() { return signed() && exists(/databases/$(db)/documents/users/$(request.auth.uid)) && me().ativo == true; }
+    function admin() { return member() && me().nivel == 'admin'; }
+    function staff() { return member() && (me().nivel == 'admin' || me().nivel == 'master'); }
+
+    match /meta/setup {
+      allow read: if true;
+      allow create: if signed() && !exists(/databases/$(db)/documents/meta/setup)
+        && getAfter(/databases/$(db)/documents/users/$(request.auth.uid)).data.nivel == 'admin';
+    }
+    match /users/{uid} {
+      allow read: if member() || (signed() && request.auth.uid == uid);
+      allow create: if admin() || (signed() && request.auth.uid == uid
+        && !exists(/databases/$(db)/documents/meta/setup) && request.resource.data.nivel == 'admin');
+      allow update, delete: if admin();
+    }
+    match /cfg/{d} { allow read, write: if member(); }
+    match /audits/{d} { allow read, write: if member(); }
+    match /results/{d} { allow read, write: if member(); }
+    match /aprov/{d} {
+      allow read: if member();
+      allow create, update: if member() && (request.resource.data.uid == request.auth.uid || staff());
+      allow delete: if staff();
+    }
+  }
+}
