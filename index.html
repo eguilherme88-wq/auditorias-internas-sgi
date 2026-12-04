@@ -538,7 +538,7 @@ try{if(!localStorage.getItem(LS)&&localStorage.getItem('sgi-auditorias-v1')){loc
 const lsGet=()=>{try{return JSON.parse(localStorage.getItem(LS))}catch(e){return null}};
 const lsSet=o=>{try{localStorage.setItem(LS,JSON.stringify(o))}catch(e){}};
 let emb=null;try{emb=JSON.parse(document.getElementById('state').textContent)}catch(e){}
-const FBV='10.14.1',FBCFG={apiKey:"AIzaSyApjXt_ALG79pmRM8nQ780cRNubP_TVE3g",authDomain:"auditorias-internas-sgi.firebaseapp.com",projectId:"auditorias-internas-sgi",storageBucket:"auditorias-internas-sgi.firebasestorage.app",messagingSenderId:"1052361109296",appId:"1:1052361109296:web:f0f281b4ab00542ca4a2f5"};
+const FBV='12.7.0',FBCFG={apiKey:"AIzaSyApjXt_ALG79pmRM8nQ780cRNubP_TVE3g",authDomain:"auditorias-internas-sgi.firebaseapp.com",projectId:"auditorias-internas-sgi",storageBucket:"auditorias-internas-sgi.firebasestorage.app",messagingSenderId:"1052361109296",appId:"1:1052361109296:web:f0f281b4ab00542ca4a2f5"};
 const FB={on:false,m:{},R:{},LAST:{},unsub:[],first:{},pend:false,needRender:false,setup:null,started:false};
 let S,dirty=false;const loc=lsGet();
 if(loc&&loc.data&&loc.data.audits&&loc.ts>((emb&&emb.savedAt)||0)){S=loc.data;dirty=!!loc.dirty}else{S=emb&&emb.audits?emb:seed()}
@@ -1847,7 +1847,7 @@ async function fbInit(){
   const mods=await Promise.race([Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js'),import(base+'firebase-firestore.js')]),to]);
   const m=FB.m=Object.assign({},...mods);
   FB.app=m.initializeApp(FBCFG);FB.auth=m.getAuth(FB.app);
-  try{FB.db=m.initializeFirestore(FB.app,{localCache:m.persistentLocalCache({tabManager:m.persistentMultipleTabManager()})})}catch(e){FB.db=m.getFirestore(FB.app)}
+  FB.db=m.getFirestore(FB.app);
   FB.on=true;S={v:1,savedAt:1,items:LIB.map(x=>({...x})),audits:[],procs:[],auditores:[],users:[],matriz:defMatriz(),cfg:{}};dirty=false;
   updFull();
   m.onAuthStateChanged(FB.auth,async u=>{fbStop();U=null;applyPerms();if(!u){fbLogin();return}
