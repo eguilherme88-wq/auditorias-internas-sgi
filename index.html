@@ -111,7 +111,7 @@ tbody tr:hover{background:var(--pn2)}
 .nw{white-space:nowrap}
 .scroll{overflow-x:auto}
 .ctrl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
-input[type=text],input[type=password],input[type=date],input[type=time],input[type=search],select,textarea{min-height:44px;padding:9px 12px;border:1px solid var(--ln);border-radius:10px;background:var(--pn);font-size:16px;width:100%}
+input[type=text],input[type=email],input[type=password],input[type=date],input[type=time],input[type=search],select,textarea{min-height:44px;padding:9px 12px;border:1px solid var(--ln);border-radius:10px;background:var(--pn);font-size:16px;width:100%}
 textarea{min-height:64px;resize:vertical;line-height:1.45}
 .ctrl select,.ctrl input{width:auto;flex:1 1 170px;max-width:300px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
@@ -573,7 +573,7 @@ function compose(){
 let dT,pT;
 function touch(){if(FB.on){dirty=true;clearTimeout(pT);pT=setTimeout(fbFlush,600);updSave();return}dirty=true;clearTimeout(dT);dT=setTimeout(()=>lsSet({data:S,ts:Date.now(),dirty:true}),300);schedule();updSave()}
 /* salvamento automático: local na hora; na página publicada, após alguns segundos sem edição */
-function busy(){const ae=document.activeElement;return $('#modal').classList.contains('on')||(ae&&ae.matches('input[type=text],input[type=search],textarea'))}
+function busy(){const ae=document.activeElement;return $('#modal').classList.contains('on')||(ae&&ae.matches('input[type=text],input[type=email],input[type=search],textarea'))}
 function schedule(ms){clearTimeout(pT);pT=setTimeout(()=>{if(!dirty)return;if(art&&busy())return schedule(2000);save()},ms||(art?5000:500))}
 document.addEventListener('focusout',()=>{if(FB.on){if(FB.needRender)setTimeout(()=>{if(!busy()&&FB.needRender){FB.needRender=false;render()}},120);return}if(dirty)schedule(art?2500:300)});
 addEventListener('online',()=>updSave());addEventListener('offline',()=>updSave());
