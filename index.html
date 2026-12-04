@@ -1882,8 +1882,10 @@ async function fbLogin(msg){const m=FB.m;let setupDone=true;try{const sd=await m
       <p class="lerr" id="lerr" role="alert">${esc(msg||'')}</p>
       <button class="btn pri" type="submit">${first?'Criar e entrar':'Entrar'}</button>
       ${first?'':'<button class="lnk" type="button" id="lfR" style="color:#ffb08a;align-self:flex-start">Esqueci minha senha</button>'}</form>
+     ${(()=>{const l=lsGet();return l&&l.data&&Array.isArray(l.data.audits)&&(l.data.audits.length||(l.data.procs||[]).length)?`<p class="hint" style="margin-top:14px">Este navegador tem dados da versão anterior (${l.data.audits.length} auditorias). <button class="lnk" type="button" id="lfB" style="color:#ffb08a">Baixar backup desses dados</button> e restaure em Configurações → Backup depois de entrar.</p>`:''})()}
      <p class="copy">© 2026 Partner Sistemas Modulares. Todos os direitos reservados.</p>`;
     const f=$('#lf'),er=$('#lerr');f.querySelector('input').focus();
+    const fb=$('#lfB');if(fb)fb.onclick=()=>{const l=lsGet(),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(l.data,null,1)],{type:'application/json'}));a.download='auditorias-backup-navegador-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove()};
     const fr=$('#lfR');if(fr)fr.onclick=async()=>{const em=f.login.value.trim();if(!em)return er.textContent='Digite seu e-mail acima e clique novamente em “Esqueci minha senha”.';
       try{await m.sendPasswordResetEmail(FB.auth,em);er.style.color='#7ee2a8';er.textContent='Se o e-mail estiver cadastrado, você receberá um link para criar nova senha.'}catch(e){er.textContent='Não foi possível enviar o e-mail ('+(e.code||e.message)+').'}};
     f.onsubmit=async e=>{e.preventDefault();er.style.color='';const d=new FormData(f),em=String(d.get('login')).trim(),pw=String(d.get('senha'));const bt=f.querySelector('button[type=submit]');
