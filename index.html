@@ -161,6 +161,7 @@ textarea{min-height:64px;resize:vertical;line-height:1.45}
 .pw{color:#c62828;font-weight:600;font-size:9pt;margin:2mm 0}
 .sig{break-inside:avoid;page-break-inside:avoid}.sg{display:grid;grid-template-columns:1fr 1fr;gap:12mm;margin-top:16mm}
 .sg div{display:flex;flex-direction:column;font-size:9pt}.sg i{border-top:.8pt solid #555;margin-bottom:4px}.sg span{color:#5f636a}
+.rpst{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin:16px 0 0;padding:12px 16px;border:1px solid var(--ln);border-radius:12px;background:var(--pn)}.rpst>div:first-child{display:flex;flex-direction:column;gap:2px}.rpst .muted{font-size:13px}.btn:disabled{opacity:.55;cursor:not-allowed}
 .pf{margin-top:10mm;padding-top:3mm;border-top:.6pt solid #d6d8dc;font-size:8pt;color:#5f636a}
 @media(max-width:600px){.ph{flex-direction:column}.phr{text-align:left}.sheet{padding:8mm 5mm}.ph{margin:-8mm -5mm 6mm;padding:7mm 5mm}.pvbar b{display:none}}
 @media print{
@@ -186,7 +187,7 @@ textarea{min-height:64px;resize:vertical;line-height:1.45}
 .qty:hover{border-color:var(--acc);color:var(--acc)}
 .pg{height:6px;width:72px;background:var(--pn2);border-radius:3px;overflow:hidden;margin:7px 0 6px}.pg i{display:block;height:100%;background:var(--c)}
 @media(max-width:600px){.ta-r{text-align:left}.ba{flex-wrap:nowrap;display:flex}}
-body.no-plan [data-notif],body.no-plan [data-new],body.no-plan [data-edit],body.no-plan #cdE,body.no-rel [data-pdf],body.no-rel #rep,body.no-chk #ni,body.no-chk [data-ei],body.no-cad #nP,body.no-cad #nU,body.no-cad [data-ep],body.no-cad [data-eu],body.no-exec #conc,body.no-exec #reab{display:none!important}
+body.no-plan [data-notif],body.no-plan [data-new],body.no-plan [data-edit],body.no-plan #cdE,body.no-rel [data-pdf],body.no-rel #rep,body.no-rel [data-prep],body.no-rel #pRep,.no-rel .rpst,body.no-chk #ni,body.no-chk [data-ei],body.no-cad #nP,body.no-cad #nU,body.no-cad [data-ep],body.no-cad [data-eu],body.no-exec #conc,body.no-exec #reab{display:none!important}
 body.locked>*:not(#lock):not(#toast){visibility:hidden}
 #lock{overflow:auto}.lk h2{font-size:28px}.lform{display:flex;flex-direction:column;gap:12px}
 .lform label{display:flex;flex-direction:column;gap:5px;font-size:14px;font-weight:500;opacity:.9}
@@ -1154,6 +1155,107 @@ async function planPDF(a,btn){
   finally{if(btn){btn.disabled=false;btn.textContent=old}}
 }
 
+/* ---------- relatórios da auditoria e por processo (visualização + PDF) ---------- */
+const RLBL={C:'Conforme',NC:'Não conforme',OBS:'Observação',NA:'N/A','':'Pendente'};
+const RCOL={C:[22,128,61],NC:[214,47,50],OBS:[176,112,0],NA:[95,99,106],'':[95,99,106]};
+function fname(p,t){return (p+'_'+t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w-]+/g,'_').replace(/_+/g,'_').slice(0,90)+'.pdf'}
+function pctTxt(c){const t=c.C+c.NC+c.OBS;return t?Math.round(c.C/t*100)+'%':'—'}
+function reqLbl(a,it){return `${it.n.filter(n=>a.normas.includes(n)).map(n=>'ISO '+n).join('/')} ${it.c} – ${it.t}`}
+function procCounts(a,proc){const c={C:0,NC:0,OBS:0,NA:0,P:0},L=procItems(a,proc);L.forEach(it=>{const r=getR(a,proc,it.id);c[r&&r.s?r.s:'P']++});return c}
+function evOf(id,r){if(!r)return '';const n=(r.img||[]).length;return (fullEv(id,r)||'')+(n?`${r.ev||(r.vi&&r.vi.length)?'\n':''}(${n} foto${n>1?'s':''} anexada${n>1?'s':''} no sistema)`:'')}
+function auditModel(a){
+  const m=IT(),c=counts(a),P=procsOf(a).filter(x=>x.p!=='Geral'||procItems(a,'Geral').some(it=>getR(a,'Geral',it.id)));
+  const B=[];
+  B.push({h:'1. Identificação da auditoria'},{kv:[['Auditoria',a.titulo],['Período',per(a)],['Status',a.status],['Normas / critérios',a.normas.map(n=>`${NORMAS[n].nome} – ${NORMAS[n].tema}`).join('\n')],['Escopo e objetivo',a.escopo],['Auditor líder',a.lider],['Equipe auditora',a.equipe],['Auditados / responsáveis',a.auditados]]});
+  B.push({h:'2. Resumo dos resultados'},{t:{head:['Conformes','Não conformidades','Observações','N/A','Pendentes','Índice de conformidade'],rows:[[c.C,c.NC,c.OBS,c.NA,c.P,pctTxt(c)].map(String)]}});
+  B.push({t:{head:['Norma','Conformes','Não conformidades','Observações','N/A'],rows:a.normas.map(n=>{const its=appl(a).filter(i=>i.n.includes(n)),k=t=>String(its.filter(i=>(a.res[i.id]||{}).s===t).length);return [NORMAS[n].nome,k('C'),k('NC'),k('OBS'),k('NA')]})}});
+  B.push({h:'3. Resultados por processo'},{t:{head:['Processo / área','Auditado','Auditor líder','C','NC','OBS','N/A','Pend.','Conformidade','Situação'],w:{0:110},
+    rows:P.map(x=>{const k=procCounts(a,x.p),f=a.pfin&&a.pfin[x.p];return [x.p==='Geral'?'Geral (sem processo)':x.p,(x.r&&x.r.r)||'—',(x.r&&x.r.a)||'—',k.C,k.NC,k.OBS,k.NA,k.P,pctTxt(k),procDone(a,x.p)?'Concluído'+(f?' em '+dth(f.em):''):'Em aberto'].map(String)}),empty:'Nenhum processo com resultados.'}});
+  ['NC','OBS'].forEach((t,i)=>{const f=Object.entries(a.res).filter(([k,r])=>r.s===t&&m[k]);
+    B.push({h:`${4+i}. ${t==='NC'?'Não conformidades':'Observações'} (${f.length})`},{t:{head:['Nº','Requisito','Processo(s)','Descrição e evidências'],w:{0:24,1:130,2:90},
+      rows:f.map(([k,r],j)=>[String(j+1),reqLbl(a,m[k])+(t==='NC'&&pastOf(a,k).some(x=>x.res[k].s==='NC')?'\nReincidente':''),(r.procs||[]).join(', ')||'—',evOf(k,r)||'(sem evidência registrada)']),empty:t==='NC'?'Nenhuma não conformidade registrada.':'Nenhuma observação registrada.'}})});
+  {const st=abStat(a);if(st.tot){B.push({h:'6. Reunião de abertura – aprovação do plano'},{t:{head:['Participante','Função','Aprovação'],rows:st.P.map(p=>{const g=st.sg[p.n];return [p.n,p.f||'—',g?'Aceite eletrônico em '+dth(g.em):'Pendente']})}});if(st.lib)B.push({p:`Execução liberada manualmente por ${a.ab.lib.nome||a.ab.lib.por} em ${dth(a.ab.lib.em)}. Justificativa: ${a.ab.lib.motivo}`,warn:1})}}
+  B.push({h:'Conclusão e assinaturas'},{p:`Foram avaliados ${c.C+c.NC+c.OBS+c.NA} de ${c.C+c.NC+c.OBS+c.NA+c.P} requisitos, com índice de conformidade de ${pctTxt(c)} (C ÷ (C + NC + OBS)). As não conformidades devem ter ação corretiva registrada e eficácia verificada.`},{sig:[[a.lider||'','Auditor líder'],['','Representante da direção']]});
+  return {kind:'RELATÓRIO DE AUDITORIA INTERNA',title:a.titulo,sub:`Período: ${per(a)} · Status: ${a.status}`,file:fname('Relatorio_auditoria',a.titulo),foot:a.titulo,B};
+}
+function procModel(a,proc){
+  const PX=procsOf(a).find(x=>x.p===proc)||{},R0=PX.r||{},pc=S.procs.find(x=>x.nome===proc),f=a.pfin&&a.pfin[proc],c=procCounts(a,proc),pn=proc==='Geral'?'Geral (sem processo)':proc;
+  const its=procItems(a,proc).slice().sort((x,y)=>x.c.localeCompare(y.c,undefined,{numeric:true}));
+  const nrm=pc?pc.normas.filter(n=>a.normas.includes(n)):a.normas;
+  const B=[];
+  B.push({h:'1. Identificação'},{kv:[['Auditoria',`${a.titulo} (${per(a)})`],['Processo / área',pn],['Data e horário',R0.d?`${fd(R0.d)} às ${R0.h||'--:--'}`:'—'],['Auditado',R0.r||(pc&&pc.dono)],['Auditor líder',R0.a],['Equipe que acompanha',R0.ac],['Normas',nrm.map(n=>NORMAS[n].nome).join(', ')],['Finalização',f?`${dth(f.em)}${f.por?' por '+f.por:''}`:'Concluído']]});
+  B.push({h:'2. Resumo dos resultados'},{t:{head:['Requisitos','Conformes','Não conformidades','Observações','N/A','Pendentes','Índice de conformidade'],rows:[[its.length,c.C,c.NC,c.OBS,c.NA,c.P,pctTxt(c)].map(String)]}});
+  const F=its.map(it=>[it,getR(a,proc,it.id)]).filter(([it,r])=>r&&(r.s==='NC'||r.s==='OBS')).sort((x,y)=>(x[1].s==='NC'?0:1)-(y[1].s==='NC'?0:1));
+  B.push({h:`3. Não conformidades e observações (${F.length})`},{t:{head:['Tipo','Requisito','Descrição e evidências'],w:{0:70,1:140},rc:0,rows:F.map(([it,r])=>[r.s,reqLbl(a,it)+(r.s==='NC'&&pastOf(a,it.id).some(x=>x.res[it.id].s==='NC')?'\nReincidente':''),evOf(it.id,r)||'(sem evidência registrada)']),empty:'Nenhuma não conformidade ou observação neste processo.'}});
+  B.push({h:`4. Resultado dos requisitos (${its.length})`},{t:{head:['Cláusula','Normas','Tema','Resultado','Evidências'],w:{0:46,1:62,2:100,3:62},rc:3,rows:its.map(it=>{const r=getR(a,proc,it.id)||{};return [it.c,it.n.filter(n=>a.normas.includes(n)).join(', '),it.t,r.s||'',evOf(it.id,r)||'—']})}});
+  B.push({h:'Assinaturas'},{sig:[[R0.a||'','Auditor líder'],[R0.r||(pc&&pc.dono)||'','Auditado / responsável pelo processo']]});
+  return {kind:'RELATÓRIO DE AUDITORIA DO PROCESSO',title:pn,sub:`${a.titulo} · ${per(a)}`,file:fname('Relatorio_processo',pn+'_'+a.titulo),foot:`${a.titulo} · ${pn}`,B};
+}
+function docView(D,txt){
+  if(!can('rel'))return deny();
+  const cell=(v,rc,i)=>i===rc?`<td><b style="color:rgb(${(RCOL[v]||RCOL['']).join(',')})">${esc(RLBL[v]!=null?RLBL[v]:v)}</b></td>`:`<td>${esc(v)}</td>`;
+  const H=D.B.map(b=>b.h?`<h2>${esc(b.h)}</h2>`:b.kv?`<table class="pt kv"><tbody>${b.kv.map(([k,v])=>`<tr><th>${k}</th><td>${esc(v||'—')}</td></tr>`).join('')}</tbody></table>`
+    :b.t?`<table class="pt"><thead><tr>${b.t.head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${b.t.rows.length?b.t.rows.map(r=>`<tr>${r.map((v,i)=>cell(v,b.t.rc,i)).join('')}</tr>`).join(''):`<tr><td colspan="${b.t.head.length}" class="pe">${b.t.empty||'—'}</td></tr>`}</tbody></table>`
+    :b.p?`<p class="${b.warn?'pw':'pnote'}">${esc(b.p)}</p>`:b.sig?`<section class="sig"><div class="sg">${b.sig.map(([n,l])=>`<div><i></i><b>${esc(n)||'&nbsp;'}</b><span>${esc(l)}</span><span>Data: ____/____/______</span></div>`).join('')}</div></section>`:'').join('\n');
+  const el=document.createElement('div');el.id='pv';el.setAttribute('role','dialog');el.setAttribute('aria-label',D.kind);
+  el.innerHTML=`<div class="pvbar"><b>${esc(D.kind.charAt(0)+D.kind.slice(1).toLowerCase())} · visualização</b><span class="sp"></span>
+    <button class="btn sm" id="pvC" type="button">Fechar</button>${txt?'<button class="btn sm" id="pvT" type="button">Copiar texto</button>':''}<button class="btn sm" id="pvD" type="button">Baixar PDF</button><button class="btn sm pri" id="pvP" type="button">Imprimir</button></div>
+   <article class="sheet"><header class="ph">${S.cfg.logo?`<div class="phl"><img src="${S.cfg.logo}" alt="Logomarca"></div>`:''}<div><small>${esc(D.kind)}</small><h1>${esc(D.title)}</h1><p>${esc(D.sub)}</p></div>
+     <div class="phr">${S.cfg.empresa?`<b class="phe">${esc(S.cfg.empresa)}</b>`:''}<small>SGI · Auditorias internas</small><p>Emitido em ${fd(TODAY)}</p></div></header>
+    ${H}<footer class="pf">© 2026 Partner Sistemas Modulares. Todos os direitos reservados. · ${esc(D.foot)}</footer></article>`;
+  document.body.appendChild(el);document.body.classList.add('pv-on');
+  const close=()=>{el.remove();document.body.classList.remove('pv-on');removeEventListener('keydown',kd)};
+  const kd=e=>{if(e.key==='Escape')close()};addEventListener('keydown',kd);
+  $('#pvC').onclick=close;$('#pvD').onclick=e=>docPDF(D,e.currentTarget);const pt=$('#pvT');if(pt)pt.onclick=()=>copy(txt);
+  $('#pvP').onclick=()=>{try{window.print()}catch(e){toast('A impressão não é permitida aqui. Use “Baixar PDF” e imprima o arquivo.')}};
+  $('#pvP').focus();
+}
+async function docPDF(D,btn){
+  const old=btn&&btn.textContent;if(btn){btn.disabled=true;btn.textContent='Gerando…'}
+  try{
+    const jsPDF=await getPDF();
+    const doc=new jsPDF({unit:'pt',format:'a4'}),W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight(),M=40;
+    const INK=[20,21,23],ACC=[255,79,0],MUT=[95,99,106],LN=[214,216,220];
+    const HH=S.cfg.logo?104:92;
+    doc.setFillColor(...INK);doc.rect(0,0,W,HH,'F');doc.setFillColor(...ACC);doc.rect(0,HH,W,3,'F');
+    let tx=M;
+    if(S.cfg.logo){try{const ip=doc.getImageProperties(S.cfg.logo),bh=56,bw=Math.min(150,Math.max(40,ip.width*(bh-12)/ip.height+16));
+      doc.setFillColor(255,255,255);doc.roundedRect(M,(HH-bh)/2,bw,bh,5,5,'F');
+      const ih=bh-12,iw=Math.min(bw-16,ip.width*ih/ip.height),ih2=iw*ip.height/ip.width;doc.addImage(S.cfg.logo,'PNG',M+(bw-iw)/2,(HH-ih2)/2,iw,ih2);tx=M+bw+16}catch(e){}}
+    doc.setTextColor(255);doc.setFont('helvetica','bold');doc.setFontSize(9);doc.text(D.kind,tx,HH/2-18);
+    doc.setFontSize(15);let TL=doc.splitTextToSize(D.title,W-M-tx-150);if(TL.length>1){doc.setFontSize(12.5);TL=doc.splitTextToSize(D.title,W-M-tx-150).slice(0,2)}
+    TL.forEach((l,i)=>doc.text(l,tx,HH/2+(TL.length>1?-3:4)+i*14));
+    doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(200);
+    doc.text(doc.splitTextToSize(D.sub,W-M-tx-150)[0],tx,HH/2+(TL.length>1?28:22));
+    if(S.cfg.empresa){doc.setFont('helvetica','bold');doc.setTextColor(255);doc.text(doc.splitTextToSize(S.cfg.empresa,140)[0],W-M,HH/2-18,{align:'right'});doc.setFont('helvetica','normal');doc.setTextColor(200)}
+    doc.text('SGI · Auditorias internas',W-M,HH/2-4,{align:'right'});doc.text('Emitido em '+fd(TODAY),W-M,HH/2+22,{align:'right'});
+    let y=HH+26;
+    const sec=t=>{if(y>H-110){doc.addPage();y=56}doc.setFont('helvetica','bold');doc.setFontSize(11.5);doc.setTextColor(...INK);doc.text(t,M,y);doc.setDrawColor(...ACC);doc.setLineWidth(1.5);doc.line(M,y+5,M+28,y+5);y+=14};
+    const tbl=o=>{doc.autoTable(Object.assign({startY:y,margin:{left:M,right:M,top:56,bottom:50},theme:'grid',
+      styles:{font:'helvetica',fontSize:8.6,cellPadding:4.5,textColor:INK,lineColor:LN,lineWidth:.5,valign:'top',overflow:'linebreak'},
+      headStyles:{fillColor:INK,textColor:255,fontStyle:'bold',fontSize:8.4},alternateRowStyles:{fillColor:[247,247,248]}},o));y=doc.lastAutoTable.finalY+18};
+    D.B.forEach(b=>{
+      if(b.h)sec(b.h);
+      else if(b.kv)tbl({body:b.kv.map(([k,v])=>[k,v||'—']),columnStyles:{0:{cellWidth:130,fontStyle:'bold',fillColor:[241,242,243]}},alternateRowStyles:{}});
+      else if(b.t){const cs={};Object.entries(b.t.w||{}).forEach(([i,w])=>cs[i]={cellWidth:w});
+        tbl({head:[b.t.head],body:b.t.rows.length?b.t.rows.map(r=>r.map((v,i)=>i===b.t.rc?(RLBL[v]!=null?RLBL[v]:v):v)):[[b.t.empty||'—',...b.t.head.slice(1).map(()=>'')]],columnStyles:cs,
+          didParseCell:d=>{if(b.t.rc!=null&&d.section==='body'&&d.column.index===b.t.rc&&b.t.rows.length){const v=b.t.rows[d.row.index][b.t.rc];d.cell.styles.textColor=RCOL[v]||MUT;d.cell.styles.fontStyle='bold'}}})}
+      else if(b.p){doc.setFont('helvetica',b.warn?'bold':'normal');doc.setFontSize(8.8);doc.setTextColor(...(b.warn?[214,47,50]:MUT));const L=doc.splitTextToSize(b.p,W-2*M);if(y+L.length*11>H-60){doc.addPage();y=56}doc.text(L,M,y);y+=L.length*11+10}
+      else if(b.sig){if(y>H-130){doc.addPage();y=56}y+=44;const cw=(W-2*M-30)/2;doc.setDrawColor(...MUT);doc.setLineWidth(.6);
+        b.sig.forEach(([n,l],i)=>{const x=M+i*(cw+30);doc.line(x,y,x+cw,y);doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setTextColor(...INK);if(n)doc.text(n,x,y+13);doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(...MUT);doc.text(l,x,y+(n?25:13));doc.text('Data: ____/____/______',x,y+(n?38:26))});y+=50}
+    });
+    const np=doc.getNumberOfPages();
+    for(let i=1;i<=np;i++){doc.setPage(i);doc.setDrawColor(...LN);doc.setLineWidth(.5);doc.line(M,H-34,W-M,H-34);doc.setFont('helvetica','normal');doc.setFontSize(7.8);doc.setTextColor(...MUT);
+      doc.text('© 2026 Partner Sistemas Modulares. Todos os direitos reservados.',M,H-22);doc.text(`${doc.splitTextToSize(D.foot,250)[0]}  ·  Página ${i} de ${np}`,W-M,H-22,{align:'right'})}
+    const blob=doc.output('blob');
+    let dl=null;try{if(window.claude&&typeof claude.use==='function')dl=await Promise.race([claude.use('downloads'),new Promise(r=>setTimeout(()=>r(null),4000))])}catch(e){}
+    if(dl){try{await dl.save({filename:D.file,data:blob});toast('PDF gerado')}catch(e){toast('O download foi cancelado ou não permitido.')}}
+    else{const u=URL.createObjectURL(blob),l=document.createElement('a');l.href=u;l.download=D.file;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);toast('PDF gerado: '+D.file)}
+  }catch(e){console.error(e);toast('Não foi possível gerar o PDF. Verifique a conexão com a internet e tente novamente.')}
+  finally{if(btn){btn.disabled=false;btn.textContent=old}}
+}
+function procReport(a,proc){if(!can('rel'))return deny();if(!procDone(a,proc))return toast('O relatório do processo é liberado quando o processo for concluído (botão “Finalizar processo”).');docView(procModel(a,proc))}
+
 /* ---------- executar ---------- */
 function pickExec(){
   if(ui.exec&&S.audits.some(a=>a.id===ui.exec))return;
@@ -1262,12 +1364,14 @@ function vExecList(a,P){
      return lib?`<section class="abb ok"><span>✓ <b>Reunião de abertura ${st.done?'aprovada':'liberada manualmente'}</b> · ${st.ok} de ${st.tot} aprovações</span><button class="btn sm" id="abS" type="button">Ver aprovações</button></section>`
       :`<section class="abb"><span>🔒 <b>Execução bloqueada</b> até a aprovação do plano na reunião de abertura · ${st.tot?`<b>${st.ok} de ${st.tot}</b> aprovações`:'participantes ainda não definidos pelo auditor líder'}</span><button class="btn sm pri" id="abS" type="button">${st.tot?'Revisar plano e aprovar':'Ver detalhes'}</button></section>`})()}
   <div class="hd" style="margin:6px 0 12px"><div><h3 style="font-size:20px">${seesAll()?'Processos da auditoria':'Seus processos nesta auditoria'}</h3><p>Clique no processo para abrir a tela de execução.</p></div></div>
-  <div class="pgrid">${seesAll()&&(P.length>1||P[0].p!=='Geral')?`<button class="pcard vg" data-open="*"><div class="pch"><span class="pt">Todos os processos</span></div><b>Visão geral</b><p class="muted" style="margin:6px 0 0;font-size:14px">Resultado consolidado de todos os processos (somente leitura).</p><span class="pgo">Abrir ›</span></button>`:''}${P.map(card_).join('')}</div>`;
+  <div class="pgrid">${seesAll()&&(P.length>1||P[0].p!=='Geral')?`<button class="pcard vg" data-open="*"><div class="pch"><span class="pt">Todos os processos</span></div><b>Visão geral</b><p class="muted" style="margin:6px 0 0;font-size:14px">Resultado consolidado de todos os processos (somente leitura).</p><span class="pgo">Abrir ›</span></button>`:''}${P.map(card_).join('')}</div>
+  ${P.length?`<section class="rpst"><div><b>Relatórios por processo</b><span class="muted">Liberados quando o processo é concluído.</span></div><div class="chips">${P.map(x=>{const ok=procDone(a,x.p);return `<button class="btn sm" data-prep="${esc(x.p)}" ${ok?'':'disabled'} title="${ok?'Abrir o relatório do processo':'Disponível quando o processo for concluído'}">${ok?'📄':'🔒'} ${esc(x.p==='Geral'?'Geral (sem processo)':x.p)}</button>`}).join('')}</div></section>`:''}`;
+  document.querySelectorAll('[data-prep]').forEach(b=>b.onclick=()=>procReport(a,b.dataset.prep));
   $('#ea').onchange=e=>{ui.exec=e.target.value;ui.proc=null;vExec()};
   {const ab_=$('#abS');if(ab_)ab_.onclick=()=>abSign(a)}
   if(!execLiberada(a))document.querySelectorAll('.pcard[data-open]:not([data-open="*"])').forEach(c=>{c.classList.add('lock');const g=c.querySelector('.pgo');if(g)g.textContent='🔒 Aguardando aprovação da abertura'});
   document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{if(b.dataset.open!=='*'&&!execLiberada(a)){toast('Aprove o plano na reunião de abertura para liberar a execução.');abSign(a);return}ui.proc=b.dataset.open;ui.open.clear();ui.q='';ui.fS='';ui.fN='';vExec();scrollTo(0,0)});
-  const rp=$('#rep');if(rp)rp.onclick=()=>report(a);
+  const rp=$('#rep');if(rp)rp.onclick=()=>docView(auditModel(a),report(a,1));
   const c=$('#conc');if(c)c.onclick=()=>{const k=counts(a);const doIt=()=>{a.status='Concluída';touch();vExec();toast('Auditoria concluída')};k.P?ask(`Ainda há ${k.P} itens pendentes. Concluir mesmo assim?`,doIt):doIt()};
   const rb=$('#reab');if(rb)rb.onclick=()=>{a.status='Em andamento';touch();vExec()};
 }
@@ -1284,7 +1388,7 @@ function vExecProc(a,proc){
     <h2>${proc==='*'?'Visão geral (consolidado)':esc(proc==='Geral'?'Geral (sem processo)':proc)}</h2>
     ${R0?`<div class="pmeta"><span><small>Data e horário</small><b>${fd(R0.d)} às ${esc(R0.h||'--:--')}</b></span><span><small>Auditado</small><b>${esc(R0.r||(pc&&pc.dono)||'—')}</b></span><span><small>Auditor líder</small><b>${esc(R0.a||'—')}</b></span>${R0.ac?`<span><small>Equipe</small><b>${esc(R0.ac)}</b></span>`:''}<span><small>Normas</small><b>${nrm.map(n=>nb(n)).join(' ')}</b></span></div>`:''}</div>
    ${proc==='*'?`<div id="hc" class="phc">${headCounts(a)}</div>`:`<div class="pprog"><div class="ppl"><b id="ppN">${d}/${t}</b><span>requisitos verificados</span></div><div class="pgp big"><i id="ppB" style="width:${t?d/t*100:0}%"></i></div>
-    <div class="chips">${R0&&seesAll()?`<button class="btn sm" data-notif="${esc(a.id)}" data-np="${esc(R0.p)}">Notificar auditores</button>`:''}${R0?'<button class="btn sm" id="cpLink">Copiar link</button>':''}</div></div>`}</section>
+    <div class="chips">${R0&&seesAll()?`<button class="btn sm" data-notif="${esc(a.id)}" data-np="${esc(R0.p)}">Notificar auditores</button>`:''}${R0?'<button class="btn sm" id="cpLink">Copiar link</button>':''}<button class="btn sm" id="pRep" type="button" ${procDone(a,proc)?'':'disabled'} title="${procDone(a,proc)?'Relatório deste processo':'Disponível quando o processo for concluído'}">${procDone(a,proc)?'📄':'🔒'} Relatório do processo</button></div></div>`}</section>
   ${proc==='*'?'<p class="alert" style="margin:0 0 12px;color:var(--ink);background:var(--pn2)">🔒 <b>Somente leitura.</b> A visão geral junta os resultados dos processos (o pior resultado prevalece). Para alterar um resultado, clique em “alterar ›” no item, que abre o processo onde ele foi registrado.</p>':''}
   <div class="ctrl">
    <span class="chips"><button class="chip" data-fn="" aria-pressed="${!ui.fN}">Todas</button>${nrm.map(n=>`<button class="chip" data-fn="${n}" aria-pressed="${ui.fN===n}">${NORMAS[n].nome}</button>`).join('')}</span>
@@ -1298,6 +1402,7 @@ function vExecProc(a,proc){
   const fp=$('#fimP');if(fp)fp.onclick=()=>{const [dd,tt]=procProg(a,proc);const go=()=>{a.pfin=a.pfin||{};a.pfin[proc]={em:new Date().toISOString(),por:U?U.login:''};if(a.status==='Planejada')a.status='Em andamento';touch();toast('Processo finalizado e marcado como concluído.');back()};dd<tt?ask(`Ainda há ${tt-dd} requisitos sem resultado neste processo. Finalizar mesmo assim? Ele aparecerá como concluído.`,go):go()};
   const rp_=$('#reP');if(rp_)rp_.onclick=()=>{if(!can('exec'))return deny();delete a.pfin[proc];touch();toast('Processo reaberto.');vExec()};
   const cl=$('#cpLink');if(cl)cl.onclick=()=>copy(procLink(a,R0.p));
+  const pr_=$('#pRep');if(pr_)pr_.onclick=()=>procReport(a,proc);
   $('#fs').onchange=e=>{ui.fS=e.target.value;vExec()};
   $('#fq').oninput=e=>{ui.q=e.target.value;clearTimeout(ui.qt);ui.qt=setTimeout(()=>{vExec();const f=$('#fq');f.focus();f.setSelectionRange(f.value.length,f.value.length)},250)};
   const box=$('#items');
@@ -1414,8 +1519,8 @@ function notifModal(a,onlyProc){
     M.querySelector(`[data-cp="${gi}"]`).onclick=()=>copy(`Para: ${to}\nAssunto: ${su}\n\n${body}`)});
 }
 
-function report(a){
-  if(!can('rel'))return deny();
+function report(a,ret){
+  if(!ret&&!can('rel'))return deny();
   const m=IT(),c=counts(a),L=[];
   L.push(`RELATÓRIO DE AUDITORIA INTERNA`,`${a.titulo}`,`Período: ${per(a)}   Status: ${a.status}`,`Normas: ${a.normas.map(n=>NORMAS[n].nome).join(', ')}`,`Processos/áreas: ${a.processos||'—'}`,`Auditor líder: ${a.lider||'—'}   Equipe: ${a.equipe||'—'}`,`Escopo: ${a.escopo||'—'}`,'');
   L.push(`RESUMO: ${c.C} conformes · ${c.NC} não conformidades · ${c.OBS} observações · ${c.NA} N/A · ${c.P} pendentes`,'');
@@ -1423,7 +1528,7 @@ function report(a){
   ['NC','OBS'].forEach(t=>{const f=Object.entries(a.res).filter(([k,r])=>r.s===t&&m[k]);L.push('',t==='NC'?'NÃO CONFORMIDADES':'OBSERVAÇÕES');if(!f.length)L.push('  Nenhuma.');f.forEach(([k,r],i)=>{const it=m[k];L.push(`  ${i+1}. ${it.n.filter(n=>a.normas.includes(n)).map(n=>'ISO '+n).join('/')} – ${it.c} ${it.t}`,`     ${r.ev||'(sem evidência registrada)'}`);if(pastOf(a,k).some(x=>x.res[k].s==='NC'))L.push('     Reincidente: NC também registrada em auditoria anterior.')})});
   {const st=abStat(a);if(st.tot){L.push('','REUNIÃO DE ABERTURA – APROVAÇÃO DO PLANO');st.P.forEach(p=>{const g=st.sg[p.n];L.push(`  ${p.n} (${p.f||'—'}): ${g?'assinado em '+dth(g.em):'pendente'}`)});if(st.lib)L.push(`  Liberada manualmente por ${a.ab.lib.nome||a.ab.lib.por} em ${dth(a.ab.lib.em)} – ${a.ab.lib.motivo}`)}}
   if(a.rot&&a.rot.length){L.push('','ROTEIRO');a.rot.forEach(r=>L.push(`  ${fd(r.d)} ${r.h||''}  ${r.p}  — auditor líder: ${r.a||'—'}${r.ac?' · acompanham: '+r.ac:''} · auditado: ${r.r||'—'}`))}
-  const txt=L.join('\n');
+  const txt=L.join('\n');if(ret)return txt;
   openM(`<h2>Relatório da auditoria</h2><pre>${esc(txt)}</pre><div class="acts"><button class="btn" data-close>Fechar</button><button class="btn pri" id="cp">Copiar texto</button></div>`);
   $('#cp').onclick=()=>copy(txt);
 }
