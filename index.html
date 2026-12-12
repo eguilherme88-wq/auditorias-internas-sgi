@@ -259,7 +259,7 @@ body.locked>*:not(#lock):not(#toast){visibility:hidden}
 @media(max-width:860px){.phd{top:58px}}@media(max-width:600px){.pmeta{gap:4px 14px}.pprog{flex:1 1 100%}.phd{position:static}}
 .cxl{display:block;font-size:12px;font-weight:700;color:var(--mut);margin:0 0 3px;letter-spacing:.01em}
 .it h3{font-size:17px}
-.ibox{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px}
+.ibox{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.3fr);gap:10px}.ibox .ibc p{font-size:13.5px!important;line-height:1.45}@media(max-width:900px){.ibox{grid-template-columns:minmax(0,1fr)}}
 .ibx{display:block;background:var(--pn2);border-radius:10px;padding:10px 12px}.ibx p{margin:0!important;font-size:14.5px!important;color:var(--ink)!important;line-height:1.5}
 .ibc{border-left:3px solid var(--q)}.ibv{border-left:3px solid var(--acc)}
 .phs{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
@@ -273,6 +273,10 @@ body.locked>*:not(#lock):not(#toast){visibility:hidden}
 .vsw{display:inline-flex;align-items:center;gap:8px}.vsw small{color:var(--mut);font-size:12.5px;font-weight:600}.vsw .seg button{min-width:48px;min-height:34px}
 .vsw .seg button[data-ok="1"][aria-pressed=true]{background:var(--c);color:#fff}.vsw .seg button[data-ok="0"][aria-pressed=true]{background:var(--na);color:#fff}
 .vi textarea{margin-top:8px;min-height:64px;width:100%}.vi .vro{margin:6px 0 0;font-size:14px;color:var(--ink)}.vi.ok{border-color:var(--c)}
+.vst{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}.vst small{color:var(--mut);font-size:12.5px;font-weight:600}.vst .seg button{min-width:52px;min-height:34px}
+.vi.s-C{border-color:var(--c)}.vi.s-NC{border-color:var(--nc)}.vi.s-OBS{border-color:var(--obs)}.vi.s-NA{border-color:var(--na)}
+.rst{align-self:start;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;padding:6px 12px;border-radius:99px;border:1px solid var(--ln);background:var(--pn2);color:var(--mut);white-space:nowrap}
+.rst.C{background:var(--c);color:#fff;border-color:var(--c)}.rst.NC{background:var(--nc);color:#fff;border-color:var(--nc)}.rst.OBS{background:var(--obs);color:#111;border-color:var(--obs)}.rst.NA{background:var(--na);color:#fff;border-color:var(--na)}
 .vrow{display:flex;gap:8px;align-items:flex-start;margin-bottom:8px}.vrow textarea{flex:1;min-height:52px}
 .phb{gap:6px}.phb svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
 .imv{display:grid;place-items:center;background:#000;border-radius:10px;overflow:hidden}.imv img{max-width:100%;max-height:68vh;display:block}
@@ -328,10 +332,10 @@ body.mini .tabs a{position:relative}body.mini .bdg{position:absolute;top:4px;rig
 .hint{font-size:13px;font-weight:400;color:var(--mut)}
 .ctx{margin:0;padding:12px 14px;border-radius:10px;background:var(--pn2);border-left:4px solid var(--acc);font-size:15px;line-height:1.5}
 .alert{margin-top:12px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--nc) 12%,transparent);color:var(--nc);font-size:14px;font-weight:500}
-.seg button[aria-pressed=true][data-v=C]{background:var(--c);color:#fff}
-.seg button[aria-pressed=true][data-v=NC]{background:var(--nc);color:#fff}
-.seg button[aria-pressed=true][data-v=OBS]{background:var(--obs);color:#111}
-.seg button[aria-pressed=true][data-v=NA]{background:var(--na);color:#fff}
+.seg button[aria-pressed=true][data-v=C],.seg button[aria-pressed=true][data-vs=C]{background:var(--c);color:#fff}
+.seg button[aria-pressed=true][data-v=NC],.seg button[aria-pressed=true][data-vs=NC]{background:var(--nc);color:#fff}
+.seg button[aria-pressed=true][data-v=OBS],.seg button[aria-pressed=true][data-vs=OBS]{background:var(--obs);color:#111}
+.seg button[aria-pressed=true][data-v=NA],.seg button[aria-pressed=true][data-vs=NA]{background:var(--na);color:#fff}
 .hist{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--mut)}
 .hc{display:inline-flex;gap:5px;align-items:center;padding:3px 8px;border-radius:6px;background:var(--pn2);border:1px solid var(--ln);color:var(--ink);white-space:nowrap}
 .hc i,.dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
@@ -1178,19 +1182,20 @@ function vTxt(it){const L=vList(it);return L.length>1?L.map(x=>'• '+x).join('\
 function viGet(r,k,t){const q=r&&r.vi&&r.vi[k];return q&&(!q.t||q.t===t)?q:{}}
 function hasData(r){return !!(r&&(r.s||r.ev||(r.img&&r.img.length)||(r.vi&&r.vi.some(q=>q&&(q.ok!=null||q.ev)))))}
 function recEmpty(r){return !hasData(r)&&!r.vc}
-function fullEv(id,r){const it=S.items.find(i=>i.id===id),sub=vList(it).map((t,k)=>{const q=viGet(r,k,t);return q.ok===true?`✓ ${t}${q.ev?': '+q.ev:''}`:q.ok===false?`✗ ${t} (não verificado)`:''}).filter(Boolean);return [r.ev||'',...sub].filter(Boolean).join('\n')}
+function viTop(it,r){const rk={NC:4,OBS:3,C:2,NA:1};let top='';vList(it).forEach((t,k)=>{const q=viGet(r,k,t);if(q.ok===true&&q.s&&(rk[q.s]||0)>(rk[top]||0))top=q.s});return top}
+function fullEv(id,r){const it=S.items.find(i=>i.id===id),sub=vList(it).map((t,k)=>{const q=viGet(r,k,t);return q.ok===true?`✓ ${t}${q.s?' ['+(q.s==='NA'?'N/A':q.s)+']':''}${q.ev?': '+q.ev:''}`:q.ok===false?`✗ ${t} (não verificado)`:''}).filter(Boolean);return [r.ev||'',...sub].filter(Boolean).join('\n')}
 function vcOf(a,proc,id){if(proc==='*')return Object.values(a.rp||{}).some(m=>m&&m[id]&&m[id].vc);return !!(getR(a,proc,id)||{}).vc}
 function ctxOf(it){if(it.x)return it.x;try{const c=catFind(it);return c?c.x:''}catch(e){return ''}}
 function viBox(it,r,proc,ro){const L=vList(it);if(!L.length)return '<p>—</p>';
   if(proc==='*')return L.length>1?`<ul class="vil bl">${L.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:`<p>${esc(L[0])}</p>`;
-  return `<ul class="vil">${L.map((t,k)=>{const q=viGet(r,k,t);return `<li class="vi ${q.ok===true?'ok':''}" data-k="${k}"><div class="vih"><span class="vit">${esc(t)}</span><span class="vsw"><small>Verificado?</small><span class="seg" role="group" aria-label="Verificado?"><button type="button" data-ok="1" aria-pressed="${q.ok===true}" ${ro?'disabled':''}>Sim</button><button type="button" data-ok="0" aria-pressed="${q.ok===false}" ${ro?'disabled':''}>Não</button></span></span></div>
-   ${q.ok===true?(ro?(q.ev?`<p class="vro">${esc(q.ev)}</p>`:''):`<textarea data-vev="${k}" placeholder="Evidência deste item: documento, registro, entrevistado, local." aria-label="Evidência: ${esc(t)}">${esc(q.ev||'')}</textarea>`):''}</li>`}).join('')}</ul>`}
+  return `<ul class="vil">${L.map((t,k)=>{const q=viGet(r,k,t);return `<li class="vi ${q.ok===true?'ok':''} ${q.ok===true&&q.s?'s-'+q.s:''}" data-k="${k}"><div class="vih"><span class="vit">${esc(t)}</span><span class="vsw"><small>Verificado?</small><span class="seg" role="group" aria-label="Verificado?"><button type="button" data-ok="1" aria-pressed="${q.ok===true}" ${ro?'disabled':''}>Sim</button><button type="button" data-ok="0" aria-pressed="${q.ok===false}" ${ro?'disabled':''}>Não</button></span></span></div>
+   ${q.ok===true?`<div class="vst"><small>Resultado</small><span class="seg" role="group" aria-label="Resultado do item">${['C','NC','OBS','NA'].map(v=>`<button type="button" data-vs="${v}" aria-pressed="${q.s===v}" title="${STS[v]}" ${ro?'disabled':''}>${v==='NA'?'N/A':v}</button>`).join('')}</span></div>`+(ro?(q.ev?`<p class="vro">${esc(q.ev)}</p>`:''):`<textarea data-vev="${k}" placeholder="${q.s==='NC'?'Descreva a não conformidade: evidência objetiva e local.':'Evidência deste item: documento, registro, entrevistado, local.'}" aria-label="Evidência: ${esc(t)}">${esc(q.ev||'')}</textarea>`):''}</li>`}).join('')}</ul>`}
 function card(a,it,proc){
   const r=getR(a,proc,it.id)||{},past=pastOf(a,it.id),pNC=past.filter(x=>x.res[it.id].s==='NC');
   const open=ui.open.has(it.id),ro=proc==='*'||!can('exec'),cx=ctxOf(it),imgs=r.img||[],vc=vcOf(a,proc,it.id);
   return `<article class="it s-${r.s||'P'}${vc?' vc':''}" data-it="${esc(it.id)}">
    <div><div class="cls">${it.n.filter(n=>a.normas.includes(n)).map(n=>nb(n,it.c)).join('')}${vc?'<span class="vctag">📍 Verificar em campo</span>':''}</div><span class="cxl">Tema</span><h3>${esc(it.t)}</h3></div>
-   <div class="seg ${proc==='*'?'ro':''}" role="group" aria-label="Resultado">${['C','NC','OBS','NA'].map(v=>`<button type="button" data-v="${v}" aria-pressed="${r.s===v}" title="${STS[v]}" ${ro?'disabled':''}>${v==='NA'?'N/A':v}</button>`).join('')}</div>
+   ${proc==='*'?`<div class="seg ro" role="group" aria-label="Resultado">${['C','NC','OBS','NA'].map(v=>`<button type="button" data-v="${v}" aria-pressed="${r.s===v}" title="${STS[v]}" disabled>${v==='NA'?'N/A':v}</button>`).join('')}</div>`:`<span class="rst ${r.s||''}" title="Resultado do requisito: o pior resultado entre os itens verificados">${r.s?STS[r.s]:'Pendente'}</span>`}
    <div class="full ibox">${cx?`<div class="ibx ibc"><span class="cxl">Contexto da cláusula</span><p>${esc(cx)}</p></div>`:''}<div class="ibx ibv"><span class="cxl">O que verificar</span>${viBox(it,r,proc,ro)}</div></div>
    ${proc==='*'&&r.procs&&r.procs.length?`<p class="full rin">🔒 Somente leitura · Registrado em: ${r.procs.map(n=>`<button type="button" class="lnk gop" data-gop="${esc(n)}">${esc(n==='Geral'?'Geral (sem processo)':n)} — alterar ›</button>`).join(' ')}</p>`:''}
    <div class="full"><span class="cxl">Evidências</span><textarea data-ev placeholder="${proc==='*'?'Somente leitura — as evidências são registradas dentro de cada processo.':r.s==='NC'?'Descreva a não conformidade: requisito, evidência objetiva e local.':'Documentos, registros, entrevistados, locais observados.'}" aria-label="Evidências" ${ro?'readonly':''}>${esc(r.ev)}</textarea>
@@ -1308,9 +1313,13 @@ function vExecProc(a,proc){
       if(a.status==='Planejada'){a.status='Em andamento'}
       art_.outerHTML=card(a,it,proc);hydrateImgs(box);upd();touch();return}
     const vb=e.target.closest('[data-ok]');if(vb){if(proc==='*')return;if(!can('exec'))return deny();const k=+vb.closest('[data-k]').dataset.k,t=vList(it)[k],r=W(id);r.ev=art_.querySelector('textarea[data-ev]').value;
-      r.vi=r.vi||[];while(r.vi.length<=k)r.vi.push({});const ok=vb.dataset.ok==='1',q=viGet(r,k,t);const nq={t,ev:q.ev||''};if(q.ok!==ok)nq.ok=ok;r.vi[k]=nq;
+      r.vi=r.vi||[];while(r.vi.length<=k)r.vi.push({});const ok=vb.dataset.ok==='1',q=viGet(r,k,t);const nq={...q,t,ev:q.ev||''};if(q.ok!==ok)nq.ok=ok;else delete nq.ok;r.vi[k]=nq;{const d=viTop(it,r);if(d||r.vi.some(x=>x&&x.s))r.s=d}
       if(recEmpty(r))delete a.rp[proc][id];consol(a,id);if(a.status==='Planejada')a.status='Em andamento';
       art_.outerHTML=card(a,it,proc);hydrateImgs(box);upd();touch();if(nq.ok===true){const ta=box.querySelector(`[data-it="${CSS.escape(id)}"] [data-vev="${k}"]`);if(ta)ta.focus()}return}
+    const vs=e.target.closest('[data-vs]');if(vs){if(proc==='*')return;if(!can('exec'))return deny();const k=+vs.closest('[data-k]').dataset.k,t=vList(it)[k],r=W(id);r.ev=art_.querySelector('textarea[data-ev]').value;
+      r.vi=r.vi||[];while(r.vi.length<=k)r.vi.push({});const q={...viGet(r,k,t),t};if(q.s===vs.dataset.vs)delete q.s;else q.s=vs.dataset.vs;r.vi[k]=q;r.s=viTop(it,r);
+      if(recEmpty(r))delete a.rp[proc][id];consol(a,id);if(a.status==='Planejada')a.status='Em andamento';
+      art_.outerHTML=card(a,it,proc);hydrateImgs(box);upd();touch();const ta=box.querySelector(`[data-it="${CSS.escape(id)}"] [data-vev="${k}"]`);if(ta&&q.s)ta.focus();return}
     const fv=e.target.closest('[data-vc]');if(fv){if(proc==='*')return;if(!can('exec'))return deny();const r=W(id);r.ev=art_.querySelector('textarea[data-ev]').value;if(r.vc)delete r.vc;else r.vc=true;if(recEmpty(r))delete a.rp[proc][id];consol(a,id);
       if(ui.fS==='F'&&!r.vc){touch();vExec();return}art_.outerHTML=card(a,it,proc);hydrateImgs(box);const o=$('#fs option[value="F"]');if(o)o.textContent=`📍 Verificar em campo (${procItems(a,proc).filter(x=>vcOf(a,proc,x.id)).length})`;touch();toast(r.vc?'Item marcado para verificar em campo.':'Marcação removida.');return}
     const vw=e.target.closest('[data-view]');if(vw){const r=getR(a,proc,id)||{};viewImg(r.img||[],+vw.dataset.view);return}
