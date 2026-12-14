@@ -1778,6 +1778,10 @@ function vCfg(){
     <p class="muted" style="margin:0 0 12px">Endereço usado nos links enviados aos auditores (e-mail e convite de agenda). Use o endereço onde a equipe acessa as mesmas auditorias.</p>
     <label style="display:flex;flex-direction:column;gap:5px;font-size:14px;font-weight:500;max-width:720px">Endereço do portal<input type="text" id="ptU" value="${esc(S.cfg.portal||APP_URL)}" inputmode="url"></label>
     <p class="hint" style="margin:8px 0 0">Exemplos: ${esc(APP_URL)} (app instalado / GitHub) ou o link da página no Claude, se a equipe usa os dados compartilhados de lá.</p></section>`:''}
+   ${FB.on&&seesAll()?`<section class="card"><h3 style="font-size:20px;margin-bottom:6px">Integração com a Análise Crítica</h3>
+    <p class="muted" style="margin:0 0 8px">Envia ao app <b>Análise Crítica da Diretoria</b>, mês a mês, o <b>índice de conformidade</b> das auditorias (C ÷ (C + NC + OBS)) e o <b>cumprimento do programa</b> (auditorias concluídas ÷ previstas no ano). Só números são enviados: nenhum processo, auditor ou constatação.</p>
+    <p class="muted" style="margin:0 0 12px">Gere a chave, copie e cole no app Análise Crítica em <b>Indicadores › Integrar Auditorias</b>. Os números se atualizam sozinhos a cada alteração.</p>
+    <div class="chips" style="align-items:center"><input type="text" id="acK" readonly value="${S.cfg.integracaoChave?esc(FBCFG.projectId+':'+S.cfg.integracaoChave):''}" placeholder="Nenhuma chave gerada" style="flex:1;min-width:260px;font:13px ui-monospace,Menlo,monospace"><button class="btn" id="acC" type="button">Copiar</button><button class="btn pri" id="acG" type="button">${S.cfg.integracaoChave?'Gerar nova chave':'Gerar chave'}</button></div></section>`:''}
    ${can('bkp')?`<section class="card"><h3 style="font-size:20px;margin-bottom:6px">Backup</h3>
     <p class="muted" style="margin:0 0 12px">Cópia completa: ${n} auditorias, ${f} constatações, ${S.items.length} itens de checklist, ${S.procs.length} processos, ${S.auditores.length} auditores e ${S.users.length} usuários. Copie e guarde em um arquivo .json.</p>
     <textarea id="bj" readonly style="min-height:150px;font:13px ui-monospace,Menlo,monospace">${esc(JSON.stringify(S))}</textarea>
@@ -1801,6 +1805,12 @@ function vCfg(){
       const cx=cv.getContext('2d');cx.drawImage(im,0,0,cv.width,cv.height);S.cfg.logo=cv.toDataURL('image/png');touch();vCfg();toast('Logomarca salva')};im.onerror=()=>toast('Não foi possível ler a imagem.');im.src=rd.result};rd.readAsDataURL(file)};
   const lr=$('#lgR');if(lr)lr.onclick=()=>{delete S.cfg.logo;touch();vCfg();toast('Logomarca removida')};
   const ln=$('#lgN');if(ln)ln.oninput=()=>{S.cfg.empresa=ln.value;touch()};
+  const acG=$('#acG');if(acG)acG.onclick=()=>{if(!seesAll())return deny();const old=S.cfg.integracaoChave;
+    if(old&&!confirm('Gerar uma nova chave? A chave atual deixa de funcionar e será preciso colar a nova no app Análise Crítica.'))return;
+    if(old)FB.LAST['integracaoAnaliseCritica/'+old]='__apagar__';
+    S.cfg.integracaoChave=novaChaveAC();touch();render();toast('Chave gerada. Copie e cole no app Análise Crítica em Indicadores › Integrar Auditorias.')};
+  const acC=$('#acC');if(acC)acC.onclick=async()=>{const v=($('#acK')||{}).value;if(!v)return toast('Gere a chave primeiro.');
+    try{await navigator.clipboard.writeText(v);toast('Chave copiada.')}catch(e){$('#acK').select();toast('Selecione a chave e copie com Ctrl+C.')}};
   const pu=$('#ptU');if(pu)pu.onchange=()=>{const v=pu.value.trim();if(v&&!/^https:\/\//.test(v)){toast('Informe um endereço começando com https://');return}S.cfg.portal=v;touch();toast('Endereço do portal salvo')};
   if(!can('bkp'))return;
   $('#bC').onclick=()=>copy(JSON.stringify(S));
@@ -1950,7 +1960,28 @@ const wantFB=(location.protocol==='https:'||location.hostname==='localhost')&&!i
 const stable=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.keys(x).sort().reduce((o,k2)=>(o[k2]=x[k2],o),{}):x);
 const clone=v=>JSON.parse(JSON.stringify(v));
 const kid=t=>sha256(String(t)).slice(0,16);
+/* ---------- Integração com a Análise Crítica da Diretoria (Partner) ----------
+   Resumo mensal só com números, publicado em integracaoAnaliseCritica/{chave}
+   (chave em cfg/main › cfg.integracaoChave). Cada auditoria conta no mês do início;
+   auditorias canceladas ficam fora da conformidade, mas contam como não realizadas
+   no cumprimento do programa. Meses futuros não entram.
+   - conformidade: C ÷ (C + NC + OBS) × 100 das auditorias iniciadas no mês;
+   - cumprimentoAcum: auditorias concluídas ÷ previstas de janeiro até o mês × 100. */
+function resumoIntegracaoAC(){
+  const lim=TODAY.slice(0,7),pct=(a,b)=>b?Math.round(1000*a/b)/10:null,m={};
+  const mes=k=>m[k]||(m[k]={auditorias:0,concluidas:0,canceladas:0,C:0,NC:0,OBS:0});
+  S.audits.forEach(a=>{const k=String(a.inicio||'').slice(0,7);if(!/^\d{4}-\d{2}$/.test(k)||k>lim)return;const x=mes(k);x.auditorias++;
+    if(a.status==='Concluída')x.concluidas++;if(a.status==='Cancelada'){x.canceladas++;return}
+    const c=counts(a);x.C+=c.C;x.NC+=c.NC;x.OBS+=c.OBS});
+  const out={};
+  [...new Set(Object.keys(m).map(k=>k.slice(0,4)))].sort().forEach(ano=>{let p=0,r=0,ok=false;
+    for(let i=1;i<=12;i++){const k=ano+'-'+String(i).padStart(2,'0');if(k>lim)break;const x=m[k];if(x){ok=true;p+=x.auditorias;r+=x.concluidas}if(!ok)continue;
+      const y=x||{auditorias:0,concluidas:0,canceladas:0,C:0,NC:0,OBS:0};
+      out[k]={...y,conformidade:pct(y.C,y.C+y.NC+y.OBS),cumprimentoAcum:pct(r,p)}}});
+  return out}
+function novaChaveAC(){const a=new Uint8Array(30);crypto.getRandomValues(a);return btoa(String.fromCharCode(...a)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 function splitS(){const D={};
+  if(FB.on&&S.cfg&&S.cfg.integracaoChave)D['integracaoAnaliseCritica/'+S.cfg.integracaoChave]={versao:1,meses:resumoIntegracaoAC()};
   D['cfg/main']=clone({items:S.items,procs:S.procs,auditores:S.auditores,matriz:S.matriz,cfg:S.cfg});
   S.audits.forEach(a=>{const {rp,res,pfin,ab,...rest}=a,base=clone(rest);
     if(ab)base.ab=clone({part:ab.part||[],...(ab.lib?{lib:ab.lib}:{})});
@@ -1976,7 +2007,7 @@ function applyRemote(){const n=joinS(FB.R);S.items=n.items;S.procs=n.procs;S.aud
   if(U){const me=S.users.find(x=>x.id===U.id);if(!me||!me.ativo){toast('Seu acesso foi desativado.');FB.m.signOut(FB.auth);return}Object.assign(U,{nome:me.nome,nivel:me.nivel,auditor:me.auditor});applyPerms()}}
 function fbFlush(){if(!FB.on||!U||!FB.started)return;clearTimeout(pT);const m=FB.m,D=splitS(),ops=[];
   Object.entries(D).forEach(([p,v])=>{const st=stable(v);if(FB.LAST[p]!==st){ops.push([p,v]);FB.LAST[p]=st;FB.R[p]=v}});
-  Object.keys(FB.LAST).forEach(p=>{if(/^(cfg|audits|results|aprov)\//.test(p)&&!(p in D)){ops.push([p,null]);delete FB.LAST[p];delete FB.R[p]}});
+  Object.keys(FB.LAST).forEach(p=>{if(/^(cfg|audits|results|aprov|integracaoAnaliseCritica)\//.test(p)&&!(p in D)){ops.push([p,null]);delete FB.LAST[p];delete FB.R[p]}});
   dirty=false;updSave();
   for(let i=0;i<ops.length;i+=400){const b=m.writeBatch(FB.db);ops.slice(i,i+400).forEach(([p,v])=>{const [c,id]=p.split('/');const r=m.doc(FB.db,c,id);v===null?b.delete(r):b.set(r,v)});
     b.commit().catch(e=>{console.error(e);toast(e&&e.code==='permission-denied'?'Sem permissão para gravar esta alteração no servidor.':'Erro ao salvar no servidor: '+(e&&(e.code||e.message)))})}}
