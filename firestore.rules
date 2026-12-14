@@ -24,6 +24,17 @@ service cloud.firestore {
     match /cfg/{d} { allow read, write: if member(); }
     match /audits/{d} { allow read, write: if member(); }
     match /results/{d} { allow read, write: if member(); }
+    // Integração com a Análise Crítica da Diretoria (Partner): resumo mensal só com
+    // números, legível por quem tem a chave (guardada em cfg/main); ninguém lista.
+    match /integracaoAnaliseCritica/{chave} {
+      allow get: if true;
+      allow list: if false;
+      allow create, update: if member()
+        && getAfter(/databases/$(db)/documents/cfg/main).data.cfg.integracaoChave == chave
+        && request.resource.data.keys().hasOnly(['versao', 'meses'])
+        && request.resource.data.meses is map;
+      allow delete: if member();
+    }
     match /aprov/{d} {
       allow read: if member();
       allow create, update: if member() && (request.resource.data.uid == request.auth.uid || staff());
