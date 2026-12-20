@@ -559,6 +559,21 @@ const LIB=[
 ['g101','QAS','10.1','Generalidades (melhoria)','Oportunidades de melhoria determinadas e ações implementadas para atender requisitos e aumentar o desempenho e a satisfação.'],
 ].map(([id,n,c,t,v])=>({id,n:[...n].map(x=>LET[x]),c,t,v}));
 const LIB_V2=new Set(['q512','b511','q521','q522','b533','q612','as614','s6123','g621','g622','q712','q713','q714','q7152','as742','as743','g752','g753','q821','q822','q823','q824','q832','q833','q834','q835','q836','q842','q843','s8142','s8143','q854','q856','q872','b88','q913','s912','g922','q932','q933','b932','g101']);
+/* perguntas do processo Comercial e vendas (12/2026): incluídas uma única vez */
+const QCOM=[
+ ['a612','Em vendas de serviços ou projetos sob demanda, o comercial identifica se a entrega gerará resíduos específicos, necessidade de licenciamento ou transporte de produto perigoso?',['a613']],
+ ['as743','Como informações ambientais relevantes são repassadas aos clientes (ex.: fichas de segurança/FDS, orientações de descarte)?',[]],
+ ['s814','Se a equipe comercial fecha contratos de prestação de serviços em planta de clientes, quais requisitos de SST (integração, documentação, NR, EPIs) são levantados na venda para não gerar surpresa na hora da execução?',['s8142']],
+ ['g73','Vendedores externos que visitam obras ou indústrias sabem dos riscos de deslocamento, trânsito e regras de segurança dos clientes?',[]],
+ ['s6121','O comercial considera riscos ergonômicos ou de trabalho em campo/viagens da própria equipe de vendas?',[]]];
+function qComUp(){const sp=x=>String(x||'').split(/\r?\n/).map(y=>y.trim()).filter(Boolean);S.cfg=S.cfg||{};if(S.cfg.qCom1)return false;const C=(S.procs||[]).find(p=>/^comercial/i.test(p.nome||''));if(!C)return false;
+  QCOM.forEach(([id,q,lk])=>{const it=S.items.find(i=>i.id===id);if(!it)return;it.vp=it.vp||{};
+    if(!it.pr||!it.pr.length){const G=sp(it.v),P=S.procs.filter(p=>p.ativo!==false&&(!p.normas||!p.normas.length||it.n.some(n=>p.normas.includes(n))));
+      it.pr=P.map(p=>p.id);if(!it.pr.includes(C.id))it.pr.push(C.id);if(G.length)it.pr.forEach(pid=>{if(!sp(it.vp[pid]).length)it.vp[pid]=G.join('\n')});it.v=''}
+    else if(!it.pr.includes(C.id))it.pr.push(C.id);
+    const L=sp(it.vp[C.id]);if(!L.includes(q))L.push(q);it.vp[C.id]=L.join('\n');
+    const lks=lk.filter(x=>S.items.some(i=>i.id===x));if(lks.length){it.vr=it.vr||{};it.vr[C.id]=it.vr[C.id]||{};it.vr[C.id][q]=lks}});
+  S.cfg.qCom1=true;return true}
 function libUp(){S.cfg=S.cfg||{};if((S.cfg.libV||1)>=2)return false;const have=new Set(S.items.map(i=>i.id));
   /* auditorias já existentes mantêm a lista de requisitos que tinham (os novos itens só entram se forem marcados no planejamento) */
   (S.audits||[]).forEach(a=>{if(!a.reqs)a.reqs=S.items.filter(it=>it.n.some(n=>(a.normas||[]).includes(n))&&!it.off).map(i=>i.id)});LIB.filter(x=>LIB_V2.has(x.id)&&!have.has(x.id)).forEach(x=>S.items.push({...x}));S.cfg.libV=2;return true}
@@ -606,7 +621,7 @@ const FBV='12.7.0',FBCFG={apiKey:"AIzaSyApjXt_ALG79pmRM8nQ780cRNubP_TVE3g",authD
 const FB={on:false,m:{},R:{},LAST:{},unsub:[],first:{},pend:false,needRender:false,setup:null,started:false};
 let S,dirty=false;const loc=lsGet();
 if(loc&&loc.data&&loc.data.audits&&loc.ts>((emb&&emb.savedAt)||0)){S=loc.data;dirty=!!loc.dirty}else{S=emb&&emb.audits?emb:seed()}
-if(S.items&&libUp())dirty=true;
+if(S.items&&libUp())dirty=true;if(S.items&&qComUp())dirty=true;
 if(S.savedAt===0){const a=S.audits.find(x=>x.id==='a2612');if(a&&!(a.rot&&a.rot.length))a.rot=[
  {d:'2026-12-07',h:'08:30',p:'Reunião de abertura',a:'Equipe',r:'Direção e gestores'},
  {d:'2026-12-07',h:'09:30',p:'Liderança, contexto e riscos',a:'Ana Ribeiro',r:'Diretoria'},
@@ -2161,7 +2176,7 @@ function joinS(R){const c=R['cfg/main']||{},rs={},ap={};
 function applyRemote(){const n=joinS(FB.R);S.items=n.items;S.procs=n.procs;S.auditores=n.auditores;S.matriz=n.matriz;S.cfg=n.cfg;
   const by=Object.fromEntries(S.audits.map(a=>[a.id,a]));S.audits=n.audits.map(x=>{const o=by[x.id];if(o){Object.keys(o).forEach(k=>delete o[k]);Object.assign(o,x);return o}return x});
   S.users=Object.entries(FB.R).filter(([p])=>p.startsWith('users/')).map(([p,d])=>({id:p.slice(6),nome:d.nome||'',login:d.email||'',email:d.email||'',nivel:d.nivel||'usuario',auditor:d.auditor||'',ativo:d.ativo!==false})).sort((x,y)=>x.nome.localeCompare(y.nome));
-  if(U){const me=S.users.find(x=>x.id===U.id);if(!me||!me.ativo){toast('Seu acesso foi desativado.');FB.m.signOut(FB.auth);return}Object.assign(U,{nome:me.nome,nivel:me.nivel,auditor:me.auditor});applyPerms();if(FB.R['cfg/main']&&libUp())setTimeout(touch,0)}}
+  if(U){const me=S.users.find(x=>x.id===U.id);if(!me||!me.ativo){toast('Seu acesso foi desativado.');FB.m.signOut(FB.auth);return}Object.assign(U,{nome:me.nome,nivel:me.nivel,auditor:me.auditor});applyPerms();if(FB.R['cfg/main']&&(libUp()|qComUp()))setTimeout(touch,0)}}
 function fbFlush(){if(!FB.on||!U||!FB.started)return;clearTimeout(pT);const m=FB.m,D=splitS(),ops=[];
   Object.entries(D).forEach(([p,v])=>{const st=stable(v);if(FB.LAST[p]!==st){ops.push([p,v]);FB.LAST[p]=st;FB.R[p]=v}});
   Object.keys(FB.LAST).forEach(p=>{if(/^(cfg|audits|results|aprov|integracaoAnaliseCritica)\//.test(p)&&!(p in D)){ops.push([p,null]);delete FB.LAST[p];delete FB.R[p]}});
