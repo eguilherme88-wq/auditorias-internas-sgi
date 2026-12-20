@@ -641,6 +641,8 @@ const per=a=>a.inicio===a.fim||!a.fim?fd(a.inicio):`${fd(a.inicio).slice(0,5)} a
 const stCls=s=>esc((s||'').split(' ')[0]);
 const byDate=(x,y)=>x.inicio.localeCompare(y.inicio);
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),3200)}
+/* item do checklist vale para o processo? (sem processos definidos = todos) */
+function itProc(it,pc){if(!pc||!it.pr||!it.pr.length)return true;const v=it.pr.filter(id=>S.procs.some(p=>p.id===id));return !v.length||v.includes(pc.id)}
 function appl(a){return S.items.filter(it=>(it.n.some(n=>a.normas.includes(n))&&!it.off&&(!a.reqs||a.reqs.includes(it.id)))||(a.res[it.id]&&a.res[it.id].s&&it.n.some(n=>a.normas.includes(n))))}
 function counts(a){const c={C:0,NC:0,OBS:0,NA:0,P:0};appl(a).forEach(it=>{const r=a.res[it.id];c[r&&r.s?r.s:'P']++});return c}
 function findings(){const m=IT(),out=[];S.audits.forEach(a=>Object.entries(a.res).forEach(([k,r])=>{if((r.s==='NC'||r.s==='OBS')&&m[k])out.push({a,it:m[k],r,k})}));return out.sort((x,y)=>y.a.inicio.localeCompare(x.a.inicio))}
@@ -656,7 +658,7 @@ checklist:'<path d="M10 6h11M10 12h11M10 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1
 configuracoes:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
 cadastros:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/>'};
 const now=new Date();
-const ui={tab:'painel',cy:now.getFullYear(),cm:now.getMonth(),exec:null,fN:'',fS:'',q:'',open:new Set(),hN:'',hT:'',hE:'',mN:'',lN:'',lQ:'',py:''};
+const ui={tab:'painel',cy:now.getFullYear(),cm:now.getMonth(),exec:null,fN:'',fS:'',q:'',open:new Set(),hN:'',hT:'',hE:'',mN:'',lN:'',lP:'',lQ:'',py:''};
 function route(){const h=location.hash.slice(1),m=h.match(/^exec-([a-z0-9]+)-([a-z0-9]+)$/i),m2=h.match(/^abertura-([a-z0-9]+)$/i);
   if(m2){const a=S.audits.find(x=>x.id===m2[1]);ui.tab='auditoria';if(a){ui.exec=a.id;ui.proc=null}render();if(a){if(U)setTimeout(()=>abSign(a),30);else ui.pendAb=a.id}return}
   if(m){const a=S.audits.find(x=>x.id===m[1]);if(a){ui.exec=a.id;let pn=null;if(/^r\d+$/.test(m[2])){const r=(a.rot||[])[+m[2].slice(1)];pn=r&&r.p}else{const p=S.procs.find(x=>x.id===m[2]);pn=p&&p.nome}ui.proc=pn||null;ui.open.clear()}ui.tab='auditoria';render();return}
@@ -804,7 +806,7 @@ function audForm(a,preDate){
     <label class="w">Auditados / responsáveis<textarea name="auditados" id="audd" rows="2" placeholder="Preenchido automaticamente com os responsáveis dos processos marcados">${esc(a.auditados)}</textarea><span class="hint" id="auddH" hidden>Editado manualmente · <button type="button" class="lnk" id="auddR" style="padding:0">usar do cadastro</button></span></label>
     </section>
     <section class="afs fg" data-s="rq" hidden><div class="w afh"><span class="afk">Etapa 4 de 8</span><h3>Requisitos por processo</h3></div>
-    <div class="w"><p class="hint" style="margin:0 0 10px">Escolha o processo e marque os requisitos que serão auditados nele. Sem ajuste, o processo recebe os requisitos das normas dele (conforme o cadastro de processos).</p>
+    <div class="w"><p class="hint" style="margin:0 0 10px">Escolha o processo e marque os requisitos que serão auditados nele. Aparecem todos os requisitos das normas do processo (e dos itens do checklist definidos para ele); sem ajuste, vêm marcados os requisitos selecionados na etapa 2.</p>
       <div class="rpsel" id="rpTabs"></div>
       <div id="rpPanel"></div></div>
     </section>
@@ -837,7 +839,7 @@ function audForm(a,preDate){
   const show=k=>{cur=k;if(k==='ro')syncRot();if(k==='ab'){syncRot();drawAB()}if(k==='rq')drawRP();document.querySelectorAll('#af .afs').forEach(x=>x.hidden=x.dataset.s!==k);document.querySelectorAll('#af .afi').forEach(b=>{b.setAttribute('aria-current',b.dataset.sec===k?'step':'false');if(b.dataset.sec===k)try{b.scrollIntoView({block:'nearest',inline:'nearest'})}catch(e){}});
     const i=SK.indexOf(k);$('#afP').disabled=i===0;$('#afN').hidden=i===SK.length-1;$('#af .afb').scrollTop=0;updNav()};
   const F0=$('#af'),cnt=(sel)=>F0.querySelectorAll(sel).length;
-  function updNav(){const set=(k,t,ok)=>{const e=$('#afs-'+k);if(e){e.textContent=t;e.closest('.afi').classList.toggle('ok',!!ok)}};
+  function updNav(){if(!F0.isConnected)return;const set=(k,t,ok)=>{const e=$('#afs-'+k);if(e){e.textContent=t;e.closest('.afi').classList.toggle('ok',!!ok)}};
     const T=F0.titulo.value.trim();set('id',T?T:'Título, datas e status',T);
     const nn=cnt('[name=normas]:checked'),nq=cnt('#rqBox [name=rq]:checked');set('nr',nn?`${nn} norma${nn>1?'s':''} · ${($('#rqN').textContent.match(/(\d+) de/)||[])[1]||nq} requisitos`:'Nenhuma norma',nn);
     const np=cnt('[name=pr]:checked')+((F0.prx&&F0.prx.value.trim())?F0.prx.value.split(',').filter(x=>x.trim()).length:0);set('pr',np?`${np} processo${np>1?'s':''}`:'Nenhum processo',np);
@@ -905,8 +907,9 @@ function audForm(a,preDate){
   /* requisitos por processo */
   const preq=JSON.parse(JSON.stringify(a.preq||{}));let rpCur=null,rpQ='';
   const baseFor=pn=>{const pc=S.procs.find(x=>x.nome===pn),ns=[...document.querySelectorAll('#af [name=normas]:checked')].map(c=>c.value);
-    return appF().filter(it=>sel.has(it.id)&&(!pc||!pc.normas.length||it.n.some(n=>pc.normas.includes(n)&&ns.includes(n))))};
-  const chosenFor=pn=>{const B=baseFor(pn).map(i=>i.id);return preq[pn]?preq[pn].filter(id=>B.includes(id)):B};
+    return appF().filter(it=>(!pc||!pc.normas.length||it.n.some(n=>pc.normas.includes(n)&&ns.includes(n)))&&itProc(it,pc))};
+  const defFor=pn=>baseFor(pn).filter(it=>sel.has(it.id)).map(i=>i.id);
+  const chosenFor=pn=>{if(!preq[pn])return defFor(pn);const B=baseFor(pn).map(i=>i.id);return preq[pn].filter(id=>B.includes(id))};
   function drawRP(){const P=selProcs().filter(n=>!MEET.includes(n));
     if(!P.length){$('#rpTabs').innerHTML='';$('#rpPanel').innerHTML='<p class="muted">Marque os processos na etapa 3 para escolher os requisitos de cada um.</p>';return}
     if(!rpCur||!P.includes(rpCur))rpCur=P[0];
@@ -947,10 +950,12 @@ function audForm(a,preDate){
     if(!rot.some(r=>r.p&&r.p!=='Reunião de abertura'&&r.p!=='Reunião de encerramento')&&selProcs().length)syncRot();
     rot=rot.filter(r=>r.p||r.h);orderRot();const rr=rot;
     abEnsure();const sig2={};abP.forEach(p=>{if(abSig[p.n])sig2[p.n]=abSig[p.n]});const lib0=a.ab&&a.ab.lib;a.ab={part:abP,sig:sig2};if(lib0)a.ab.lib=lib0;
-    const AL=appF().map(i=>i.id),chosen=AL.filter(id=>sel.has(id));
+    const PQ=selProcs().filter(n=>!MEET.includes(n)),extra=new Set();PQ.forEach(n=>chosenFor(n).forEach(id=>{if(!sel.has(id))extra.add(id)}));
+    const AL=appF().map(i=>i.id),chosen=AL.filter(id=>sel.has(id)||extra.has(id));
     if(!chosen.length){show('nr');return toast('Selecione ao menos um requisito a auditar.')}
     a.reqs=chosen.length===AL.length?null:chosen;
-    {const P=selProcs(),np={};P.forEach(n=>{if(preq[n]){const B=baseFor(n).map(i=>i.id),c=chosenFor(n);if(c.length!==B.length)np[n]=c}});a.preq=Object.keys(np).length?np:undefined;if(!a.preq)delete a.preq}
+    {const np={},same=(x,y)=>x.length===y.length&&x.every(id=>y.includes(id));
+     PQ.forEach(n=>{const c=chosenFor(n);if(extra.size||(preq[n]&&!same(c,defFor(n))))np[n]=c});a.preq=Object.keys(np).length?np:undefined;if(!a.preq)delete a.preq}
     Object.assign(a,{titulo:t,normas:ns,inicio:fd_.get('inicio'),fim:fd_.get('fim'),processos:procs.join(', '),lider:fd_.get('lider')||'',equipe:eq.join(', '),auditados:fd_.get('auditados'),status:fd_.get('status'),escopo:fd_.get('escopo'),obs:fd_.get('obs'),rot:rr});
     if(n)S.audits.push(a);
     touch();closeM();render();
@@ -1271,7 +1276,7 @@ function procsOf(a){const P=[];(a.rot||[]).forEach((r,i)=>{if(r.p&&!MEET.include
   if(!P.length)P.push({p:'Geral',i:-1,r:null});return P}
 function procItems(a,proc){const L=appl(a);if(proc==='*'||proc==='Geral')return L;const has=id=>a.rp&&a.rp[proc]&&a.rp[proc][id];
   if(a.preq&&a.preq[proc])return L.filter(it=>a.preq[proc].includes(it.id)||has(it.id));
-  const p=S.procs.find(x=>x.nome===proc);return p&&p.normas.length?L.filter(it=>it.n.some(n=>p.normas.includes(n)&&a.normas.includes(n))||has(it.id)):L}
+  const p=S.procs.find(x=>x.nome===proc);return L.filter(it=>((!p||!p.normas.length||it.n.some(n=>p.normas.includes(n)&&a.normas.includes(n)))&&itProc(it,p))||has(it.id))}
 function getR(a,proc,id){if(proc==='*')return a.res[id];if(a.rp)return a.rp[proc]&&a.rp[proc][id];return proc==='Geral'?a.res[id]:undefined}
 function migrateRP(a){if(a.rp)return;a.rp={};const ks=Object.keys(a.res).filter(k=>a.res[k].s||a.res[k].ev);if(ks.length){a.rp.Geral={};ks.forEach(k=>a.rp.Geral[k]={s:a.res[k].s,ev:a.res[k].ev})}}
 function consol(a,id){const L=Object.entries(a.rp||{}).map(([p,m])=>[p,m[id]]).filter(([p,r])=>hasData(r)),old=a.res[id]||{};
@@ -1566,15 +1571,18 @@ function vHist(){
 /* ---------- checklist (biblioteca) ---------- */
 function vLib(){
   const q=ui.lQ.toLowerCase();
-  const L=S.items.filter(it=>(!ui.lN||it.n.includes(ui.lN))&&(!q||(it.c+' '+it.t+' '+it.v).toLowerCase().includes(q))).sort((x,y)=>x.c.localeCompare(y.c,undefined,{numeric:true}));
+  const lp=ui.lP&&S.procs.find(p=>p.id===ui.lP);if(ui.lP&&!lp)ui.lP='';
+  const pNames=it=>{const v=(it.pr||[]).map(id=>S.procs.find(p=>p.id===id)).filter(Boolean);return v.length?v.map(p=>esc(p.nome)).join('<br>'):'<span class="muted">Todos (pelas normas)</span>'};
+  const L=S.items.filter(it=>(!ui.lN||it.n.includes(ui.lN))&&(!lp||((!lp.normas.length||it.n.some(n=>lp.normas.includes(n)))&&itProc(it,lp)))&&(!q||(it.c+' '+it.t+' '+it.v).toLowerCase().includes(q))).sort((x,y)=>x.c.localeCompare(y.c,undefined,{numeric:true}));
   $('#app').innerHTML=`
   <div class="hd"><div><h2>Checklist de auditoria</h2><p>Itens que o auditor verifica, com a cláusula de cada norma. Itens comuns às quatro normas seguem a estrutura harmonizada ISO.</p></div><button class="btn pri" id="ni">Novo item</button></div>
-  <div class="ctrl"><span class="chips"><button class="chip" data-ln="" aria-pressed="${!ui.lN}">Todas</button>${ALL.map(n=>`<button class="chip" data-ln="${n}" aria-pressed="${ui.lN===n}">${NORMAS[n].nome}</button>`).join('')}</span><input type="search" id="lq" placeholder="Buscar" value="${esc(ui.lQ)}"></div>
-  <div class="card" style="padding:6px 8px"><table class="stack"><thead><tr><th>Cláusula</th><th>Normas</th><th>Tema</th><th>O que verificar</th><th></th></tr></thead><tbody>
-  ${L.map(it=>`<tr style="${it.off?'opacity:.5':''}"><td data-l="Cláusula" class="nw"><b>${esc(it.c)}</b></td><td data-l="Normas"><span class="chips">${it.n.map(n=>nb(n)).join('')}</span></td><td data-l="Tema"><b>${esc(it.t)}</b>${it.off?'<br><span class="muted">Desativado</span>':''}</td><td data-l="Verificar">${vList(it).length>1?vList(it).map(x=>'• '+esc(x)).join('<br>'):esc(it.v)}</td><td data-l="" class="nw"><button class="btn sm" data-ei="${esc(it.id)}">Editar</button></td></tr>`).join('')}
+  <div class="ctrl"><span class="chips"><button class="chip" data-ln="" aria-pressed="${!ui.lN}">Todas</button>${ALL.map(n=>`<button class="chip" data-ln="${n}" aria-pressed="${ui.lN===n}">${NORMAS[n].nome}</button>`).join('')}</span><select id="lp" aria-label="Filtrar por processo" style="width:auto"><option value="">Todos os processos</option>${S.procs.slice().sort((x,y)=>x.nome.localeCompare(y.nome)).map(p=>`<option value="${esc(p.id)}" ${p.id===ui.lP?'selected':''}>${esc(p.nome)}</option>`).join('')}</select><input type="search" id="lq" placeholder="Buscar" value="${esc(ui.lQ)}"></div>
+  <div class="card" style="padding:6px 8px"><table class="stack"><thead><tr><th>Cláusula</th><th>Normas</th><th>Tema</th><th>Processos</th><th>O que verificar</th><th></th></tr></thead><tbody>
+  ${L.map(it=>`<tr style="${it.off?'opacity:.5':''}"><td data-l="Cláusula" class="nw"><b>${esc(it.c)}</b></td><td data-l="Normas"><span class="chips">${it.n.map(n=>nb(n)).join('')}</span></td><td data-l="Tema"><b>${esc(it.t)}</b>${it.off?'<br><span class="muted">Desativado</span>':''}</td><td data-l="Processos" style="font-size:14px">${pNames(it)}</td><td data-l="Verificar">${vList(it).length>1?vList(it).map(x=>'• '+esc(x)).join('<br>'):esc(it.v)}</td><td data-l="" class="nw"><button class="btn sm" data-ei="${esc(it.id)}">Editar</button></td></tr>`).join('')}
   </tbody></table>${L.length?'':'<div class="empty">Nenhum item.</div>'}</div>
   <p class="note">${S.items.length} itens no checklist. Os textos resumem o que verificar; consulte sempre o texto oficial da edição vigente de cada norma.</p>`;
   $('#app').querySelectorAll('[data-ln]').forEach(b=>b.onclick=()=>{ui.lN=b.dataset.ln;vLib()});
+  $('#lp').onchange=e=>{ui.lP=e.target.value;vLib()};
   $('#lq').oninput=e=>{ui.lQ=e.target.value;clearTimeout(ui.lt);ui.lt=setTimeout(()=>{vLib();const f=$('#lq');f.focus();f.setSelectionRange(f.value.length,f.value.length)},250)};
   $('#ni').onclick=()=>itemForm();
   $('#app').querySelectorAll('[data-ei]').forEach(b=>b.onclick=()=>itemForm(S.items.find(i=>i.id===b.dataset.ei)));
@@ -1666,6 +1674,7 @@ function itemForm(it){
    <label id="cw" class="w" ${other?'':'hidden'}>Número da cláusula<input type="text" name="c" value="${esc(it.c)}" placeholder="Ex.: 8.4"></label>
    <div class="w"><span class="lbl" style="display:block;margin:0 0 6px">Normas em que se aplica</span><div class="cbx">${ALL.map(k=>`<label><input type="checkbox" name="n" value="${k}" ${it.n.includes(k)?'checked':''}>${NORMAS[k].nome}</label>`).join('')}</div></div>
    <label class="w">Tema<input type="text" name="t" value="${esc(it.t)}"></label>
+   <div class="w"><span class="lbl" style="display:block;margin:0 0 2px">Processos em que se aplica</span><p class="hint" style="margin:0 0 8px">Marque os processos que verificam este item. Nenhum marcado = todos os processos que têm as normas do item.</p>${S.procs.length?`<div class="cbx">${S.procs.filter(p=>p.ativo||(it.pr||[]).includes(p.id)).map(p=>`<label><input type="checkbox" name="pr" value="${esc(p.id)}" ${(it.pr||[]).includes(p.id)?'checked':''}>${esc(p.nome)}</label>`).join('')}</div>`:'<p class="muted" style="margin:0">Nenhum processo cadastrado — cadastre em Cadastros.</p>'}</div>
    <div class="w" id="cx" ${cur||it.x?'':'hidden'}><span class="lbl" style="display:block;margin:0 0 6px">Contexto da cláusula</span><p class="ctx">${esc(cur?cur.x:it.x)}</p></div>
    <div class="w"><span class="lbl" style="display:block;margin:0 0 2px">O que verificar</span><p class="hint" style="margin:0 0 8px">Cadastre um ou mais itens. Na execução, cada item terá a chave “Verificado? Sim / Não” e, no Sim, a caixa para a evidência.</p>
     <div id="vl">${(n||!vList(it).length?['']:vList(it)).map(vRow).join('')}</div><button type="button" class="btn sm" id="vAdd">+ Adicionar item de verificação</button></div></form>
@@ -1681,7 +1690,7 @@ function itemForm(it){
     const ns=f.getAll('n');if(!ns.length)return toast('Selecione ao menos uma norma.');
     const cl=c?c.c:f.get('c').trim(),t=f.get('t').trim(),v=f.getAll('v').map(x=>String(x).replace(/\s*\n\s*/g,' ').trim()).filter(Boolean).join('\n');
     if(!cl||!t)return toast('Informe cláusula e tema.');if(!v)return toast('Preencha o que o auditor deve verificar.');
-    Object.assign(it,{n:ns,c:cl,t,v,x:c?c.x:(it.x||'')});if(n)S.items.push(it);touch();closeM();render();toast('Item salvo')};
+    Object.assign(it,{n:ns,c:cl,t,v,x:c?c.x:(it.x||'')});{const pr=f.getAll('pr');if(pr.length)it.pr=pr;else delete it.pr}if(n)S.items.push(it);touch();closeM();render();toast('Item salvo')};
   const d=$('#dI');if(d)d.onclick=()=>{S.items=S.items.filter(x=>x!==it);touch();closeM();render()};
   const o=$('#offI');if(o)o.onclick=()=>{it.off=!it.off;touch();closeM();render()};
 }
