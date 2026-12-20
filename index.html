@@ -270,9 +270,10 @@ body.locked>*:not(#lock):not(#toast){visibility:hidden}
 .thx{position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:50%;border:0;background:#000a;color:#fff;cursor:pointer;font-size:15px;line-height:1}
 .it.vc{box-shadow:0 0 0 2px var(--acc)}.vcb[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}.vctag{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:700;padding:2px 9px;border-radius:99px;background:var(--acc);color:#fff;margin-left:6px;vertical-align:middle}
 .vil{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:8px}.vil.bl{list-style:disc;padding-left:20px;gap:4px}.vil.bl li{font-size:14.5px;line-height:1.5}
-.vi{background:var(--pn);border:1px solid var(--ln);border-radius:10px;padding:8px 10px}.vih{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}.vit{flex:1 1 200px;font-size:14.5px;line-height:1.45}.vlt{display:block;margin-top:2px;font-size:12.5px;color:var(--mut)}
+.vi{background:var(--pn);border:1px solid var(--ln);border-radius:10px;padding:8px 10px}.vih{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}.vit{flex:1 1 200px;font-size:14.5px;line-height:1.45}.vlt{display:block;margin-top:2px;font-size:12.5px;color:var(--mut)}.vob{display:inline-block;margin-left:6px;padding:0 6px;border-radius:6px;font-size:11.5px;font-weight:600;color:#fff;background:var(--nc,#d33);vertical-align:1px}
+.grp .gtm{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px}.grp .gtm li{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:15px}.grp .gtm .rst{font-size:12px;padding:1px 8px}.grp h3{margin:0}
 .vsw{display:inline-flex;align-items:center;gap:8px}.vsw small{color:var(--mut);font-size:12.5px;font-weight:600}.vsw .seg button{min-width:48px;min-height:34px}
-.vsw .seg button[data-ok="1"][aria-pressed=true]{background:var(--c);color:#fff}.vsw .seg button[data-ok="0"][aria-pressed=true]{background:var(--na);color:#fff}
+.vsw .seg button[data-ok="1"][aria-pressed=true],.vsw .seg button[data-gok="1"][aria-pressed=true]{background:var(--c);color:#fff}.vsw .seg button[data-ok="0"][aria-pressed=true],.vsw .seg button[data-gok="0"][aria-pressed=true]{background:var(--na);color:#fff}
 .vi textarea{margin-top:8px;min-height:64px;width:100%}.vi .vro{margin:6px 0 0;font-size:14px;color:var(--ink)}.vi.ok{border-color:var(--c)}
 .vst{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}.vst small{color:var(--mut);font-size:12.5px;font-weight:600}.vst .seg button{min-width:52px;min-height:34px}
 .vi.s-C{border-color:var(--c)}.vi.s-NC{border-color:var(--nc)}.vi.s-OBS{border-color:var(--obs)}.vi.s-NA{border-color:var(--na)}
@@ -333,10 +334,10 @@ body.mini .tabs a{position:relative}body.mini .bdg{position:absolute;top:4px;rig
 .hint{font-size:13px;font-weight:400;color:var(--mut)}
 .ctx{margin:0;padding:12px 14px;border-radius:10px;background:var(--pn2);border-left:4px solid var(--acc);font-size:15px;line-height:1.5}
 .alert{margin-top:12px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--nc) 12%,transparent);color:var(--nc);font-size:14px;font-weight:500}
-.seg button[aria-pressed=true][data-v=C],.seg button[aria-pressed=true][data-vs=C]{background:var(--c);color:#fff}
-.seg button[aria-pressed=true][data-v=NC],.seg button[aria-pressed=true][data-vs=NC]{background:var(--nc);color:#fff}
-.seg button[aria-pressed=true][data-v=OBS],.seg button[aria-pressed=true][data-vs=OBS]{background:var(--obs);color:#111}
-.seg button[aria-pressed=true][data-v=NA],.seg button[aria-pressed=true][data-vs=NA]{background:var(--na);color:#fff}
+.seg button[aria-pressed=true][data-v=C],.seg button[aria-pressed=true][data-vs=C],.seg button[aria-pressed=true][data-gvs=C]{background:var(--c);color:#fff}
+.seg button[aria-pressed=true][data-v=NC],.seg button[aria-pressed=true][data-vs=NC],.seg button[aria-pressed=true][data-gvs=NC]{background:var(--nc);color:#fff}
+.seg button[aria-pressed=true][data-v=OBS],.seg button[aria-pressed=true][data-vs=OBS],.seg button[aria-pressed=true][data-gvs=OBS]{background:var(--obs);color:#111}
+.seg button[aria-pressed=true][data-v=NA],.seg button[aria-pressed=true][data-vs=NA],.seg button[aria-pressed=true][data-gvs=NA]{background:var(--na);color:#fff}
 .hist{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--mut)}
 .hc{display:inline-flex;gap:5px;align-items:center;padding:3px 8px;border-radius:6px;background:var(--pn2);border:1px solid var(--ln);color:var(--ink);white-space:nowrap}
 .hc i,.dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
@@ -1305,14 +1306,34 @@ function viTop(it,r,proc){const rk={NC:4,OBS:3,C:2,NA:1};let top='';vList(it,pro
 function fullEv(id,r,proc){const it=S.items.find(i=>i.id===id),sub=vList(it,proc).map((t,k)=>{const q=viGet(r,k,t);return q.ok===true?`✓ ${t}${q.s?' ['+(q.s==='NA'?'N/A':q.s)+']':''}${q.ev?': '+q.ev:''}`:q.ok===false?`✗ ${t} (não verificado)`:''}).filter(Boolean);return [r.ev||'',...sub].filter(Boolean).join('\n')}
 function vcOf(a,proc,id){if(proc==='*')return Object.values(a.rp||{}).some(m=>m&&m[id]&&m[id].vc);return !!(getR(a,proc,id)||{}).vc}
 function ctxOf(it){if(it.x)return it.x;try{const c=catFind(it);return c?c.x:''}catch(e){return ''}}
+/* pergunta obrigatória (it.vo[chave][texto]) */
+function vFlag(it,k,t){const m=it&&it.vo;if(!m)return false;if(k==='*')return Object.values(m).some(o=>o&&o[t]);return !!(m[k]&&m[k][t])}
+function vMand(it,proc,t){const o=vOwn(it,proc);if(o.L.includes(t))return vFlag(it,o.k,t);return vShared(it,proc).some(([x,y])=>x===t&&vFlag(y,vOwn(y,proc).k,t))}
+const vDone=q=>q.ok===true&&!!q.s&&!!String(q.ev||'').trim();
+const mTag='<small class="vob" title="Preenchimento obrigatório: Verificado = Sim, resultado e evidência">Obrigatório</small>';
 const reqTag=ids=>ids.map(id=>S.items.find(i=>i.id===id)).filter(Boolean).map(i=>i.c).join(', ');
 function vTag(it,proc,t){const o=vOwn(it,proc);if(o.L.includes(t)){const l=reqTag(vLinks(it,o.k,t));return l?`<small class="vlt" title="Respondida uma vez, vale para todos estes requisitos">🔗 Também serve a: ${esc(l)}</small>`:''}
   const sh=vShared(it,proc).filter(([x])=>x===t).map(([,y])=>y.c);return sh.length?`<small class="vlt" title="Respondida uma vez, vale para todos os requisitos ligados">🔗 Pergunta compartilhada com ${esc(sh.join(', '))}</small>`:''}
-function viBox(it,r,proc,ro){const L=vList(it,proc);if(!L.length)return '<p>—</p>';
+function viBox(it,r,proc,ro){const L=vList(it,proc);if(!L.length)return '<p>—</p>';const sk=proc!=='*'&&GSK[it.id];
   if(proc==='*')return L.length>1?`<ul class="vil bl">${L.map(t=>`<li>${esc(t)}${vTag(it,proc,t)}</li>`).join('')}</ul>`:`<p>${esc(L[0])}${vTag(it,proc,L[0])}</p>`;
-  return `<ul class="vil">${L.map((t,k)=>{const q=viGet(r,k,t);return `<li class="vi ${q.ok===true?'ok':''} ${q.ok===true&&q.s?'s-'+q.s:''}" data-k="${k}"><div class="vih"><span class="vit">${esc(t)}${vTag(it,proc,t)}</span><span class="vsw"><small>Verificado?</small><span class="seg" role="group" aria-label="Verificado?"><button type="button" data-ok="1" aria-pressed="${q.ok===true}" ${ro?'disabled':''}>Sim</button><button type="button" data-ok="0" aria-pressed="${q.ok===false}" ${ro?'disabled':''}>Não</button></span></span></div>
+  return `<ul class="vil">${L.map((t,k)=>{if(sk&&sk.has(t))return '';const q=viGet(r,k,t);return `<li class="vi ${q.ok===true?'ok':''} ${q.ok===true&&q.s?'s-'+q.s:''}" data-k="${k}"><div class="vih"><span class="vit">${esc(t)}${vMand(it,proc,t)?mTag:''}${vTag(it,proc,t)}</span><span class="vsw"><small>Verificado?</small><span class="seg" role="group" aria-label="Verificado?"><button type="button" data-ok="1" aria-pressed="${q.ok===true}" ${ro?'disabled':''}>Sim</button><button type="button" data-ok="0" aria-pressed="${q.ok===false}" ${ro?'disabled':''}>Não</button></span></span></div>
    ${q.ok===true?`<div class="vst"><small>Resultado</small><span class="seg" role="group" aria-label="Resultado do item">${['C','NC','OBS','NA'].map(v=>`<button type="button" data-vs="${v}" aria-pressed="${q.s===v}" title="${STS[v]}" ${ro?'disabled':''}>${v==='NA'?'N/A':v}</button>`).join('')}</span></div>`+(ro?(q.ev?`<p class="vro">${esc(q.ev)}</p>`:''):`<textarea data-vev="${k}" placeholder="${q.s==='NC'?'Descreva a não conformidade: evidência objetiva e local.':'Evidência deste item: documento, registro, entrevistado, local.'}" aria-label="Evidência: ${esc(t)}">${esc(q.ev||'')}</textarea>`):''}</li>`}).join('')}</ul>`}
+/* perguntas compartilhadas: quadro único com os requisitos que dividem a pergunta */
+let GRP=[],GSK={};
+function shGroups(a,proc){if(proc==='*')return [];const L=procItems(a,proc),ids=new Set(L.map(i=>i.id)),G={},byC=(p,q)=>{const P=S.items.find(i=>i.id===p),Q=S.items.find(i=>i.id===q);return P.c.localeCompare(Q.c,undefined,{numeric:true})};
+  L.forEach(x=>{const o=vOwn(x,proc);o.L.forEach(t=>{const lk=vLinks(x,o.k,t).filter(id=>ids.has(id)&&id!==x.id);if(!lk.length)return;const mem=[...new Set([x.id,...lk])].sort(byC),key=mem.join('|');const g=G[key]=G[key]||{ids:mem,qs:[]};if(!g.qs.includes(t))g.qs.push(t)})});
+  return Object.values(G)}
+function gcard(a,g,proc,gi){const its=g.ids.map(id=>S.items.find(i=>i.id===id)).filter(Boolean),ro=!can('exec'),rs=its.map(i=>getR(a,proc,i.id)||{});
+  const ns=a.normas.filter(n=>its.some(i=>i.n.includes(n)));
+  const qOf=t=>{for(let x=0;x<its.length;x++){const k=vList(its[x],proc).indexOf(t);if(k>=0){const q=viGet(rs[x],k,t);if(q.ok!=null||q.s||q.ev)return q}}return {}};
+  return `<article class="it grp" data-grp="${gi}">
+   <div style="flex-basis:100%"><div class="cls">${ns.map(n=>`<span class="nb k${n}">${n} (${its.filter(i=>i.n.includes(n)).map(i=>esc(i.c)).join(' · ')})</span>`).join('')}</div><span class="cxl">Temas · pergunta compartilhada</span>
+    <ul class="gtm">${its.map((i,x)=>`<li><b>${esc(i.c)}</b> ${esc(i.t)} <span class="rst ${rs[x].s||''}">${rs[x].s?STS[rs[x].s]:'Pendente'}</span></li>`).join('')}</ul></div>
+   <div class="full ibox" style="grid-template-columns:minmax(0,1fr)"><div class="ibx ibv"><span class="cxl">O que verificar</span><ul class="vil">${g.qs.map((t,j)=>{const q=qOf(t),mand=its.some(i=>vMand(i,proc,t));return `<li class="vi ${q.ok===true?'ok':''} ${q.ok===true&&q.s?'s-'+q.s:''}" data-gk="${j}"><div class="vih"><span class="vit">${esc(t)}${mand?mTag:''}<small class="vlt">🔗 A resposta vale para ${esc(its.map(i=>i.c).join(', '))}</small></span><span class="vsw"><small>Verificado?</small><span class="seg" role="group" aria-label="Verificado?"><button type="button" data-gok="1" aria-pressed="${q.ok===true}" ${ro?'disabled':''}>Sim</button><button type="button" data-gok="0" aria-pressed="${q.ok===false}" ${ro?'disabled':''}>Não</button></span></span></div>
+    ${q.ok===true?`<div class="vst"><small>Resultado</small><span class="seg" role="group" aria-label="Resultado do item">${['C','NC','OBS','NA'].map(v=>`<button type="button" data-gvs="${v}" aria-pressed="${q.s===v}" title="${STS[v]}" ${ro?'disabled':''}>${v==='NA'?'N/A':v}</button>`).join('')}</span></div>`+(ro?(q.ev?`<p class="vro">${esc(q.ev)}</p>`:''):`<textarea data-gev="${j}" placeholder="${q.s==='NC'?'Descreva a não conformidade: evidência objetiva e local.':'Evidência deste item: documento, registro, entrevistado, local.'}" aria-label="Evidência: ${esc(t)}">${esc(q.ev||'')}</textarea>`):''}</li>`}).join('')}</ul></div></div>
+  </article>`}
 function card(a,it,proc){
+  if(proc!=='*'&&GSK[it.id]){const L=vList(it,proc);if(L.length&&L.every(t=>GSK[it.id].has(t)))return ''}
   const r=getR(a,proc,it.id)||{},past=pastOf(a,it.id),pNC=past.filter(x=>x.res[it.id].s==='NC');
   const open=ui.open.has(it.id),ro=proc==='*'||!can('exec'),cx=ctxOf(it),imgs=r.img||[],vc=vcOf(a,proc,it.id);
   return `<article class="it s-${r.s||'P'}${vc?' vc':''}" data-it="${esc(it.id)}">
@@ -1401,6 +1422,7 @@ function vExecProc(a,proc){
   const q=ui.q.toLowerCase();
   const items=procItems(a,proc).filter(it=>(!ui.fN||it.n.includes(ui.fN))&&(!q||(it.c+' '+it.t+' '+vAll(it)).toLowerCase().includes(q))&&(()=>{const s=(getR(a,proc,it.id)||{}).s;return !ui.fS||(ui.fS==='F'?vcOf(a,proc,it.id):ui.fS==='P'?!s:ui.fS==='H'?pastOf(a,it.id).some(x=>x.res[it.id].s==='NC'):s===ui.fS)})());
   items.sort((x,y)=>x.c.localeCompare(y.c,undefined,{numeric:true}));
+  GRP=shGroups(a,proc);GSK={};GRP.forEach(g=>g.ids.forEach(id=>{const S_=GSK[id]=GSK[id]||new Set();g.qs.forEach(t=>S_.add(t))}));
   const [d,t]=proc==='*'?[0,0]:procProg(a,proc);
   const nrm=pc?pc.normas.filter(n=>a.normas.includes(n)):a.normas;
   $('#app').innerHTML=`
@@ -1415,11 +1437,13 @@ function vExecProc(a,proc){
    <select id="fs" aria-label="Filtrar por resultado"><option value="">Todos os resultados</option>${[['P','Pendentes'],['NC','Não conformes'],['OBS','Observações'],['C','Conformes'],['NA','N/A'],['H','Com NC em auditoria anterior'],['F',`📍 Verificar em campo (${procItems(a,proc).filter(it=>vcOf(a,proc,it.id)).length})`]].map(([v,l])=>`<option value="${v}" ${ui.fS===v?'selected':''}>${l}</option>`).join('')}</select>
    <input type="search" id="fq" placeholder="Buscar cláusula ou tema" value="${esc(ui.q)}">
   </div>
-  <div id="items">${items.length?items.map(it=>card(a,it,proc)).join(''):'<div class="card empty">Nenhum item com esses filtros.</div>'}</div>
+  <div id="items">${items.length?(()=>{const sh=new Set();return items.map(it=>{let o='';GRP.forEach((g,gi)=>{if(!sh.has(gi)&&g.ids.includes(it.id)){sh.add(gi);o+=gcard(a,g,proc,gi)}});return o+card(a,it,proc)}).join('')})():'<div class="card empty">Nenhum item com esses filtros.</div>'}</div>
   <div class="acts" style="justify-content:space-between"><button class="btn" id="bkP2" type="button">‹ Voltar</button>${proc!=='*'?(a.pfin&&a.pfin[proc]?`<span class="muted" style="align-self:center">✓ Finalizado em ${dth(a.pfin[proc].em)}</span><button class="btn" id="reP" type="button">Reabrir processo</button>`:'<button class="btn pri" id="fimP" type="button">Finalizar processo</button>'):''}</div>`;
   const back=()=>{ui.proc=null;ui.open.clear();if(/^exec-/.test(location.hash.slice(1)))history.replaceState(null,'','#auditoria');vExec();scrollTo(0,0)};
   $('#bkP').onclick=back;$('#bkP2').onclick=back;
-  const fp=$('#fimP');if(fp)fp.onclick=()=>{const [dd,tt]=procProg(a,proc);const go=()=>{a.pfin=a.pfin||{};a.pfin[proc]={em:new Date().toISOString(),por:U?U.login:''};if(a.status==='Planejada')a.status='Em andamento';touch();toast('Processo finalizado e marcado como concluído.');back()};dd<tt?ask(`Ainda há ${tt-dd} requisitos sem resultado neste processo. Finalizar mesmo assim? Ele aparecerá como concluído.`,go):go()};
+  const fp=$('#fimP');if(fp)fp.onclick=()=>{{const falta=procItems(a,proc).filter(it=>{const r=getR(a,proc,it.id)||{};return vList(it,proc).some((t,k)=>vMand(it,proc,t)&&!vDone(viGet(r,k,t)))}).map(i=>i.c);
+      if(falta.length)return toast('Preencha as perguntas obrigatórias (Verificado = Sim, resultado e evidência) em: '+[...new Set(falta)].join(', ')+'.')}
+    const [dd,tt]=procProg(a,proc);const go=()=>{a.pfin=a.pfin||{};a.pfin[proc]={em:new Date().toISOString(),por:U?U.login:''};if(a.status==='Planejada')a.status='Em andamento';touch();toast('Processo finalizado e marcado como concluído.');back()};dd<tt?ask(`Ainda há ${tt-dd} requisitos sem resultado neste processo. Finalizar mesmo assim? Ele aparecerá como concluído.`,go):go()};
   const rp_=$('#reP');if(rp_)rp_.onclick=()=>{if(!can('exec'))return deny();delete a.pfin[proc];touch();toast('Processo reaberto.');vExec()};
   const cl=$('#cpLink');if(cl)cl.onclick=()=>copy(procLink(a,R0.p));
   const pr_=$('#pRep');if(pr_)pr_.onclick=()=>procReport(a,proc);
@@ -1428,7 +1452,14 @@ function vExecProc(a,proc){
   const box=$('#items');
   const W=id=>{migrateRP(a);const m=a.rp[proc]=a.rp[proc]||{};return m[id]=m[id]||{s:'',ev:''}};
   const upd=()=>{const [dd,tt]=procProg(a,proc),n=$('#ppN'),bb=$('#ppB');if(n)n.textContent=`${dd}/${tt}`;if(bb)bb.style.width=(tt?dd/tt*100:0)+'%';const hc=$('#hc');if(hc)hc.innerHTML=headCounts(a)};
+  const gWrite=(g,t,fn)=>{g.ids.forEach(id=>{const z=S.items.find(i=>i.id===id),k=vList(z,proc).indexOf(t);if(k<0)return;const r=W(id);r.vi=r.vi||[];while(r.vi.length<=k)r.vi.push({});r.vi[k]={...fn(viGet(r,k,t)),t};
+      const d=viTop(z,r,proc);if(d||r.vi.some(x=>x&&x.s)||!r.vi.some(x=>x&&x.ok===true))r.s=d;if(recEmpty(r))delete a.rp[proc][id];consol(a,id)});if(a.status==='Planejada')a.status='Em andamento'};
   box.onclick=e=>{
+    const gc=e.target.closest('[data-grp]');if(gc){const okb=e.target.closest('[data-gok]'),vsb=e.target.closest('[data-gvs]');if(!okb&&!vsb)return;if(!can('exec'))return deny();
+      const gi=+gc.dataset.grp,g=GRP[gi],j=+e.target.closest('[data-gk]').dataset.gk,t=g.qs[j];let nowOk=false;
+      gWrite(g,t,q=>{const n_={...q,ev:q.ev||''};if(okb){const ok=okb.dataset.gok==='1';if(q.ok!==ok)n_.ok=ok;else delete n_.ok;nowOk=n_.ok===true}else{if(q.s===vsb.dataset.gvs)delete n_.s;else n_.s=vsb.dataset.gvs;nowOk=!!n_.s}return n_});
+      gc.outerHTML=gcard(a,g,proc,gi);g.ids.forEach(id=>{const el=box.querySelector(`[data-it="${CSS.escape(id)}"]`);if(el){el.outerHTML=card(a,S.items.find(i=>i.id===id),proc)}});hydrateImgs(box);upd();touch();
+      if(nowOk){const ta=box.querySelector(`[data-grp="${gi}"] [data-gev="${j}"]`);if(ta)ta.focus()}return}
     const art_=e.target.closest('[data-it]');if(!art_)return;const id=art_.dataset.it,it=S.items.find(i=>i.id===id);
     const b=e.target.closest('[data-v]');
     const gp=e.target.closest('[data-gop]');if(gp){const n=gp.dataset.gop;if(!seesAll()&&!visProcs(a).some(x=>x.p===n))return toast('Este processo não está atribuído a você.');ui.proc=n;ui.open.clear();vExec();scrollTo(0,0);return}
@@ -1461,6 +1492,7 @@ function vExecProc(a,proc){
   const share=(id,t,q,rer)=>{procItems(a,proc).forEach(z=>{if(z.id===id)return;const kz=vList(z,proc).indexOf(t);if(kz<0)return;const rz=W(z.id);rz.vi=rz.vi||[];while(rz.vi.length<=kz)rz.vi.push({});rz.vi[kz]={...q,t};
       {const d=viTop(z,rz,proc);if(d||rz.vi.some(x=>x&&x.s))rz.s=d;else if(!rz.vi.some(x=>x&&x.ok===true))rz.s=rz.s||''}if(recEmpty(rz))delete a.rp[proc][z.id];consol(a,z.id);
       if(rer){const el=box.querySelector(`[data-it="${CSS.escape(z.id)}"]`);if(el){el.outerHTML=card(a,z,proc);hydrateImgs(box)}}else{const ta=box.querySelector(`[data-it="${CSS.escape(z.id)}"] [data-vev="${kz}"]`);if(ta)ta.value=q.ev||''}})};
+  box.addEventListener('input',e=>{if(!e.target.matches('[data-gev]')||!can('exec')||proc==='*')return;const g=GRP[+e.target.closest('[data-grp]').dataset.grp],t=g.qs[+e.target.dataset.gev],v=e.target.value;gWrite(g,t,q=>({...q,ev:v}));touch()});
   box.addEventListener('input',e=>{if(!e.target.matches('[data-vev]')||!can('exec')||proc==='*')return;const id=e.target.closest('[data-it]').dataset.it,it=S.items.find(i=>i.id===id),k=+e.target.dataset.vev,t=vList(it,proc)[k],r=W(id);
     r.vi=r.vi||[];while(r.vi.length<=k)r.vi.push({});r.vi[k]={...viGet(r,k,t),t,ev:e.target.value};consol(a,id);share(id,t,r.vi[k],false);touch()});
   box.oninput=e=>{if(!e.target.matches('[data-ev]')||!can('exec')||proc==='*')return;const id=e.target.closest('[data-it]').dataset.it;const r=W(id);r.ev=e.target.value;consol(a,id);touch()};
@@ -1680,8 +1712,8 @@ const CAT=[
 ['10.3','QASB','Melhoria contínua','Melhorar continuamente a adequação, suficiência e eficácia do sistema de gestão.']
 ].map(([c,n,t,x],i)=>({k:'k'+i,c,n:[...n].map(z=>LET[z]),t,x}));
 function catFind(it){if(!it.c)return null;const m=CAT.filter(e=>e.c===it.c);return m.find(e=>e.t===it.t)||m.find(e=>e.n.some(n=>it.n.includes(n)))||null}
-const vRow=(t,nm='v',lk=[])=>`<div class="vrow" style="flex-wrap:wrap"><textarea name="${nm}" rows="2" placeholder="Ex.: Verificar se a política está aprovada e divulgada.">${esc(t)}</textarea><button type="button" class="btn sm del" data-vdel title="Remover item" aria-label="Remover item">×</button>
-  <div class="vlk" style="flex-basis:100%;margin-top:-2px"><input type="hidden" name="${nm}_r" value="${esc(lk.join(','))}"><button type="button" class="lnk" data-vlk style="padding:0;font-size:13.5px">🔗 ${lk.length?'Também serve a: '+esc(reqTag(lk)):'Usar esta pergunta em outros requisitos'}</button><div class="vlp" hidden></div></div></div>`;
+const vRow=(t,nm='v',lk=[],ob=false)=>`<div class="vrow" style="flex-wrap:wrap"><textarea name="${nm}" rows="2" placeholder="Ex.: Verificar se a política está aprovada e divulgada.">${esc(t)}</textarea><button type="button" class="btn sm del" data-vdel title="Remover item" aria-label="Remover item">×</button>
+  <div class="vlk" style="flex-basis:100%;margin-top:-2px;display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center"><input type="hidden" name="${nm}_r" value="${esc(lk.join(','))}"><input type="hidden" name="${nm}_o" value="${ob?'1':''}"><label style="flex-direction:row;align-items:center;gap:6px;font-size:13.5px;font-weight:600;cursor:pointer;margin:0"><input type="checkbox" data-vob ${ob?'checked':''} style="width:16px;height:16px;accent-color:var(--acc)">Preenchimento obrigatório</label><button type="button" class="lnk" data-vlk style="padding:0;font-size:13.5px">🔗 ${lk.length?'Também serve a: '+esc(reqTag(lk)):'Usar esta pergunta em outros requisitos'}</button><div class="vlp" hidden style="flex-basis:100%"></div></div></div>`;
 function itemForm(it){
   if(!can('chk'))return deny();
   const n=!it;it=it||{id:'u'+uid(),n:[],c:'',t:'',v:'',x:''};
@@ -1697,25 +1729,26 @@ function itemForm(it){
    <div class="w"><span class="lbl" style="display:block;margin:0 0 2px">Processos em que se aplica</span><p class="hint" style="margin:0 0 8px">Marque os processos que verificam este item. Nenhum marcado = todos os processos que têm as normas do item.</p>${S.procs.length?`<div class="cbx">${S.procs.filter(p=>p.ativo||(it.pr||[]).includes(p.id)).map(p=>`<label><input type="checkbox" name="pr" value="${esc(p.id)}" ${(it.pr||[]).includes(p.id)?'checked':''}>${esc(p.nome)}</label>`).join('')}</div>`:'<p class="muted" style="margin:0">Nenhum processo cadastrado — cadastre em Cadastros.</p>'}</div>
    <div class="w" id="cx" ${cur||it.x?'':'hidden'}><span class="lbl" style="display:block;margin:0 0 6px">Contexto da cláusula</span><p class="ctx">${esc(cur?cur.x:it.x)}</p></div>
    <div class="w vpb" data-vb="v" id="vGen"><span class="lbl" style="display:block;margin:0 0 2px" id="vLbl">O que verificar</span><p class="hint" style="margin:0 0 8px" id="vHint"></p>
-    <div class="vl">${(vSplit(it.v).length?vSplit(it.v):['']).map(t=>vRow(t,'v',vLinks(it,'v',t))).join('')}</div><button type="button" class="btn sm" data-vadd>+ Adicionar item de verificação</button></div>
+    <div class="vl">${(vSplit(it.v).length?vSplit(it.v):['']).map(t=>vRow(t,'v',vLinks(it,'v',t),vFlag(it,'v',t))).join('')}</div><button type="button" class="btn sm" data-vadd>+ Adicionar item de verificação</button></div>
    <div class="w" id="vps" style="display:flex;flex-direction:column;gap:14px"></div></form>
    ${used?`<p class="muted" style="font-size:14px">Este item tem registros em ${used} auditoria(s). Ele pode ser desativado, mas não excluído, para preservar o histórico.</p>`:''}
    <div class="acts">${n?'':used?`<button class="btn sp" id="offI">${it.off?'Reativar':'Desativar'}</button>`:'<button class="btn del sp" id="dI">Excluir</button>'}<button class="btn" data-close>Cancelar</button><button class="btn pri" id="sI">Salvar</button></div>`);
   const F=$('#if');
   /* perguntas por processo: um bloco “O que verificar” para cada processo marcado */
-  const vpk={},rowsOf=b=>[...b.querySelectorAll('.vrow')].map(rw=>({t:rw.querySelector('textarea').value,r:(rw.querySelector('input[type=hidden]').value||'').split(',').filter(Boolean)}));
-  Object.entries(it.vp||{}).forEach(([id,v])=>vpk[id]=vSplit(v).map(t=>({t,r:vLinks(it,id,t)})));
+  const vpk={},rowsOf=b=>[...b.querySelectorAll('.vrow')].map(rw=>({t:rw.querySelector('textarea').value,r:(rw.querySelector('input[name$="_r"]').value||'').split(',').filter(Boolean),o:!!rw.querySelector('input[name$="_o"]').value}));
+  Object.entries(it.vp||{}).forEach(([id,v])=>vpk[id]=vSplit(v).map(t=>({t,r:vLinks(it,id,t),o:vFlag(it,id,t)})));
   const keepVP=()=>$('#vps').querySelectorAll('[data-vb]').forEach(b=>{vpk[b.dataset.vb]=rowsOf(b)});
   const drawVP=()=>{keepVP();const ids=[...F.querySelectorAll('[name=pr]:checked')].map(c=>c.value);
-    $('#vps').innerHTML=ids.map(id=>{const p=S.procs.find(x=>x.id===id),G=rowsOf($('#vGen')).filter(x=>x.t.trim()),L=vpk[id]&&vpk[id].some(x=>x.t.trim())?vpk[id]:G.length?G:[{t:'',r:[]}];return `<div class="vpb" data-vb="${esc(id)}" style="border-left:3px solid var(--acc);padding-left:12px"><span class="lbl" style="display:block;margin:0 0 2px">O que verificar — ${esc(p?p.nome:id)}</span><p class="hint" style="margin:0 0 8px">Perguntas que o auditor fará neste processo.</p><div class="vl">${L.map(x=>vRow(x.t,'vp_'+id,x.r)).join('')}</div><button type="button" class="btn sm" data-vadd>+ Adicionar pergunta para ${esc(p?p.nome:'o processo')}</button></div>`}).join('');
+    $('#vps').innerHTML=ids.map(id=>{const p=S.procs.find(x=>x.id===id),G=rowsOf($('#vGen')).filter(x=>x.t.trim()),L=vpk[id]&&vpk[id].some(x=>x.t.trim())?vpk[id]:G.length?G:[{t:'',r:[]}];return `<div class="vpb" data-vb="${esc(id)}" style="border-left:3px solid var(--acc);padding-left:12px"><span class="lbl" style="display:block;margin:0 0 2px">O que verificar — ${esc(p?p.nome:id)}</span><p class="hint" style="margin:0 0 8px">Perguntas que o auditor fará neste processo.</p><div class="vl">${L.map(x=>vRow(x.t,'vp_'+id,x.r,x.o)).join('')}</div><button type="button" class="btn sm" data-vadd>+ Adicionar pergunta para ${esc(p?p.nome:'o processo')}</button></div>`}).join('');
     $('#vps').style.display=ids.length?'flex':'none';
     $('#vGen').hidden=!!ids.length;
     $('#vHint').textContent='Cadastre um ou mais itens. Na execução, cada item terá a chave “Verificado? Sim / Não” e, no Sim, a caixa para a evidência. Para perguntas diferentes por processo, marque os processos acima.'};
-  F.addEventListener('change',e=>{if(e.target.name==='pr')drawVP();const lc=e.target.closest('[data-lid]');if(lc){const w=lc.closest('.vlk'),ids=[...w.querySelectorAll('[data-lid]:checked')].map(c=>c.dataset.lid);w.querySelector('input[type=hidden]').value=ids.join(',');w.querySelector('[data-vlk]').textContent='🔗 '+(ids.length?'Também serve a: '+reqTag(ids):'Usar esta pergunta em outros requisitos')}});
+  F.addEventListener('change',e=>{if(e.target.name==='pr')drawVP();const lc=e.target.closest('[data-lid]');if(lc){const w=lc.closest('.vlk'),ids=[...w.querySelectorAll('[data-lid]:checked')].map(c=>c.dataset.lid);w.querySelector('input[name$="_r"]').value=ids.join(',');w.querySelector('[data-vlk]').textContent='🔗 '+(ids.length?'Também serve a: '+reqTag(ids):'Usar esta pergunta em outros requisitos')}});
+  F.addEventListener('change',e=>{if(e.target.matches('[data-vob]'))e.target.closest('.vlk').querySelector('input[name$="_o"]').value=e.target.checked?'1':''});
   F.addEventListener('input',e=>{if(!e.target.matches('[data-vlq]'))return;const q=e.target.value.toLowerCase();e.target.closest('.vlp').querySelectorAll('[data-q]').forEach(l=>(!!q&&!l.dataset.q.includes(q))?l.style.setProperty('display','none','important'):l.style.removeProperty('display'))});
   F.addEventListener('click',e=>{const ad=e.target.closest('[data-vadd]');if(ad){const b=ad.closest('[data-vb]'),nm=b.dataset.vb==='v'?'v':'vp_'+b.dataset.vb;b.querySelector('.vl').insertAdjacentHTML('beforeend',vRow('',nm));const L=b.querySelectorAll('textarea');L[L.length-1].focus();return}
     const lb=e.target.closest('[data-vlk]');if(lb){const w=lb.closest('.vlk'),pn=w.querySelector('.vlp');if(!pn.hidden){pn.hidden=true;return}
-      const sel_=new Set(w.querySelector('input').value.split(',').filter(Boolean)),L=S.items.filter(x=>x!==it&&!x.off).sort((x,y)=>x.c.localeCompare(y.c,undefined,{numeric:true}));
+      const sel_=new Set(w.querySelector('input[name$="_r"]').value.split(',').filter(Boolean)),L=S.items.filter(x=>x!==it&&!x.off).sort((x,y)=>x.c.localeCompare(y.c,undefined,{numeric:true}));
       pn.innerHTML=`<p class="hint" style="margin:6px 0">Marque os outros requisitos em que esta pergunta também será feita. Na execução, a resposta (resultado e evidência) vale para todos eles.</p><input type="search" data-vlq placeholder="Buscar cláusula ou tema" style="margin-bottom:6px"><div class="rqs" style="max-height:220px;overflow:auto">${L.map(x=>`<label class="rqi" data-q="${esc((x.c+' '+x.t).toLowerCase())}"><input type="checkbox" data-lid="${esc(x.id)}" ${sel_.has(x.id)?'checked':''}><span class="rqc">${esc(x.c)}</span><span><b>${esc(x.t)}</b> <span class="rqn">${x.n.join(' · ')}</span></span></label>`).join('')}</div>`;pn.hidden=false;return}
     const d=e.target.closest('[data-vdel]');if(!d)return;const rows=d.closest('.vl').querySelectorAll('.vrow');if(rows.length<=1){rows[0].querySelector('textarea').value='';return}d.closest('.vrow').remove()});
   drawVP();
@@ -1729,8 +1762,8 @@ function itemForm(it){
     if(!cl||!t)return toast('Informe cláusula e tema.');
     if(!pr.length&&!v)return toast('Preencha o que o auditor deve verificar.');
     {const sem=pr.filter(id=>!vp[id]);if(sem.length)return toast('Preencha o que verificar em: '+sem.map(id=>(S.procs.find(p=>p.id===id)||{}).nome).join(', ')+'.')}
-    {const vr={},cl1=x=>String(x).replace(/\s*\n\s*/g,' ').trim(),add=(key,nm)=>{const T_=f.getAll(nm),L_=f.getAll(nm+'_r');T_.forEach((x,i)=>{const q=cl1(x),ids=String(L_[i]||'').split(',').filter(Boolean);if(q&&ids.length){(vr[key]=vr[key]||{})[q]=ids}})};
-     if(pr.length)pr.forEach(id=>add(id,'vp_'+id));else add('v','v');if(Object.keys(vr).length)it.vr=vr;else delete it.vr}
+    {const vr={},vo={},cl1=x=>String(x).replace(/\s*\n\s*/g,' ').trim(),add=(key,nm)=>{const T_=f.getAll(nm),L_=f.getAll(nm+'_r'),O_=f.getAll(nm+'_o');T_.forEach((x,i)=>{const q=cl1(x),ids=String(L_[i]||'').split(',').filter(Boolean);if(q&&ids.length){(vr[key]=vr[key]||{})[q]=ids}if(q&&O_[i]){(vo[key]=vo[key]||{})[q]=true}})};
+     if(pr.length)pr.forEach(id=>add(id,'vp_'+id));else add('v','v');if(Object.keys(vr).length)it.vr=vr;else delete it.vr;if(Object.keys(vo).length)it.vo=vo;else delete it.vo}
     Object.assign(it,{n:ns,c:cl,t,v:pr.length?'':v,x:c?c.x:(it.x||'')});if(pr.length)it.pr=pr;else delete it.pr;if(Object.keys(vp).length)it.vp=vp;else delete it.vp;if(n)S.items.push(it);touch();closeM();render();toast('Item salvo')};
   const d=$('#dI');if(d)d.onclick=()=>{S.items=S.items.filter(x=>x!==it);touch();closeM();render()};
   const o=$('#offI');if(o)o.onclick=()=>{it.off=!it.off;touch();closeM();render()};
