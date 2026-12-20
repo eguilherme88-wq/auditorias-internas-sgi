@@ -1167,7 +1167,7 @@ function fname(p,t){return (p+'_'+t).normalize('NFD').replace(/[\u0300-\u036f]/g
 function pctTxt(c){const t=c.C+c.NC+c.OBS;return t?Math.round(c.C/t*100)+'%':'—'}
 function reqLbl(a,it){return `${it.n.filter(n=>a.normas.includes(n)).map(n=>'ISO '+n).join('/')} ${it.c} – ${it.t}`}
 function procCounts(a,proc){const c={C:0,NC:0,OBS:0,NA:0,P:0},L=procItems(a,proc);L.forEach(it=>{const r=getR(a,proc,it.id);c[r&&r.s?r.s:'P']++});return c}
-function evOf(id,r){if(!r)return '';const n=(r.img||[]).length;return (fullEv(id,r)||'')+(n?`${r.ev||(r.vi&&r.vi.length)?'\n':''}(${n} foto${n>1?'s':''} anexada${n>1?'s':''} no sistema)`:'')}
+function evOf(id,r,proc){if(!r)return '';const n=(r.img||[]).length;return (fullEv(id,r,proc)||'')+(n?`${r.ev||(r.vi&&r.vi.length)?'\n':''}(${n} foto${n>1?'s':''} anexada${n>1?'s':''} no sistema)`:'')}
 function auditModel(a){
   const m=IT(),c=counts(a),P=procsOf(a).filter(x=>x.p!=='Geral'||procItems(a,'Geral').some(it=>getR(a,'Geral',it.id)));
   const B=[];
@@ -1192,7 +1192,7 @@ function procModel(a,proc){
   B.push({h:'2. Resumo dos resultados'},{t:{head:['Requisitos','Conformes','Não conformidades','Observações','N/A','Pendentes','Índice de conformidade'],rows:[[its.length,c.C,c.NC,c.OBS,c.NA,c.P,pctTxt(c)].map(String)]}});
   const F=its.map(it=>[it,getR(a,proc,it.id)]).filter(([it,r])=>r&&(r.s==='NC'||r.s==='OBS')).sort((x,y)=>(x[1].s==='NC'?0:1)-(y[1].s==='NC'?0:1));
   B.push({h:`3. Não conformidades e observações (${F.length})`},{t:{head:['Tipo','Requisito','Descrição e evidências'],w:{0:70,1:140},rc:0,rows:F.map(([it,r])=>[r.s,reqLbl(a,it)+(r.s==='NC'&&pastOf(a,it.id).some(x=>x.res[it.id].s==='NC')?'\nReincidente':''),evOf(it.id,r)||'(sem evidência registrada)']),empty:'Nenhuma não conformidade ou observação neste processo.'}});
-  B.push({h:`4. Resultado dos requisitos (${its.length})`},{t:{head:['Cláusula','Normas','Tema','Resultado','Evidências'],w:{0:46,1:62,2:100,3:62},rc:3,rows:its.map(it=>{const r=getR(a,proc,it.id)||{};return [it.c,it.n.filter(n=>a.normas.includes(n)).join(', '),it.t,r.s||'',evOf(it.id,r)||'—']})}});
+  B.push({h:`4. Resultado dos requisitos (${its.length})`},{t:{head:['Cláusula','Normas','Tema','Resultado','Evidências'],w:{0:46,1:62,2:100,3:62},rc:3,rows:its.map(it=>{const r=getR(a,proc,it.id)||{};return [it.c,it.n.filter(n=>a.normas.includes(n)).join(', '),it.t,r.s||'',evOf(it.id,r,proc)||'—']})}});
   B.push({h:'Assinaturas'},{sig:[[R0.a||'','Auditor líder'],[R0.r||(pc&&pc.dono)||'','Auditado / responsável pelo processo']]});
   return {kind:'RELATÓRIO DE AUDITORIA DO PROCESSO',title:pn,sub:`${a.titulo} · ${per(a)}`,file:fname('Relatorio_processo',pn+'_'+a.titulo),foot:`${a.titulo} · ${pn}`,B};
 }
@@ -1283,17 +1283,22 @@ function consol(a,id){const L=Object.entries(a.rp||{}).map(([p,m])=>[p,m[id]]).f
   if(!L.length){if(old.acao)a.res[id]={...old,s:'',ev:'',procs:[]};else delete a.res[id];return}
   const rank={NC:4,OBS:3,C:2,NA:1,'':0},top=L.reduce((m,[p,r])=>rank[r.s||'']>rank[m]?(r.s||''):m,'');
   const one=L.length===1&&L[0][0]==='Geral';
-  a.res[id]={...old,s:top,ev:one?fullEv(id,L[0][1]):L.map(([p,r])=>`[${p}${r.s?' – '+(r.s==='NA'?'N/A':r.s):''}] ${fullEv(id,r)}`.trim()).join('\n'),procs:L.map(([p])=>p),img:L.flatMap(([p,r])=>r.img||[])}}
-function vList(it){return String(it&&it.v||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean)}
-function vTxt(it){const L=vList(it);return L.length>1?L.map(x=>'• '+x).join('\n'):(L[0]||'—')}
+  a.res[id]={...old,s:top,ev:one?fullEv(id,L[0][1],L[0][0]):L.map(([p,r])=>`[${p}${r.s?' – '+(r.s==='NA'?'N/A':r.s):''}] ${fullEv(id,r,p)}`.trim()).join('\n'),procs:L.map(([p])=>p),img:L.flatMap(([p,r])=>r.img||[])}}
+const vSplit=s=>String(s||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+/* perguntas do processo (it.vp[id do processo]); sem perguntas próprias, usa as perguntas padrão (it.v) */
+function vList(it,proc){if(!it)return [];if(proc&&proc!=='*'&&proc!=='Geral'&&it.vp){const p=S.procs.find(x=>x.nome===proc),L=p?vSplit(it.vp[p.id]):[];if(L.length)return L}
+  if(proc==='*'&&!vSplit(it.v).length)return vProcs(it).flatMap(([,L])=>L);return vSplit(it.v)}
+function vProcs(it){return Object.entries(it&&it.vp||{}).map(([id,v])=>[S.procs.find(p=>p.id===id),vSplit(v)]).filter(([p,L])=>p&&L.length).map(([p,L])=>[p.nome,L])}
+function vTxt(it,proc){const b=L=>L.length>1?L.map(x=>'• '+x).join('\n'):(L[0]||'—');if(proc)return b(vList(it,proc));
+  const P=vProcs(it),G=vSplit(it.v);if(!P.length)return b(G);return [...(G.length?['Padrão:',b(G)]:[]),...P.flatMap(([n,L])=>[n+':',b(L)])].join('\n')}
 function viGet(r,k,t){const q=r&&r.vi&&r.vi[k];return q&&(!q.t||q.t===t)?q:{}}
 function hasData(r){return !!(r&&(r.s||r.ev||(r.img&&r.img.length)||(r.vi&&r.vi.some(q=>q&&(q.ok!=null||q.ev)))))}
 function recEmpty(r){return !hasData(r)&&!r.vc}
-function viTop(it,r){const rk={NC:4,OBS:3,C:2,NA:1};let top='';vList(it).forEach((t,k)=>{const q=viGet(r,k,t);if(q.ok===true&&q.s&&(rk[q.s]||0)>(rk[top]||0))top=q.s});return top}
-function fullEv(id,r){const it=S.items.find(i=>i.id===id),sub=vList(it).map((t,k)=>{const q=viGet(r,k,t);return q.ok===true?`✓ ${t}${q.s?' ['+(q.s==='NA'?'N/A':q.s)+']':''}${q.ev?': '+q.ev:''}`:q.ok===false?`✗ ${t} (não verificado)`:''}).filter(Boolean);return [r.ev||'',...sub].filter(Boolean).join('\n')}
+function viTop(it,r,proc){const rk={NC:4,OBS:3,C:2,NA:1};let top='';vList(it,proc).forEach((t,k)=>{const q=viGet(r,k,t);if(q.ok===true&&q.s&&(rk[q.s]||0)>(rk[top]||0))top=q.s});return top}
+function fullEv(id,r,proc){const it=S.items.find(i=>i.id===id),sub=vList(it,proc).map((t,k)=>{const q=viGet(r,k,t);return q.ok===true?`✓ ${t}${q.s?' ['+(q.s==='NA'?'N/A':q.s)+']':''}${q.ev?': '+q.ev:''}`:q.ok===false?`✗ ${t} (não verificado)`:''}).filter(Boolean);return [r.ev||'',...sub].filter(Boolean).join('\n')}
 function vcOf(a,proc,id){if(proc==='*')return Object.values(a.rp||{}).some(m=>m&&m[id]&&m[id].vc);return !!(getR(a,proc,id)||{}).vc}
 function ctxOf(it){if(it.x)return it.x;try{const c=catFind(it);return c?c.x:''}catch(e){return ''}}
-function viBox(it,r,proc,ro){const L=vList(it);if(!L.length)return '<p>—</p>';
+function viBox(it,r,proc,ro){const L=vList(it,proc);if(!L.length)return '<p>—</p>';
   if(proc==='*')return L.length>1?`<ul class="vil bl">${L.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:`<p>${esc(L[0])}</p>`;
   return `<ul class="vil">${L.map((t,k)=>{const q=viGet(r,k,t);return `<li class="vi ${q.ok===true?'ok':''} ${q.ok===true&&q.s?'s-'+q.s:''}" data-k="${k}"><div class="vih"><span class="vit">${esc(t)}</span><span class="vsw"><small>Verificado?</small><span class="seg" role="group" aria-label="Verificado?"><button type="button" data-ok="1" aria-pressed="${q.ok===true}" ${ro?'disabled':''}>Sim</button><button type="button" data-ok="0" aria-pressed="${q.ok===false}" ${ro?'disabled':''}>Não</button></span></span></div>
    ${q.ok===true?`<div class="vst"><small>Resultado</small><span class="seg" role="group" aria-label="Resultado do item">${['C','NC','OBS','NA'].map(v=>`<button type="button" data-vs="${v}" aria-pressed="${q.s===v}" title="${STS[v]}" ${ro?'disabled':''}>${v==='NA'?'N/A':v}</button>`).join('')}</span></div>`+(ro?(q.ev?`<p class="vro">${esc(q.ev)}</p>`:''):`<textarea data-vev="${k}" placeholder="${q.s==='NC'?'Descreva a não conformidade: evidência objetiva e local.':'Evidência deste item: documento, registro, entrevistado, local.'}" aria-label="Evidência: ${esc(t)}">${esc(q.ev||'')}</textarea>`):''}</li>`}).join('')}</ul>`}
@@ -1422,12 +1427,12 @@ function vExecProc(a,proc){
     if(b){const r=W(id);r.s=r.s===b.dataset.v?'':b.dataset.v;r.ev=art_.querySelector('textarea[data-ev]').value;if(recEmpty(r))delete a.rp[proc][id];consol(a,id);
       if(a.status==='Planejada'){a.status='Em andamento'}
       art_.outerHTML=card(a,it,proc);hydrateImgs(box);upd();touch();return}
-    const vb=e.target.closest('[data-ok]');if(vb){if(proc==='*')return;if(!can('exec'))return deny();const k=+vb.closest('[data-k]').dataset.k,t=vList(it)[k],r=W(id);r.ev=art_.querySelector('textarea[data-ev]').value;
-      r.vi=r.vi||[];while(r.vi.length<=k)r.vi.push({});const ok=vb.dataset.ok==='1',q=viGet(r,k,t);const nq={...q,t,ev:q.ev||''};if(q.ok!==ok)nq.ok=ok;else delete nq.ok;r.vi[k]=nq;{const d=viTop(it,r);if(d||r.vi.some(x=>x&&x.s))r.s=d}
+    const vb=e.target.closest('[data-ok]');if(vb){if(proc==='*')return;if(!can('exec'))return deny();const k=+vb.closest('[data-k]').dataset.k,t=vList(it,proc)[k],r=W(id);r.ev=art_.querySelector('textarea[data-ev]').value;
+      r.vi=r.vi||[];while(r.vi.length<=k)r.vi.push({});const ok=vb.dataset.ok==='1',q=viGet(r,k,t);const nq={...q,t,ev:q.ev||''};if(q.ok!==ok)nq.ok=ok;else delete nq.ok;r.vi[k]=nq;{const d=viTop(it,r,proc);if(d||r.vi.some(x=>x&&x.s))r.s=d}
       if(recEmpty(r))delete a.rp[proc][id];consol(a,id);if(a.status==='Planejada')a.status='Em andamento';
       art_.outerHTML=card(a,it,proc);hydrateImgs(box);upd();touch();if(nq.ok===true){const ta=box.querySelector(`[data-it="${CSS.escape(id)}"] [data-vev="${k}"]`);if(ta)ta.focus()}return}
-    const vs=e.target.closest('[data-vs]');if(vs){if(proc==='*')return;if(!can('exec'))return deny();const k=+vs.closest('[data-k]').dataset.k,t=vList(it)[k],r=W(id);r.ev=art_.querySelector('textarea[data-ev]').value;
-      r.vi=r.vi||[];while(r.vi.length<=k)r.vi.push({});const q={...viGet(r,k,t),t};if(q.s===vs.dataset.vs)delete q.s;else q.s=vs.dataset.vs;r.vi[k]=q;r.s=viTop(it,r);
+    const vs=e.target.closest('[data-vs]');if(vs){if(proc==='*')return;if(!can('exec'))return deny();const k=+vs.closest('[data-k]').dataset.k,t=vList(it,proc)[k],r=W(id);r.ev=art_.querySelector('textarea[data-ev]').value;
+      r.vi=r.vi||[];while(r.vi.length<=k)r.vi.push({});const q={...viGet(r,k,t),t};if(q.s===vs.dataset.vs)delete q.s;else q.s=vs.dataset.vs;r.vi[k]=q;r.s=viTop(it,r,proc);
       if(recEmpty(r))delete a.rp[proc][id];consol(a,id);if(a.status==='Planejada')a.status='Em andamento';
       art_.outerHTML=card(a,it,proc);hydrateImgs(box);upd();touch();const ta=box.querySelector(`[data-it="${CSS.escape(id)}"] [data-vev="${k}"]`);if(ta&&q.s)ta.focus();return}
     const fv=e.target.closest('[data-vc]');if(fv){if(proc==='*')return;if(!can('exec'))return deny();const r=W(id);r.ev=art_.querySelector('textarea[data-ev]').value;if(r.vc)delete r.vc;else r.vc=true;if(recEmpty(r))delete a.rp[proc][id];consol(a,id);
@@ -1442,7 +1447,7 @@ function vExecProc(a,proc){
     for(const f of files){try{r.img.push(await saveImg(await shrink(f)))}catch(x){toast('Não foi possível ler a imagem '+f.name)}}
     if(a.status==='Planejada')a.status='Em andamento';consol(a,id);const el=box.querySelector(`[data-it="${CSS.escape(id)}"]`);if(el){el.outerHTML=card(a,it,proc);hydrateImgs(box)}upd();touch();toast(files.length>1?'Fotos anexadas':'Foto anexada')};
   hydrateImgs(box);
-  box.addEventListener('input',e=>{if(!e.target.matches('[data-vev]')||!can('exec')||proc==='*')return;const id=e.target.closest('[data-it]').dataset.it,it=S.items.find(i=>i.id===id),k=+e.target.dataset.vev,t=vList(it)[k],r=W(id);
+  box.addEventListener('input',e=>{if(!e.target.matches('[data-vev]')||!can('exec')||proc==='*')return;const id=e.target.closest('[data-it]').dataset.it,it=S.items.find(i=>i.id===id),k=+e.target.dataset.vev,t=vList(it,proc)[k],r=W(id);
     r.vi=r.vi||[];while(r.vi.length<=k)r.vi.push({});r.vi[k]={...viGet(r,k,t),t,ev:e.target.value};consol(a,id);touch()});
   box.oninput=e=>{if(!e.target.matches('[data-ev]')||!can('exec')||proc==='*')return;const id=e.target.closest('[data-it]').dataset.it;const r=W(id);r.ev=e.target.value;consol(a,id);touch()};
 }
@@ -1578,7 +1583,7 @@ function vLib(){
   <div class="hd"><div><h2>Checklist de auditoria</h2><p>Itens que o auditor verifica, com a cláusula de cada norma. Itens comuns às quatro normas seguem a estrutura harmonizada ISO.</p></div><button class="btn pri" id="ni">Novo item</button></div>
   <div class="ctrl"><span class="chips"><button class="chip" data-ln="" aria-pressed="${!ui.lN}">Todas</button>${ALL.map(n=>`<button class="chip" data-ln="${n}" aria-pressed="${ui.lN===n}">${NORMAS[n].nome}</button>`).join('')}</span><select id="lp" aria-label="Filtrar por processo" style="width:auto"><option value="">Todos os processos</option>${S.procs.slice().sort((x,y)=>x.nome.localeCompare(y.nome)).map(p=>`<option value="${esc(p.id)}" ${p.id===ui.lP?'selected':''}>${esc(p.nome)}</option>`).join('')}</select><input type="search" id="lq" placeholder="Buscar" value="${esc(ui.lQ)}"></div>
   <div class="card" style="padding:6px 8px"><table class="stack"><thead><tr><th>Cláusula</th><th>Normas</th><th>Tema</th><th>Processos</th><th>O que verificar</th><th></th></tr></thead><tbody>
-  ${L.map(it=>`<tr style="${it.off?'opacity:.5':''}"><td data-l="Cláusula" class="nw"><b>${esc(it.c)}</b></td><td data-l="Normas"><span class="chips">${it.n.map(n=>nb(n)).join('')}</span></td><td data-l="Tema"><b>${esc(it.t)}</b>${it.off?'<br><span class="muted">Desativado</span>':''}</td><td data-l="Processos" style="font-size:14px">${pNames(it)}</td><td data-l="Verificar">${vList(it).length>1?vList(it).map(x=>'• '+esc(x)).join('<br>'):esc(it.v)}</td><td data-l="" class="nw"><button class="btn sm" data-ei="${esc(it.id)}">Editar</button></td></tr>`).join('')}
+  ${L.map(it=>`<tr style="${it.off?'opacity:.5':''}"><td data-l="Cláusula" class="nw"><b>${esc(it.c)}</b></td><td data-l="Normas"><span class="chips">${it.n.map(n=>nb(n)).join('')}</span></td><td data-l="Tema"><b>${esc(it.t)}</b>${it.off?'<br><span class="muted">Desativado</span>':''}</td><td data-l="Processos" style="font-size:14px">${pNames(it)}</td><td data-l="Verificar">${(()=>{const b=L=>L.length>1?L.map(x=>'• '+esc(x)).join('<br>'):esc(L[0]||'—'),P=vProcs(it),G=vSplit(it.v);if(lp){const own=P.find(([n])=>n===lp.nome);return own?`<b>${esc(lp.nome)}:</b><br>${b(own[1])}`:b(G)}return P.length?[G.length?'<b>Padrão:</b><br>'+b(G):'',...P.map(([n,L])=>`<b>${esc(n)}:</b><br>${b(L)}`)].filter(Boolean).join('<br>'):b(G)})()}</td><td data-l="" class="nw"><button class="btn sm" data-ei="${esc(it.id)}">Editar</button></td></tr>`).join('')}
   </tbody></table>${L.length?'':'<div class="empty">Nenhum item.</div>'}</div>
   <p class="note">${S.items.length} itens no checklist. Os textos resumem o que verificar; consulte sempre o texto oficial da edição vigente de cada norma.</p>`;
   $('#app').querySelectorAll('[data-ln]').forEach(b=>b.onclick=()=>{ui.lN=b.dataset.ln;vLib()});
@@ -1661,7 +1666,7 @@ const CAT=[
 ['10.3','QASB','Melhoria contínua','Melhorar continuamente a adequação, suficiência e eficácia do sistema de gestão.']
 ].map(([c,n,t,x],i)=>({k:'k'+i,c,n:[...n].map(z=>LET[z]),t,x}));
 function catFind(it){if(!it.c)return null;const m=CAT.filter(e=>e.c===it.c);return m.find(e=>e.t===it.t)||m.find(e=>e.n.some(n=>it.n.includes(n)))||null}
-const vRow=t=>`<div class="vrow"><textarea name="v" rows="2" placeholder="Ex.: Verificar se a política está aprovada e divulgada.">${esc(t)}</textarea><button type="button" class="btn sm del" data-vdel title="Remover item" aria-label="Remover item">×</button></div>`;
+const vRow=(t,nm='v')=>`<div class="vrow"><textarea name="${nm}" rows="2" placeholder="Ex.: Verificar se a política está aprovada e divulgada.">${esc(t)}</textarea><button type="button" class="btn sm del" data-vdel title="Remover item" aria-label="Remover item">×</button></div>`;
 function itemForm(it){
   if(!can('chk'))return deny();
   const n=!it;it=it||{id:'u'+uid(),n:[],c:'',t:'',v:'',x:''};
@@ -1676,21 +1681,34 @@ function itemForm(it){
    <label class="w">Tema<input type="text" name="t" value="${esc(it.t)}"></label>
    <div class="w"><span class="lbl" style="display:block;margin:0 0 2px">Processos em que se aplica</span><p class="hint" style="margin:0 0 8px">Marque os processos que verificam este item. Nenhum marcado = todos os processos que têm as normas do item.</p>${S.procs.length?`<div class="cbx">${S.procs.filter(p=>p.ativo||(it.pr||[]).includes(p.id)).map(p=>`<label><input type="checkbox" name="pr" value="${esc(p.id)}" ${(it.pr||[]).includes(p.id)?'checked':''}>${esc(p.nome)}</label>`).join('')}</div>`:'<p class="muted" style="margin:0">Nenhum processo cadastrado — cadastre em Cadastros.</p>'}</div>
    <div class="w" id="cx" ${cur||it.x?'':'hidden'}><span class="lbl" style="display:block;margin:0 0 6px">Contexto da cláusula</span><p class="ctx">${esc(cur?cur.x:it.x)}</p></div>
-   <div class="w"><span class="lbl" style="display:block;margin:0 0 2px">O que verificar</span><p class="hint" style="margin:0 0 8px">Cadastre um ou mais itens. Na execução, cada item terá a chave “Verificado? Sim / Não” e, no Sim, a caixa para a evidência.</p>
-    <div id="vl">${(n||!vList(it).length?['']:vList(it)).map(vRow).join('')}</div><button type="button" class="btn sm" id="vAdd">+ Adicionar item de verificação</button></div></form>
+   <div class="w vpb" data-vb="v"><span class="lbl" style="display:block;margin:0 0 2px" id="vLbl">O que verificar</span><p class="hint" style="margin:0 0 8px" id="vHint"></p>
+    <div class="vl">${(vSplit(it.v).length?vSplit(it.v):['']).map(t=>vRow(t)).join('')}</div><button type="button" class="btn sm" data-vadd>+ Adicionar item de verificação</button></div>
+   <div class="w" id="vps" style="display:flex;flex-direction:column;gap:14px"></div></form>
    ${used?`<p class="muted" style="font-size:14px">Este item tem registros em ${used} auditoria(s). Ele pode ser desativado, mas não excluído, para preservar o histórico.</p>`:''}
    <div class="acts">${n?'':used?`<button class="btn sp" id="offI">${it.off?'Reativar':'Desativar'}</button>`:'<button class="btn del sp" id="dI">Excluir</button>'}<button class="btn" data-close>Cancelar</button><button class="btn pri" id="sI">Salvar</button></div>`);
   const F=$('#if');
-  $('#vAdd').onclick=()=>{$('#vl').insertAdjacentHTML('beforeend',vRow(''));const L=$('#vl').querySelectorAll('textarea');L[L.length-1].focus()};
-  $('#vl').onclick=e=>{const d=e.target.closest('[data-vdel]');if(!d)return;const rows=$('#vl').querySelectorAll('.vrow');if(rows.length<=1){rows[0].querySelector('textarea').value='';return}d.closest('.vrow').remove()};
+  /* perguntas por processo: um bloco “O que verificar” para cada processo marcado */
+  const vpk={};Object.entries(it.vp||{}).forEach(([id,v])=>vpk[id]=vSplit(v));
+  const keepVP=()=>$('#vps').querySelectorAll('[data-vb]').forEach(b=>{vpk[b.dataset.vb]=[...b.querySelectorAll('textarea')].map(x=>x.value)});
+  const drawVP=()=>{keepVP();const ids=[...F.querySelectorAll('[name=pr]:checked')].map(c=>c.value);
+    $('#vps').innerHTML=ids.map(id=>{const p=S.procs.find(x=>x.id===id),L=vpk[id]&&vpk[id].length?vpk[id]:[''];return `<div class="vpb" data-vb="${esc(id)}" style="border-left:3px solid var(--acc);padding-left:12px"><span class="lbl" style="display:block;margin:0 0 2px">O que verificar — ${esc(p?p.nome:id)}</span><p class="hint" style="margin:0 0 8px">Perguntas que o auditor fará neste processo. Em branco = usa as perguntas padrão.</p><div class="vl">${L.map(t=>vRow(t,'vp_'+id)).join('')}</div><button type="button" class="btn sm" data-vadd>+ Adicionar pergunta para ${esc(p?p.nome:'o processo')}</button></div>`}).join('');
+    $('#vps').style.display=ids.length?'flex':'none';
+    $('#vLbl').textContent=ids.length?'O que verificar — padrão':'O que verificar';
+    $('#vHint').textContent=ids.length?'Usado nos processos marcados que ficarem sem perguntas próprias. Pode ficar em branco se todos os processos tiverem perguntas.':'Cadastre um ou mais itens. Na execução, cada item terá a chave “Verificado? Sim / Não” e, no Sim, a caixa para a evidência. Para perguntas diferentes por processo, marque os processos acima.'};
+  F.addEventListener('change',e=>{if(e.target.name==='pr')drawVP()});
+  F.addEventListener('click',e=>{const ad=e.target.closest('[data-vadd]');if(ad){const b=ad.closest('[data-vb]'),nm=b.dataset.vb==='v'?'v':'vp_'+b.dataset.vb;b.querySelector('.vl').insertAdjacentHTML('beforeend',vRow('',nm));const L=b.querySelectorAll('textarea');L[L.length-1].focus();return}
+    const d=e.target.closest('[data-vdel]');if(!d)return;const rows=d.closest('.vl').querySelectorAll('.vrow');if(rows.length<=1){rows[0].querySelector('textarea').value='';return}d.closest('.vrow').remove()});
+  drawVP();
   $('#cs').onchange=e=>{const v=e.target.value,c=CAT.find(x=>x.k===v);$('#cw').hidden=v!=='_o';
     if(c){F.c.value=c.c;F.t.value=c.t;F.querySelectorAll('[name=n]').forEach(b=>b.checked=c.n.includes(b.value));$('#cx').hidden=false;$('#cx .ctx').textContent=c.x}
     else{if(v==='_o'){F.c.value='';F.t.value='';F.querySelectorAll('[name=n]').forEach(b=>b.checked=false);F.c.focus()}$('#cx').hidden=true}};
   $('#sI').onclick=()=>{const f=new FormData(F),cs=f.get('cs'),c=CAT.find(x=>x.k===cs);if(!cs)return toast('Selecione a cláusula.');
     const ns=f.getAll('n');if(!ns.length)return toast('Selecione ao menos uma norma.');
     const cl=c?c.c:f.get('c').trim(),t=f.get('t').trim(),v=f.getAll('v').map(x=>String(x).replace(/\s*\n\s*/g,' ').trim()).filter(Boolean).join('\n');
-    if(!cl||!t)return toast('Informe cláusula e tema.');if(!v)return toast('Preencha o que o auditor deve verificar.');
-    Object.assign(it,{n:ns,c:cl,t,v,x:c?c.x:(it.x||'')});{const pr=f.getAll('pr');if(pr.length)it.pr=pr;else delete it.pr}if(n)S.items.push(it);touch();closeM();render();toast('Item salvo')};
+    const pr=f.getAll('pr'),clean=L=>L.map(x=>String(x).replace(/\s*\n\s*/g,' ').trim()).filter(Boolean).join('\n'),vp={};pr.forEach(id=>{const x=clean(f.getAll('vp_'+id));if(x)vp[id]=x});
+    if(!cl||!t)return toast('Informe cláusula e tema.');
+    if(!v){const sem=pr.filter(id=>!vp[id]);if(!pr.length)return toast('Preencha o que o auditor deve verificar.');if(sem.length)return toast('Preencha as perguntas de '+sem.map(id=>(S.procs.find(p=>p.id===id)||{}).nome).join(', ')+' ou as perguntas padrão.')}
+    Object.assign(it,{n:ns,c:cl,t,v,x:c?c.x:(it.x||'')});if(pr.length)it.pr=pr;else delete it.pr;if(Object.keys(vp).length)it.vp=vp;else delete it.vp;if(n)S.items.push(it);touch();closeM();render();toast('Item salvo')};
   const d=$('#dI');if(d)d.onclick=()=>{S.items=S.items.filter(x=>x!==it);touch();closeM();render()};
   const o=$('#offI');if(o)o.onclick=()=>{it.off=!it.off;touch();closeM();render()};
 }
