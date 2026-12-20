@@ -1685,7 +1685,7 @@ function vHist(){
 function vLib(){
   const q=ui.lQ.toLowerCase();
   const lp=ui.lP&&S.procs.find(p=>p.id===ui.lP);if(ui.lP&&!lp)ui.lP='';
-  const pNames=it=>{const v=(it.pr||[]).map(id=>S.procs.find(p=>p.id===id)).filter(Boolean);return v.length?v.map(p=>esc(p.nome)).join('<br>'):'<span class="muted">Todos (pelas normas)</span>'};
+  const pNames=it=>{const v=itProcs(it),n=v.length;return `<button type="button" class="lnk" data-prs="${esc(it.id)}" title="Ver processos" style="padding:0;font-weight:700;white-space:nowrap">${n} ${n===1?'processo':'processos'}</button>${(it.pr||[]).some(id=>S.procs.some(p=>p.id===id))?'':'<br><span class="muted" style="font-size:13px">pelas normas</span>'}`};
   const L=S.items.filter(it=>(!ui.lN||it.n.includes(ui.lN))&&(!lp||((!lp.normas.length||it.n.some(n=>lp.normas.includes(n)))&&itProc(it,lp)))&&(!q||(it.c+' '+it.t+' '+vAll(it)).toLowerCase().includes(q))).sort((x,y)=>x.c.localeCompare(y.c,undefined,{numeric:true}));
   $('#app').innerHTML=`
   <div class="hd"><div><h2>Checklist de auditoria</h2><p>Itens que o auditor verifica, com a cláusula de cada norma. Itens comuns às quatro normas seguem a estrutura harmonizada ISO.</p></div><button class="btn pri" id="ni">Novo item</button></div>
@@ -1696,6 +1696,7 @@ function vLib(){
   <p class="note">${S.items.length} itens no checklist. Os textos resumem o que verificar; consulte sempre o texto oficial da edição vigente de cada norma.</p>`;
   $('#app').querySelectorAll('[data-ln]').forEach(b=>b.onclick=()=>{ui.lN=b.dataset.ln;vLib()});
   $('#lp').onchange=e=>{ui.lP=e.target.value;vLib()};
+  $('#app').querySelectorAll('[data-prs]').forEach(b=>b.onclick=()=>prsDlg(S.items.find(i=>i.id===b.dataset.prs)));
   $('#lq').oninput=e=>{ui.lQ=e.target.value;clearTimeout(ui.lt);ui.lt=setTimeout(()=>{vLib();const f=$('#lq');f.focus();f.setSelectionRange(f.value.length,f.value.length)},250)};
   $('#ni').onclick=()=>itemForm();
   $('#app').querySelectorAll('[data-ei]').forEach(b=>b.onclick=()=>itemForm(S.items.find(i=>i.id===b.dataset.ei)));
@@ -2074,6 +2075,13 @@ function userForm(u){
 }
 
 /* ---------- modal ---------- */
+/* processos em que o item do checklist se aplica */
+function itProcs(it){const own=(it.pr||[]).map(id=>S.procs.find(p=>p.id===id)).filter(Boolean);if(own.length)return own;
+  return S.procs.filter(p=>p.ativo!==false&&(!p.normas||!p.normas.length||it.n.some(n=>p.normas.includes(n))))}
+function prsDlg(it){if(!it)return;const L=itProcs(it).slice().sort((x,y)=>x.nome.localeCompare(y.nome)),own=(it.pr||[]).some(id=>S.procs.some(p=>p.id===id));
+  openM(`<h2>Processos do item ${esc(it.c)}</h2><p class="muted" style="margin:-8px 0 14px">${esc(it.t)} · ${L.length} ${L.length===1?'processo':'processos'}${own?'':' (todos os que têm as normas do item)'}</p>
+   ${L.length?`<table class="stack"><thead><tr><th>Processo</th><th>Normas</th><th>Perguntas</th></tr></thead><tbody>${L.map(p=>{const q=vList(it,p.nome).length;return `<tr><td data-l="Processo"><b>${esc(p.nome)}</b></td><td data-l="Normas"><span class="chips">${(p.normas||[]).filter(k=>it.n.includes(k)).map(k=>nb(k)).join('')}</span></td><td data-l="Perguntas">${q||'<span class="muted">—</span>'}</td></tr>`}).join('')}</tbody></table>`:'<p class="muted">Nenhum processo cadastrado tem as normas deste item.</p>'}
+   <div class="acts"><button class="btn pri" data-close>Fechar</button></div>`)}
 function openM(h){const m=$('#modal');m.innerHTML=`<div class="dlg">${h}</div>`;m.classList.add('on');const f=m.querySelector('input,select,textarea,button');if(f)f.focus()}
 function closeM(){const m=$('#modal');m.classList.remove('on');m.innerHTML='';if(FB.on&&FB.needRender)setTimeout(()=>{if(!busy()&&FB.needRender){FB.needRender=false;render()}},50)}
 function ask(msg,ok){openM(`<h2>Confirmar</h2><p>${esc(msg)}</p><div class="acts"><button class="btn" data-close>Cancelar</button><button class="btn pri" id="okA">Confirmar</button></div>`);$('#okA').onclick=()=>{closeM();ok()}}
