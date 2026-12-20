@@ -574,6 +574,14 @@ function qComUp(){const sp=x=>String(x||'').split(/\r?\n/).map(y=>y.trim()).filt
     const L=sp(it.vp[C.id]);if(!L.includes(q))L.push(q);it.vp[C.id]=L.join('\n');
     const lks=lk.filter(x=>S.items.some(i=>i.id===x));if(lks.length){it.vr=it.vr||{};it.vr[C.id]=it.vr[C.id]||{};it.vr[C.id][q]=lks}});
   S.cfg.qCom1=true;return true}
+/* responsável do processo alterado no cadastro: atualiza o auditado nas auditorias ainda não concluídas */
+function donoRef(pn,oldD,newD){(S.audits||[]).forEach(a=>{if(a.status==='Concluída')return;
+  (a.rot||[]).forEach(r=>{if(r.p===pn&&(!r.r||r.r===oldD))r.r=newD});
+  if(oldD&&a.auditados){const L=String(a.auditados).split(',').map(x=>x.trim());if(L.includes(oldD)){a.auditados=L.map(x=>x===oldD?newD:x).join(', ')}}
+  })}
+/* correção única: roteiros com o responsável-padrão de exemplo passam a usar o responsável do cadastro */
+const DONO0={'Direção e planejamento estratégico':'Diretor industrial','Comercial e vendas':'Gerente comercial','Compras e fornecedores':'Supervisor de compras','Produção':'Coordenador de produção','Qualidade e inspeção':'Analista da qualidade','Manutenção':'Supervisor de manutenção','Logística e almoxarifado':'Líder de logística','Recursos humanos':'Analista de RH','Segurança do trabalho':'Técnico de segurança','Meio ambiente':'Analista ambiental','Compliance e jurídico':'Compliance officer','Financeiro':'Controller'};
+function donoUp(){S.cfg=S.cfg||{};if(S.cfg.dono1)return false;(S.procs||[]).forEach(p=>{const d0=DONO0[p.nome];if(d0&&p.dono&&p.dono!==d0)donoRef(p.nome,d0,p.dono)});S.cfg.dono1=true;return true}
 function libUp(){S.cfg=S.cfg||{};if((S.cfg.libV||1)>=2)return false;const have=new Set(S.items.map(i=>i.id));
   /* auditorias já existentes mantêm a lista de requisitos que tinham (os novos itens só entram se forem marcados no planejamento) */
   (S.audits||[]).forEach(a=>{if(!a.reqs)a.reqs=S.items.filter(it=>it.n.some(n=>(a.normas||[]).includes(n))&&!it.off).map(i=>i.id)});LIB.filter(x=>LIB_V2.has(x.id)&&!have.has(x.id)).forEach(x=>S.items.push({...x}));S.cfg.libV=2;return true}
@@ -621,7 +629,7 @@ const FBV='12.7.0',FBCFG={apiKey:"AIzaSyApjXt_ALG79pmRM8nQ780cRNubP_TVE3g",authD
 const FB={on:false,m:{},R:{},LAST:{},unsub:[],first:{},pend:false,needRender:false,setup:null,started:false};
 let S,dirty=false;const loc=lsGet();
 if(loc&&loc.data&&loc.data.audits&&loc.ts>((emb&&emb.savedAt)||0)){S=loc.data;dirty=!!loc.dirty}else{S=emb&&emb.audits?emb:seed()}
-if(S.items&&libUp())dirty=true;if(S.items&&qComUp())dirty=true;
+if(S.items&&libUp())dirty=true;if(S.items&&qComUp())dirty=true;if(S.procs&&S.audits&&donoUp())dirty=true;
 if(S.savedAt===0){const a=S.audits.find(x=>x.id==='a2612');if(a&&!(a.rot&&a.rot.length))a.rot=[
  {d:'2026-12-07',h:'08:30',p:'Reunião de abertura',a:'Equipe',r:'Direção e gestores'},
  {d:'2026-12-07',h:'09:30',p:'Liderança, contexto e riscos',a:'Ana Ribeiro',r:'Diretoria'},
@@ -1901,8 +1909,9 @@ function procForm(p){
    <div class="acts">${n?'':'<button class="btn del sp" id="dP">Excluir</button>'}<button class="btn" data-close>Cancelar</button><button class="btn pri" id="sP">Salvar</button></div>`);
   $('#sP').onclick=()=>{const f=new FormData($('#pf')),nome=f.get('nome').trim();if(!nome)return toast('Informe o nome do processo.');
     if(S.procs.some(x=>x!==p&&x.nome.toLowerCase()===nome.toLowerCase()))return toast('Já existe um processo com esse nome.');
-    const old=p.nome;Object.assign(p,{nome,dono:f.get('dono').trim(),area:f.get('area').trim(),normas:f.getAll('n'),obs:f.get('obs').trim(),ativo:!!f.get('ativo')});
+    const old=p.nome,oldD=p.dono||'';Object.assign(p,{nome,dono:f.get('dono').trim(),area:f.get('area').trim(),normas:f.getAll('n'),obs:f.get('obs').trim(),ativo:!!f.get('ativo')});
     if(n)S.procs.push(p);else if(old&&old!==nome)renameRef('p',old,nome);
+    if(!n&&p.dono&&p.dono!==oldD)donoRef(p.nome,oldD,p.dono);
     touch();closeM();vCad();toast('Processo salvo')};
   const d=$('#dP');if(d)d.onclick=()=>ask(`Excluir o processo “${p.nome}”? As auditorias já planejadas mantêm o nome no texto.`,()=>{S.procs=S.procs.filter(x=>x!==p);touch();vCad()});
 }
@@ -2196,7 +2205,7 @@ function joinS(R){const c=R['cfg/main']||{},rs={},ap={};
 function applyRemote(){const n=joinS(FB.R);S.items=n.items;S.procs=n.procs;S.auditores=n.auditores;S.matriz=n.matriz;S.cfg=n.cfg;
   const by=Object.fromEntries(S.audits.map(a=>[a.id,a]));S.audits=n.audits.map(x=>{const o=by[x.id];if(o){Object.keys(o).forEach(k=>delete o[k]);Object.assign(o,x);return o}return x});
   S.users=Object.entries(FB.R).filter(([p])=>p.startsWith('users/')).map(([p,d])=>({id:p.slice(6),nome:d.nome||'',login:d.email||'',email:d.email||'',nivel:d.nivel||'usuario',auditor:d.auditor||'',ativo:d.ativo!==false})).sort((x,y)=>x.nome.localeCompare(y.nome));
-  if(U){const me=S.users.find(x=>x.id===U.id);if(!me||!me.ativo){toast('Seu acesso foi desativado.');FB.m.signOut(FB.auth);return}Object.assign(U,{nome:me.nome,nivel:me.nivel,auditor:me.auditor});applyPerms();if(FB.R['cfg/main']&&(libUp()|qComUp()))setTimeout(touch,0)}}
+  if(U){const me=S.users.find(x=>x.id===U.id);if(!me||!me.ativo){toast('Seu acesso foi desativado.');FB.m.signOut(FB.auth);return}Object.assign(U,{nome:me.nome,nivel:me.nivel,auditor:me.auditor});applyPerms();if(FB.R['cfg/main']&&(libUp()|qComUp()|donoUp()))setTimeout(touch,0)}}
 function fbFlush(){if(!FB.on||!U||!FB.started)return;clearTimeout(pT);const m=FB.m,D=splitS(),ops=[];
   Object.entries(D).forEach(([p,v])=>{const st=stable(v);if(FB.LAST[p]!==st){ops.push([p,v]);FB.LAST[p]=st;FB.R[p]=v}});
   Object.keys(FB.LAST).forEach(p=>{if(/^(cfg|audits|results|aprov|integracaoAnaliseCritica)\//.test(p)&&!(p in D)){ops.push([p,null]);delete FB.LAST[p];delete FB.R[p]}});
