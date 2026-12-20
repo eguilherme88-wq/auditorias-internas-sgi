@@ -710,6 +710,8 @@ const stCls=s=>esc((s||'').split(' ')[0]);
 const byDate=(x,y)=>x.inicio.localeCompare(y.inicio);
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),3200)}
 /* item do checklist vale para o processo? (sem processos definidos = todos) */
+/* item marcado explicitamente para o processo vale nele mesmo que o cadastro do processo não tenha a norma do item */
+const prMark=(it,pc)=>!!(pc&&(it.pr||[]).includes(pc.id));
 function itProc(it,pc){if(!pc||!it.pr||!it.pr.length)return true;const v=it.pr.filter(id=>S.procs.some(p=>p.id===id));return !v.length||v.includes(pc.id)}
 function appl(a){return S.items.filter(it=>(it.n.some(n=>a.normas.includes(n))&&!it.off&&(!a.reqs||a.reqs.includes(it.id)))||(a.res[it.id]&&a.res[it.id].s&&it.n.some(n=>a.normas.includes(n))))}
 function counts(a){const c={C:0,NC:0,OBS:0,NA:0,P:0};appl(a).forEach(it=>{const r=a.res[it.id];c[r&&r.s?r.s:'P']++});return c}
@@ -975,7 +977,7 @@ function audForm(a,preDate){
   /* requisitos por processo */
   const preq=JSON.parse(JSON.stringify(a.preq||{}));let rpCur=null,rpQ='';
   const baseFor=pn=>{const pc=S.procs.find(x=>x.nome===pn),ns=[...document.querySelectorAll('#af [name=normas]:checked')].map(c=>c.value);
-    return appF().filter(it=>(!pc||!pc.normas.length||it.n.some(n=>pc.normas.includes(n)&&ns.includes(n)))&&itProc(it,pc))};
+    return appF().filter(it=>(prMark(it,pc)||!pc||!pc.normas.length||it.n.some(n=>pc.normas.includes(n)&&ns.includes(n)))&&itProc(it,pc))};
   const defFor=pn=>baseFor(pn).filter(it=>sel.has(it.id)).map(i=>i.id);
   const chosenFor=pn=>{if(!preq[pn])return defFor(pn);const B=baseFor(pn).map(i=>i.id);return preq[pn].filter(id=>B.includes(id))};
   function drawRP(){const P=selProcs().filter(n=>!MEET.includes(n));
@@ -1345,7 +1347,7 @@ function procsOf(a){const P=[];(a.rot||[]).forEach((r,i)=>{if(r.p&&!MEET.include
   if(!P.length)P.push({p:'Geral',i:-1,r:null});return P}
 function procItems(a,proc){const L=appl(a);if(proc==='*'||proc==='Geral')return L;const has=id=>{const r=a.rp&&a.rp[proc]&&a.rp[proc][id];return !!(r&&r.s)};
   if(a.preq&&a.preq[proc])return L.filter(it=>a.preq[proc].includes(it.id)||has(it.id));
-  const p=S.procs.find(x=>x.nome===proc);return L.filter(it=>((!p||!p.normas.length||it.n.some(n=>p.normas.includes(n)&&a.normas.includes(n)))&&itProc(it,p))||has(it.id))}
+  const p=S.procs.find(x=>x.nome===proc);return L.filter(it=>((prMark(it,p)||!p||!p.normas.length||it.n.some(n=>p.normas.includes(n)&&a.normas.includes(n)))&&itProc(it,p))||has(it.id))}
 function getR(a,proc,id){if(proc==='*')return a.res[id];if(a.rp)return a.rp[proc]&&a.rp[proc][id];return proc==='Geral'?a.res[id]:undefined}
 function migrateRP(a){if(a.rp)return;a.rp={};const ks=Object.keys(a.res).filter(k=>a.res[k].s||a.res[k].ev);if(ks.length){a.rp.Geral={};ks.forEach(k=>a.rp.Geral[k]={s:a.res[k].s,ev:a.res[k].ev})}}
 function consol(a,id){const L=Object.entries(a.rp||{}).map(([p,m])=>[p,m[id]]).filter(([p,r])=>hasData(r)),old=a.res[id]||{};
@@ -1686,7 +1688,7 @@ function vLib(){
   const q=ui.lQ.toLowerCase();
   const lp=ui.lP&&S.procs.find(p=>p.id===ui.lP);if(ui.lP&&!lp)ui.lP='';
   const pNames=it=>{const v=itProcs(it),n=v.length;return `<button type="button" class="lnk" data-prs="${esc(it.id)}" title="Ver processos" style="padding:0;font-weight:700;white-space:nowrap">${n} ${n===1?'processo':'processos'}</button>${(it.pr||[]).some(id=>S.procs.some(p=>p.id===id))?'':'<br><span class="muted" style="font-size:13px">pelas normas</span>'}`};
-  const L=S.items.filter(it=>(!ui.lN||it.n.includes(ui.lN))&&(!lp||((!lp.normas.length||it.n.some(n=>lp.normas.includes(n)))&&itProc(it,lp)))&&(!q||(it.c+' '+it.t+' '+vAll(it)).toLowerCase().includes(q))).sort((x,y)=>x.c.localeCompare(y.c,undefined,{numeric:true}));
+  const L=S.items.filter(it=>(!ui.lN||it.n.includes(ui.lN))&&(!lp||((prMark(it,lp)||!lp.normas.length||it.n.some(n=>lp.normas.includes(n)))&&itProc(it,lp)))&&(!q||(it.c+' '+it.t+' '+vAll(it)).toLowerCase().includes(q))).sort((x,y)=>x.c.localeCompare(y.c,undefined,{numeric:true}));
   $('#app').innerHTML=`
   <div class="hd"><div><h2>Checklist de auditoria</h2><p>Itens que o auditor verifica, com a cláusula de cada norma. Itens comuns às quatro normas seguem a estrutura harmonizada ISO.</p></div><button class="btn pri" id="ni">Novo item</button></div>
   <div class="ctrl"><span class="chips"><button class="chip" data-ln="" aria-pressed="${!ui.lN}">Todas</button>${ALL.map(n=>`<button class="chip" data-ln="${n}" aria-pressed="${ui.lN===n}">${NORMAS[n].nome}</button>`).join('')}</span><select id="lp" aria-label="Filtrar por processo" style="width:auto"><option value="">Todos os processos</option>${S.procs.slice().sort((x,y)=>x.nome.localeCompare(y.nome)).map(p=>`<option value="${esc(p.id)}" ${p.id===ui.lP?'selected':''}>${esc(p.nome)}</option>`).join('')}</select><input type="search" id="lq" placeholder="Buscar" value="${esc(ui.lQ)}"></div>
