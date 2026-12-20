@@ -960,7 +960,8 @@ function audForm(a,preDate){
     if(!chosen.length){show('nr');return toast('Selecione ao menos um requisito a auditar.')}
     a.reqs=chosen.length===AL.length?null:chosen;
     {const np={},same=(x,y)=>x.length===y.length&&x.every(id=>y.includes(id));
-     PQ.forEach(n=>{const c=chosenFor(n);if(extra.size||(preq[n]&&!same(c,defFor(n))))np[n]=c});a.preq=Object.keys(np).length?np:undefined;if(!a.preq)delete a.preq}
+     PQ.forEach(n=>{const c=chosenFor(n);if(extra.size||(preq[n]&&!same(c,defFor(n))))np[n]=c});a.preq=Object.keys(np).length?np:undefined;if(!a.preq)delete a.preq;
+     if(a.rp)PQ.forEach(n=>{const m=a.rp[n];if(!m)return;const keep=new Set(chosenFor(n));Object.keys(m).forEach(id=>{if(!keep.has(id)&&!(m[id]&&m[id].s)){delete m[id];consol(a,id)}})})}
     Object.assign(a,{titulo:t,normas:ns,inicio:fd_.get('inicio'),fim:fd_.get('fim'),processos:procs.join(', '),lider:fd_.get('lider')||'',equipe:eq.join(', '),auditados:fd_.get('auditados'),status:fd_.get('status'),escopo:fd_.get('escopo'),obs:fd_.get('obs'),rot:rr});
     if(n)S.audits.push(a);
     touch();closeM();render();
@@ -1279,7 +1280,7 @@ function procsOf(a){const P=[];(a.rot||[]).forEach((r,i)=>{if(r.p&&!MEET.include
   Object.keys(a.rp||{}).forEach(p=>{if(!P.some(x=>x.p===p))P.push({p,i:-1,r:null})});
   if(!a.rp&&Object.keys(a.res).some(k=>a.res[k].s)&&!P.some(x=>x.p==='Geral'))P.push({p:'Geral',i:-1,r:null});
   if(!P.length)P.push({p:'Geral',i:-1,r:null});return P}
-function procItems(a,proc){const L=appl(a);if(proc==='*'||proc==='Geral')return L;const has=id=>a.rp&&a.rp[proc]&&a.rp[proc][id];
+function procItems(a,proc){const L=appl(a);if(proc==='*'||proc==='Geral')return L;const has=id=>{const r=a.rp&&a.rp[proc]&&a.rp[proc][id];return !!(r&&r.s)};
   if(a.preq&&a.preq[proc])return L.filter(it=>a.preq[proc].includes(it.id)||has(it.id));
   const p=S.procs.find(x=>x.nome===proc);return L.filter(it=>((!p||!p.normas.length||it.n.some(n=>p.normas.includes(n)&&a.normas.includes(n)))&&itProc(it,p))||has(it.id))}
 function getR(a,proc,id){if(proc==='*')return a.res[id];if(a.rp)return a.rp[proc]&&a.rp[proc][id];return proc==='Geral'?a.res[id]:undefined}
