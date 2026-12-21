@@ -1494,6 +1494,9 @@ function vExec(){
   if(ui.proc&&ui.proc!=='*'&&!P.some(x=>x.p===ui.proc)){if(!seesAll())toast('Este processo não está atribuído a você.');ui.proc=null}
   if(ui.proc==='*'&&!seesAll())ui.proc=null;
   if(ui.proc&&ui.proc!=='*'&&!execLiberada(a)){toast('A execução será liberada após a aprovação de todos os participantes da reunião de abertura.');ui.proc=null}
+  /* link do processo (modo foco): só o auditor líder do processo ou um administrador */
+  if(SOLO&&!seesAll()){const x=ui.proc&&ui.proc!=='*'?P.find(y=>y.p===ui.proc):null,lead=x&&x.r&&x.r.a;
+    if(!x||!lead||lead!==myName()){$('#app').innerHTML=`<div class="card empty" style="max-width:640px;margin:40px auto;text-align:center"><h2 style="margin:0 0 8px">🔒 Acesso restrito</h2><p style="margin:0">Este link é do processo <b>${esc(ui.proc&&ui.proc!=='*'?ui.proc:'—')}</b> da auditoria <b>${esc(a.titulo)}</b>.<br>Somente o auditor líder do processo${lead&&lead!=='Equipe'?` (<b>${esc(lead)}</b>)`:''} ou um administrador pode abri-lo.</p><p class="muted" style="margin:12px 0 0">Você entrou como ${esc(U?U.nome:'—')}.</p></div>`;return}}
   if(ui.proc)return vExecProc(a,ui.proc);
   vExecList(a,P);
 }
