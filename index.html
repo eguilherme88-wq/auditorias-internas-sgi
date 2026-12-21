@@ -255,7 +255,7 @@ body.locked>*:not(#lock):not(#toast){visibility:hidden}
 .phm{flex:1 1 520px}.phtop{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.phtop .back{margin:0;min-height:32px;padding:0 10px;font-size:13px}.phtop .afk{font-size:12px}
 .phm h2{font-size:clamp(18px,1.9vw,22px);margin:4px 0 6px}
 .tmr{display:flex;align-items:center;gap:10px;margin-top:10px;padding:8px 12px;border-radius:10px;background:var(--pn2);border-left:3px solid var(--mut);max-width:520px}.tmr.run{border-left-color:var(--acc)}.tmr.over{border-left-color:var(--nc,#d33)}
-.tmi{font-size:20px}.tmt{display:flex;flex-direction:column;flex:1;min-width:0}.tmt b{font-size:22px;font-variant-numeric:tabular-nums;letter-spacing:.5px}.tmt small{color:var(--mut);font-size:12.5px}.tmx{color:var(--nc,#d33);font-weight:700}
+.tmi{font-size:20px}.tmbt{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}.tmt{display:flex;flex-direction:column;flex:1;min-width:0}.tmt b{font-size:22px;font-variant-numeric:tabular-nums;letter-spacing:.5px}.tmt small{color:var(--mut);font-size:12.5px}.tmx{color:var(--nc,#d33);font-weight:700}
 .tmb{display:block;height:5px;border-radius:3px;background:var(--ln);margin-top:4px;overflow:hidden}.tmb i{display:block;height:100%;background:var(--acc)}.tmr.over .tmb i{background:var(--nc,#d33)}
 .pmeta{display:flex;flex-wrap:wrap;gap:4px 22px}.pmeta span{display:flex;flex-direction:column;min-width:0}.pmeta small{font-size:11.5px;color:var(--mut);font-weight:600}.pmeta b{font-size:14px;font-weight:600;display:flex;flex-wrap:wrap;gap:4px}.pmeta .nb{font-size:12px;padding:1px 6px}
 .phc{flex:1 1 320px}.phc .cnt{font-size:13px}
@@ -1367,7 +1367,8 @@ function tmStop(a,proc){const t=a.tm&&a.tm[proc];if(t&&t.run){t.acc=(t.acc||0)+M
 function tmHTML(a,proc){const pm=planMin(a,proc),t=a.tm&&a.tm[proc],used=tmUsed(a,proc),pl=pm!=null?pm*60000:null,over=pl!=null&&used>pl,run=!!(t&&t.run),done=procDone(a,proc);
   const sub=pl==null?'Sem tempo planejado no roteiro':over?`<span class="tmx">${hms(used-pl)} acima do planejado</span>`:`restam ${hms(pl-used)} de ${hms(pl)} planejados`;
   const btn=done?'':!t?`<button class="btn sm pri" data-tm="go" type="button">▶ Iniciar</button>`:run?`<button class="btn sm" data-tm="pause" type="button">⏸ Pausar</button>`:`<button class="btn sm pri" data-tm="go" type="button">▶ Retomar</button>`;
-  return `<div class="tmr ${over?'over':''} ${run?'run':''}"><span class="tmi">⏱</span><span class="tmt"><b id="tmV">${hms(used)}</b><small id="tmS">${sub}</small>${pl!=null?`<span class="tmb"><i id="tmB" style="width:${Math.min(100,used/pl*100)}%"></i></span>`:''}</span>${btn}</div>`}
+  const rst=!done&&t?`<button class="btn sm" data-tm="reset" type="button" title="Zerar o cronômetro deste processo">↺ Recomeçar</button>`:'';
+  return `<div class="tmr ${over?'over':''} ${run?'run':''}"><span class="tmi">⏱</span><span class="tmt"><b id="tmV">${hms(used)}</b><small id="tmS">${sub}</small>${pl!=null?`<span class="tmb"><i id="tmB" style="width:${Math.min(100,used/pl*100)}%"></i></span>`:''}</span><span class="tmbt">${btn}${rst}</span></div>`}
 let TMI=null;
 function procItems(a,proc){const L=appl(a);if(proc==='*'||proc==='Geral')return L;const has=id=>{const r=a.rp&&a.rp[proc]&&a.rp[proc][id];return !!(r&&r.s)};
   if(a.preq&&a.preq[proc])return L.filter(it=>a.preq[proc].includes(it.id)||has(it.id));
@@ -1536,7 +1537,9 @@ function vExecProc(a,proc){
       const used=tmUsed(a,proc),pm=planMin(a,proc),pl=pm!=null?pm*60000:null,v=$('#tmV'),sb=$('#tmS'),bb=$('#tmB');if(v)v.textContent=hms(used);
       if(pl!=null){const over=used>pl;tmW.firstElementChild.classList.toggle('over',over);if(sb)sb.innerHTML=over?`<span class="tmx">${hms(used-pl)} acima do planejado</span>`:`restam ${hms(pl-used)} de ${hms(pl)} planejados`;if(bb)bb.style.width=Math.min(100,used/pl*100)+'%'}};
     TMI=setInterval(tick,1000);
-    tmW.onclick=e=>{const b=e.target.closest('[data-tm]');if(!b)return;if(!can('exec'))return deny();a.tm=a.tm||{};const t=a.tm[proc]=a.tm[proc]||{acc:0,run:null};
+    tmW.onclick=e=>{const b=e.target.closest('[data-tm]');if(!b)return;if(!can('exec'))return deny();
+      if(b.dataset.tm==='reset')return ask('Recomeçar a contagem deste processo? O tempo registrado até agora será zerado.',()=>{if(a.tm)delete a.tm[proc];tmW.innerHTML=tmHTML(a,proc);touch();toast('Cronômetro zerado.')});
+      a.tm=a.tm||{};const t=a.tm[proc]=a.tm[proc]||{acc:0,run:null};
       if(b.dataset.tm==='go'){if(!t.ini)t.ini=new Date().toISOString();t.run=Date.now();if(a.status==='Planejada')a.status='Em andamento'}else tmStop(a,proc);
       tmW.innerHTML=tmHTML(a,proc);touch()}}
   const fp=$('#fimP');if(fp)fp.onclick=()=>{const [dd,tt]=procProg(a,proc);const go=()=>{tmStop(a,proc);a.pfin=a.pfin||{};a.pfin[proc]={em:new Date().toISOString(),por:U?U.login:''};if(a.status==='Planejada')a.status='Em andamento';touch();toast('Processo finalizado e marcado como concluído.');back()};dd<tt?ask(`Ainda há ${tt-dd} requisitos sem resultado neste processo. Finalizar mesmo assim? Ele aparecerá como concluído.`,go):go()};
