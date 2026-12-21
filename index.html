@@ -254,6 +254,9 @@ body.locked>*:not(#lock):not(#toast){visibility:hidden}
 .phd{position:sticky;top:6px;z-index:8;display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-between;align-items:center;background:var(--pn);border:1px solid var(--ln);border-left:5px solid var(--acc);border-radius:14px;padding:10px 16px 12px;margin-bottom:14px;box-shadow:0 10px 24px -18px #0007}
 .phm{flex:1 1 520px}.phtop{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.phtop .back{margin:0;min-height:32px;padding:0 10px;font-size:13px}.phtop .afk{font-size:12px}
 .phm h2{font-size:clamp(18px,1.9vw,22px);margin:4px 0 6px}
+.tmr{display:flex;align-items:center;gap:10px;margin-top:10px;padding:8px 12px;border-radius:10px;background:var(--pn2);border-left:3px solid var(--mut);max-width:520px}.tmr.run{border-left-color:var(--acc)}.tmr.over{border-left-color:var(--nc,#d33)}
+.tmi{font-size:20px}.tmt{display:flex;flex-direction:column;flex:1;min-width:0}.tmt b{font-size:22px;font-variant-numeric:tabular-nums;letter-spacing:.5px}.tmt small{color:var(--mut);font-size:12.5px}.tmx{color:var(--nc,#d33);font-weight:700}
+.tmb{display:block;height:5px;border-radius:3px;background:var(--ln);margin-top:4px;overflow:hidden}.tmb i{display:block;height:100%;background:var(--acc)}.tmr.over .tmb i{background:var(--nc,#d33)}
 .pmeta{display:flex;flex-wrap:wrap;gap:4px 22px}.pmeta span{display:flex;flex-direction:column;min-width:0}.pmeta small{font-size:11.5px;color:var(--mut);font-weight:600}.pmeta b{font-size:14px;font-weight:600;display:flex;flex-wrap:wrap;gap:4px}.pmeta .nb{font-size:12px;padding:1px 6px}
 .phc{flex:1 1 320px}.phc .cnt{font-size:13px}
 .pprog{flex:0 1 280px;min-width:210px;display:grid;gap:6px}.ppl{display:flex;align-items:baseline;gap:8px}.pprog b{font-size:22px;font-variant-numeric:tabular-nums;line-height:1.1}.pprog span{color:var(--mut);font-size:13px}.pprog .pgp.big{margin:0;height:6px}.pprog .btn.sm{min-height:32px;font-size:13px}
@@ -396,7 +399,8 @@ input.inl{min-width:220px}select.inl{min-width:128px}
 .cbx{display:flex;flex-wrap:wrap;gap:8px}
 .cbx label{flex-direction:row;align-items:center;gap:8px;min-height:44px;padding:0 12px;border:1px solid var(--ln);border-radius:10px;cursor:pointer}
 .cbx input{width:18px;height:18px;accent-color:var(--acc)}
-.rot{display:grid;grid-template-columns:9em 7em minmax(0,1.3fr) minmax(0,1fr);gap:8px 10px;margin-bottom:10px;padding:12px;border:1px solid var(--ln);border-radius:12px;background:var(--pn2)}
+.hh{display:grid;grid-template-columns:1fr 1fr;gap:4px}.hh input{min-width:0}
+.rot{display:grid;grid-template-columns:9em 13em minmax(0,1.3fr) minmax(0,1fr);gap:8px 10px;margin-bottom:10px;padding:12px;border:1px solid var(--ln);border-radius:12px;background:var(--pn2)}
 .rot input,.rot select{min-height:40px;padding:6px 8px;font-size:15px}
 .rf{display:flex!important;flex-direction:column;gap:3px!important;font-size:12.5px!important;font-weight:500;color:var(--mut)}
 .rf input{color:var(--ink)}
@@ -855,7 +859,7 @@ function audForm(a,preDate){
   const ABR='Reunião de abertura',ENC='Reunião de encerramento';
   const rotH=()=>rot.length?rot.map((r,i)=>`<div class="rot ${r.p===ABR||r.p===ENC?'rfix':''}" data-i="${i}">
     <label class="rf"><span>Data</span><input type="date" value="${esc(r.d)}" data-f="d"></label>
-    <label class="rf"><span>Horário</span><input type="time" value="${esc(r.h)}" data-f="h"></label>
+    <div class="rf"><span>Início – término</span><span class="hh"><input type="time" value="${esc(r.h)}" data-f="h" aria-label="Horário de início"><input type="time" value="${esc(r.h2||'')}" data-f="h2" aria-label="Horário de término"></span></div>
     <label class="rf rp"><span>Processo / área</span><input type="text" list="dlP" value="${esc(r.p)}" data-f="p" placeholder="Processo ou requisito"></label>
     <label class="rf"><span>Auditado</span><input type="text" list="dlR" value="${esc(r.r)}" data-f="r" placeholder="Responsável"></label>
     <label class="rf"><span>Auditor líder</span><input type="text" list="dlA" value="${esc(r.a)}" data-f="a" placeholder="Auditor líder do item"></label>
@@ -1267,7 +1271,7 @@ function procModel(a,proc){
   const its=procItems(a,proc).slice().sort((x,y)=>x.c.localeCompare(y.c,undefined,{numeric:true}));
   const nrm=pc?pc.normas.filter(n=>a.normas.includes(n)):a.normas;
   const B=[];
-  B.push({h:'1. Identificação'},{kv:[['Auditoria',`${a.titulo} (${per(a)})`],['Processo / área',pn],['Data e horário',R0.d?`${fd(R0.d)} às ${R0.h||'--:--'}`:'—'],['Auditado',R0.r||(pc&&pc.dono)],['Auditor líder',R0.a],['Equipe que acompanha',R0.ac],['Normas',nrm.map(n=>NORMAS[n].nome).join(', ')],['Finalização',f?`${dth(f.em)}${f.por?' por '+f.por:''}`:'Concluído']]});
+  B.push({h:'1. Identificação'},{kv:[['Auditoria',`${a.titulo} (${per(a)})`],['Processo / área',pn],['Data e horário',R0.d?`${fd(R0.d)} às ${R0.h||'--:--'}`:'—'],['Auditado',R0.r||(pc&&pc.dono)],['Auditor líder',R0.a],['Equipe que acompanha',R0.ac],['Normas',nrm.map(n=>NORMAS[n].nome).join(', ')],['Finalização',f?`${dth(f.em)}${f.por?' por '+f.por:''}`:'Concluído'],['Tempo de auditoria',(()=>{const u=tmUsed(a,proc),pm=planMin(a,proc);return (a.tm&&a.tm[proc]?hms(u):'Não cronometrado')+(pm!=null?` (planejado ${hms(pm*60000)})`:'')})()]]});
   B.push({h:'2. Resumo dos resultados'},{t:{head:['Requisitos','Conformes','Não conformidades','Observações','N/A','Pendentes','Índice de conformidade'],rows:[[its.length,c.C,c.NC,c.OBS,c.NA,c.P,pctTxt(c)].map(String)]}});
   const F=its.map(it=>[it,getR(a,proc,it.id)]).filter(([it,r])=>r&&(r.s==='NC'||r.s==='OBS')).sort((x,y)=>(x[1].s==='NC'?0:1)-(y[1].s==='NC'?0:1));
   B.push({h:`3. Não conformidades e observações (${F.length})`},{t:{head:['Tipo','Requisito','Descrição e evidências'],w:{0:70,1:140},rc:0,rows:F.map(([it,r])=>[r.s,reqLbl(a,it)+(r.s==='NC'&&pastOf(a,it.id).some(x=>x.res[it.id].s==='NC')?'\nReincidente':''),evOf(it.id,r)||'(sem evidência registrada)']),empty:'Nenhuma não conformidade ou observação neste processo.'}});
@@ -1353,6 +1357,18 @@ function procsOf(a){const P=[];(a.rot||[]).forEach((r,i)=>{if(r.p&&!MEET.include
   Object.keys(a.rp||{}).forEach(p=>{if(!P.some(x=>x.p===p))P.push({p,i:-1,r:null})});
   if(!a.rp&&Object.keys(a.res).some(k=>a.res[k].s)&&!P.some(x=>x.p==='Geral'))P.push({p:'Geral',i:-1,r:null});
   if(!P.length)P.push({p:'Geral',i:-1,r:null});return P}
+/* cronômetro do processo: tempo planejado (roteiro) e tempo usado (a.tm[processo] = {acc: ms acumulados, run: início do trecho atual, ini: primeiro início}) */
+const hm=h=>{const m=/^(\d{1,2}):(\d{2})/.exec(h||'');return m?+m[1]*60+ +m[2]:null};
+function planMin(a,proc){const L=(a.rot||[]).filter(r=>r.d&&r.h).slice().sort((x,y)=>(x.d+x.h).localeCompare(y.d+y.h)),i=L.findIndex(r=>r.p===proc);if(i<0)return null;const r=L[i],s0=hm(r.h);if(s0==null)return null;
+  let e=hm(r.h2);if(e==null){const nx=L.slice(i+1).find(x=>x.d===r.d&&hm(x.h)>s0);e=nx?hm(nx.h):null}return e!=null&&e>s0?e-s0:null}
+function tmUsed(a,proc){const t=a.tm&&a.tm[proc];if(!t)return 0;return (t.acc||0)+(t.run?Math.max(0,Date.now()-t.run):0)}
+const hms=ms=>{const x=Math.floor(Math.abs(ms)/1000);return [Math.floor(x/3600),Math.floor(x/60)%60,x%60].map(v=>String(v).padStart(2,'0')).join(':')};
+function tmStop(a,proc){const t=a.tm&&a.tm[proc];if(t&&t.run){t.acc=(t.acc||0)+Math.max(0,Date.now()-t.run);t.run=null}}
+function tmHTML(a,proc){const pm=planMin(a,proc),t=a.tm&&a.tm[proc],used=tmUsed(a,proc),pl=pm!=null?pm*60000:null,over=pl!=null&&used>pl,run=!!(t&&t.run),done=procDone(a,proc);
+  const sub=pl==null?'Sem tempo planejado no roteiro':over?`<span class="tmx">${hms(used-pl)} acima do planejado</span>`:`restam ${hms(pl-used)} de ${hms(pl)} planejados`;
+  const btn=done?'':!t?`<button class="btn sm pri" data-tm="go" type="button">▶ Iniciar</button>`:run?`<button class="btn sm" data-tm="pause" type="button">⏸ Pausar</button>`:`<button class="btn sm pri" data-tm="go" type="button">▶ Retomar</button>`;
+  return `<div class="tmr ${over?'over':''} ${run?'run':''}"><span class="tmi">⏱</span><span class="tmt"><b id="tmV">${hms(used)}</b><small id="tmS">${sub}</small>${pl!=null?`<span class="tmb"><i id="tmB" style="width:${Math.min(100,used/pl*100)}%"></i></span>`:''}</span>${btn}</div>`}
+let TMI=null;
 function procItems(a,proc){const L=appl(a);if(proc==='*'||proc==='Geral')return L;const has=id=>{const r=a.rp&&a.rp[proc]&&a.rp[proc][id];return !!(r&&r.s)};
   if(a.preq&&a.preq[proc])return L.filter(it=>a.preq[proc].includes(it.id)||has(it.id));
   const p=S.procs.find(x=>x.nome===proc);return L.filter(it=>((prMark(it,p)||!p||!p.normas.length||it.n.some(n=>p.normas.includes(n)&&a.normas.includes(n)))&&itProc(it,p))||has(it.id))}
@@ -1502,7 +1518,7 @@ function vExecProc(a,proc){
   $('#app').innerHTML=`
   <section class="phd"><div class="phm"><div class="phtop"><button class="btn sm back" id="bkP" type="button">‹ ${seesAll()?'Processos':'Meus processos'}</button><span class="afk">${esc(a.titulo)} · ${per(a)}</span></div>
     <h2>${proc==='*'?'Visão geral (consolidado)':esc(proc==='Geral'?'Geral (sem processo)':proc)}</h2>
-    ${R0?`<div class="pmeta"><span><small>Data e horário</small><b>${fd(R0.d)} às ${esc(R0.h||'--:--')}</b></span><span><small>Auditado</small><b>${esc(R0.r||(pc&&pc.dono)||'—')}</b></span><span><small>Auditor líder</small><b>${esc(R0.a||'—')}</b></span>${R0.ac?`<span><small>Equipe</small><b>${esc(R0.ac)}</b></span>`:''}<span><small>Normas</small><b>${nrm.map(n=>nb(n)).join(' ')}</b></span></div>`:''}</div>
+    ${R0?`<div class="pmeta"><span><small>Data e horário</small><b>${fd(R0.d)} às ${esc(R0.h||'--:--')}</b></span><span><small>Auditado</small><b>${esc(R0.r||(pc&&pc.dono)||'—')}</b></span><span><small>Auditor líder</small><b>${esc(R0.a||'—')}</b></span>${R0.ac?`<span><small>Equipe</small><b>${esc(R0.ac)}</b></span>`:''}<span><small>Normas</small><b>${nrm.map(n=>nb(n)).join(' ')}</b></span></div>`:''}${proc!=='*'&&proc!=='Geral'?`<div id="tmW">${tmHTML(a,proc)}</div>`:''}</div>
    ${proc==='*'?`<div id="hc" class="phc">${headCounts(a)}</div>`:`<div class="pprog"><div class="ppl"><b id="ppN">${d}/${t}</b><span>requisitos verificados</span></div><div class="pgp big"><i id="ppB" style="width:${t?d/t*100:0}%"></i></div>
     <div class="chips">${R0&&seesAll()?`<button class="btn sm" data-notif="${esc(a.id)}" data-np="${esc(R0.p)}">Notificar auditores</button>`:''}${R0?'<button class="btn sm" id="cpLink">Copiar link</button>':''}<button class="btn sm" id="pRep" type="button" ${procDone(a,proc)?'':'disabled'} title="${procDone(a,proc)?'Relatório deste processo':'Disponível quando o processo for concluído'}">${procDone(a,proc)?'📄':'🔒'} Relatório do processo</button></div></div>`}</section>
   ${proc==='*'?'<p class="alert" style="margin:0 0 12px;color:var(--ink);background:var(--pn2)">🔒 <b>Somente leitura.</b> A visão geral junta os resultados dos processos (o pior resultado prevalece). Para alterar um resultado, clique em “alterar ›” no item, que abre o processo onde ele foi registrado.</p>':''}
@@ -1515,7 +1531,15 @@ function vExecProc(a,proc){
   <div class="acts" style="justify-content:space-between"><button class="btn" id="bkP2" type="button">‹ Voltar</button>${proc!=='*'?(a.pfin&&a.pfin[proc]?`<span class="muted" style="align-self:center">✓ Finalizado em ${dth(a.pfin[proc].em)}</span><button class="btn" id="reP" type="button">Reabrir processo</button>`:'<button class="btn pri" id="fimP" type="button">Finalizar processo</button>'):''}</div>`;
   const back=()=>{ui.proc=null;ui.open.clear();if(/^exec-/.test(location.hash.slice(1)))history.replaceState(null,'','#auditoria');vExec();scrollTo(0,0)};
   $('#bkP').onclick=back;$('#bkP2').onclick=back;
-  const fp=$('#fimP');if(fp)fp.onclick=()=>{const [dd,tt]=procProg(a,proc);const go=()=>{a.pfin=a.pfin||{};a.pfin[proc]={em:new Date().toISOString(),por:U?U.login:''};if(a.status==='Planejada')a.status='Em andamento';touch();toast('Processo finalizado e marcado como concluído.');back()};dd<tt?ask(`Ainda há ${tt-dd} requisitos sem resultado neste processo. Finalizar mesmo assim? Ele aparecerá como concluído.`,go):go()};
+  if(TMI){clearInterval(TMI);TMI=null}
+  const tmW=$('#tmW');if(tmW){const tick=()=>{if(!document.body.contains(tmW)){clearInterval(TMI);TMI=null;return}const t=a.tm&&a.tm[proc];if(!t||!t.run)return;
+      const used=tmUsed(a,proc),pm=planMin(a,proc),pl=pm!=null?pm*60000:null,v=$('#tmV'),sb=$('#tmS'),bb=$('#tmB');if(v)v.textContent=hms(used);
+      if(pl!=null){const over=used>pl;tmW.firstElementChild.classList.toggle('over',over);if(sb)sb.innerHTML=over?`<span class="tmx">${hms(used-pl)} acima do planejado</span>`:`restam ${hms(pl-used)} de ${hms(pl)} planejados`;if(bb)bb.style.width=Math.min(100,used/pl*100)+'%'}};
+    TMI=setInterval(tick,1000);
+    tmW.onclick=e=>{const b=e.target.closest('[data-tm]');if(!b)return;if(!can('exec'))return deny();a.tm=a.tm||{};const t=a.tm[proc]=a.tm[proc]||{acc:0,run:null};
+      if(b.dataset.tm==='go'){if(!t.ini)t.ini=new Date().toISOString();t.run=Date.now();if(a.status==='Planejada')a.status='Em andamento'}else tmStop(a,proc);
+      tmW.innerHTML=tmHTML(a,proc);touch()}}
+  const fp=$('#fimP');if(fp)fp.onclick=()=>{const [dd,tt]=procProg(a,proc);const go=()=>{tmStop(a,proc);a.pfin=a.pfin||{};a.pfin[proc]={em:new Date().toISOString(),por:U?U.login:''};if(a.status==='Planejada')a.status='Em andamento';touch();toast('Processo finalizado e marcado como concluído.');back()};dd<tt?ask(`Ainda há ${tt-dd} requisitos sem resultado neste processo. Finalizar mesmo assim? Ele aparecerá como concluído.`,go):go()};
   const rp_=$('#reP');if(rp_)rp_.onclick=()=>{if(!can('exec'))return deny();delete a.pfin[proc];touch();toast('Processo reaberto.');vExec()};
   const cl=$('#cpLink');if(cl)cl.onclick=()=>copy(procLink(a,R0.p));
   const pr_=$('#pRep');if(pr_)pr_.onclick=()=>procReport(a,proc);
