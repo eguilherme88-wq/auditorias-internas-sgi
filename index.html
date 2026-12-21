@@ -1024,7 +1024,7 @@ function audForm(a,preDate){
     $('#rpAll').onchange=e=>{const cur=new Set(chosenFor(rpCur));V.forEach(i=>e.target.checked?cur.add(i.id):cur.delete(i.id));preq[rpCur]=[...cur];drawRP();updNav()};
   }
   $('#rpTabs').onclick=e=>{const b=e.target.closest('[data-rp]');if(b){rpCur=b.dataset.rp;rpQ='';drawRP()}};
-  $('#rpPanel').addEventListener('change',e=>{const c=e.target.closest('[data-rpi]');if(!c)return;const cur=new Set(chosenFor(rpCur));c.checked?cur.add(c.dataset.rpi):cur.delete(c.dataset.rpi);preq[rpCur]=[...cur];drawRP();updNav()});
+  $('#rpPanel').addEventListener('change',e=>{const c=e.target.closest('[data-rpi]');if(!c)return;const cur=new Set(chosenFor(rpCur));c.checked?cur.add(c.dataset.rpi):cur.delete(c.dataset.rpi);preq[rpCur]=[...cur];const L0=$('#rpPanel .rqs'),y=L0?L0.scrollTop:0;drawRP();const L1=$('#rpPanel .rqs');if(L1)L1.scrollTop=y;const c2=$('#rpPanel [data-rpi="'+CSS.escape(c.dataset.rpi)+'"]');if(c2)c2.focus({preventScroll:true});updNav()});
   /* participantes da reunião de abertura */
   let abP=(a.ab&&a.ab.part||[]).map(x=>({...x}));const abSig=(a.ab&&a.ab.sig)||{};let abInit=!abP.length;
   const abSug=()=>{const L=[],add=(n,f)=>{n=(n||'').trim();if(!n||n==='Equipe'||L.some(x=>x.n===n))return;L.push({n,f})};
